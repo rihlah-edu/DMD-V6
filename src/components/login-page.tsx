@@ -1,0 +1,1984 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { signIn } from "next-auth/react";
+import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/i18n";
+import { Card, CardContent, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Building2,
+  UserCheck,
+  GraduationCap,
+  Users,
+  ArrowRight,
+  Loader2,
+  School,
+  KeyRound,
+  AtSign,
+  Phone,
+  ShieldCheck,
+  Hash,
+  ChevronRight,
+  AlertCircle,
+  AlertTriangle,
+  Eye,
+  EyeOff,
+  Lock,
+  Crown,
+} from "lucide-react";
+
+const urdu = { fontFamily: "var(--urdu-font-family)" } as const;
+
+type LoginStep = "institution" | "role" | "individual" | "admin" | "mumtahin";
+type SelectedRole = "NAZIM" | "USTAD" | "PARENT" | "";
+
+interface TeacherOption {
+  id: string;
+  name: string;
+  username: string;
+}
+
+export default function LoginPage() {
+  const { toast } = useToast();
+  const { t, dir, isUrdu } = useTranslation();
+
+  // Login steps
+  const [step, setStep] = useState<LoginStep>("institution");
+  const [selectedRole, setSelectedRole] = useState<SelectedRole>("");
+  const [animKey, setAnimKey] = useState(0);
+
+  // Institution login
+  const [instUsername, setInstUsername] = useState("");
+  const [instPassword, setInstPassword] = useState("");
+  const [instLoading, setInstLoading] = useState(false);
+  const [instError, setInstError] = useState("");
+  const [madrasaId, setMadrasaId] = useState("");
+  const [madrasaName, setMadrasaName] = useState("");
+  const [madrasaIsPremium, setMadrasaIsPremium] = useState(false);
+
+  // Individual login
+  const [loginUsername, setLoginUsername] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginLoading, setLoginLoading] = useState(false);
+
+  // Teacher login - name selection
+  const [teachersList, setTeachersList] = useState<TeacherOption[]>([]);
+  const [selectedTeacherId, setSelectedTeacherId] = useState("");
+  const [teachersLoading, setTeachersLoading] = useState(false);
+
+  // Parent login - roll number
+  const [parentRollNumber, setParentRollNumber] = useState("");
+
+  // Admin login
+  const [adminUsername, setAdminUsername] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState("");
+
+  // Mumtahin (Examiner) login
+  const [mumtahinUsername, setMumtahinUsername] = useState("");
+  const [mumtahinPassword, setMumtahinPassword] = useState("");
+  const [mumtahinLoading, setMumtahinLoading] = useState(false);
+  const [mumtahinError, setMumtahinError] = useState("");
+
+  // Show/hide password toggles
+  const [showInstPassword, setShowInstPassword] = useState(false);
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
+  const [showMumtahinPassword, setShowMumtahinPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegPassword, setShowRegPassword] = useState(false);
+  const [showRegMadrasaPassword, setShowRegMadrasaPassword] = useState(false);
+
+  // Registration state
+  const [regName, setRegName] = useState("");
+  const [regUsername, setRegUsername] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regMadrasaName, setRegMadrasaName] = useState("");
+  const [regMadrasaUsername, setRegMadrasaUsername] = useState("");
+  const [regMadrasaPassword, setRegMadrasaPassword] = useState("");
+  const [regLoading, setRegLoading] = useState(false);
+  const [regErrors, setRegErrors] = useState<Record<string, string>>({});
+  const [registrationSuccess, setRegistrationSuccess] = useState(false);
+  const [regResult, setRegResult] = useState<any>(null);
+
+  // Helper to animate step transitions
+  const animateStep = (newStep: LoginStep) => {
+    setAnimKey((k) => k + 1);
+    setStep(newStep);
+  };
+
+  // Fetch teachers when USTAD role is selected
+  useEffect(() => {
+    if (selectedRole === "USTAD" && madrasaId && step === "individual") {
+      setTeachersLoading(true);
+      fetch(`/api/auth/teachers-list?madrasaId=${madrasaId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.teachers) {
+            setTeachersList(data.teachers);
+          }
+        })
+        .catch(() => {
+          toast({ title: t("login.teachersListLoadFailed"), variant: "destructive" });
+        })
+        .finally(() => setTeachersLoading(false));
+    }
+  }, [selectedRole, madrasaId, step]);
+
+  // Step 1: Verify institution
+  const handleInstitutionLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!instUsername.trim() || !instPassword.trim()) {
+      setInstError(t("login.enterUsernamePassword"));
+      return;
+    }
+
+    setInstLoading(true);
+    setInstError("");
+
+    try {
+      const res = await fetch("/api/auth/verify-institution", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          madrasaUsername: instUsername,
+          madrasaPassword: instPassword,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setInstError(data.error || t("login.verifyFailed"));
+        return;
+      }
+
+      setMadrasaId(data.madrasaId);
+      setMadrasaName(data.madrasaName);
+      setMadrasaIsPremium(data.isPremium || false);
+      animateStep("role");
+    } catch {
+      setInstError(t("login.verifyError"));
+    } finally {
+      setInstLoading(false);
+    }
+  };
+
+  // Admin login handler
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminUsername.trim() || !adminPassword) {
+      setAdminError(t("login.enterUsernamePassword"));
+      return;
+    }
+
+    setAdminLoading(true);
+    setAdminError("");
+    try {
+      const result = await signIn("credentials", {
+        username: adminUsername,
+        password: adminPassword,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setAdminError(t("login.wrongUsernamePassword"));
+      } else {
+        toast({ title: t("login.adminLoginSuccess"), description: t("app.welcome") });
+      }
+    } catch {
+      setAdminError(t("login.loginProblem"));
+    } finally {
+      setAdminLoading(false);
+    }
+  };
+
+  // Mumtahin (Examiner) login handler
+  const handleMumtahinLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mumtahinUsername.trim() || !mumtahinPassword) {
+      setMumtahinError(t("login.enterUsernamePassword"));
+      return;
+    }
+
+    setMumtahinLoading(true);
+    setMumtahinError("");
+    try {
+      const result = await signIn("credentials", {
+        username: mumtahinUsername,
+        password: mumtahinPassword,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setMumtahinError(t("login.accessExpired"));
+      } else {
+        toast({ title: t("login.mumtahinLoginSuccess"), description: t("app.welcome") });
+      }
+    } catch {
+      setMumtahinError(t("login.loginProblem"));
+    } finally {
+      setMumtahinLoading(false);
+    }
+  };
+
+  // Step 3: Individual login
+  const handleIndividualLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Determine the username based on role
+    let username = "";
+
+    if (selectedRole === "NAZIM") {
+      if (!loginUsername.trim() || !loginPassword) {
+        toast({ title: t("login.enterUsernamePassword"), variant: "destructive" });
+        return;
+      }
+      username = loginUsername;
+    } else if (selectedRole === "USTAD") {
+      if (!selectedTeacherId || !loginPassword) {
+        toast({ title: t("login.selectNameAndPassword"), variant: "destructive" });
+        return;
+      }
+      // Find the teacher's username from the list
+      const teacher = teachersList.find((t) => t.id === selectedTeacherId);
+      if (!teacher) {
+        toast({ title: t("login.teacherNotSelected"), variant: "destructive" });
+        return;
+      }
+      username = teacher.username;
+    } else if (selectedRole === "PARENT") {
+      if (!parentRollNumber.trim() || !loginPassword) {
+        toast({ title: t("login.rollNumberAndPassword"), variant: "destructive" });
+        return;
+      }
+      username = `parent_${parentRollNumber}`;
+    }
+
+    setLoginLoading(true);
+    try {
+      const result = await signIn("credentials", {
+        username,
+        password: loginPassword,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        toast({
+          title: t("login.loginFailed"),
+          description: t("login.wrongPassword"),
+          variant: "destructive",
+        });
+      } else {
+        toast({ title: t("login.loginSuccess"), description: t("app.welcome") });
+      }
+    } catch {
+      toast({ title: t("login.loginError"), variant: "destructive" });
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  // Registration
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: Record<string, string> = {};
+
+    if (!regName.trim()) errors.name = t("login.passwordRequired").replace(t("login.password"), t("common.name"));
+    if (!regUsername.trim()) errors.username = t("login.passwordRequired").replace(t("login.password"), t("login.username"));
+    else if (!/^[a-zA-Z0-9_]{3,30}$/.test(regUsername))
+      errors.username = t("login.usernameRules");
+    if (!regPhone.trim()) errors.phone = t("login.phoneRequired");
+    else if (regPhone.replace(/[^0-9+]/g, "").length < 10)
+      errors.phone = t("login.validPhone");
+    if (!regPassword) errors.password = t("login.passwordRequired");
+    else if (regPassword.length < 6)
+      errors.password = t("login.passwordMinLength");
+    if (!regMadrasaName.trim()) errors.madrasaName = t("login.institutionNameRequired");
+    if (!regMadrasaUsername.trim()) errors.madrasaUsername = t("login.institutionUsernameRequired");
+    else if (!/^[a-zA-Z0-9_]{3,30}$/.test(regMadrasaUsername))
+      errors.madrasaUsername = t("login.institutionUsernameRules");
+    if (!regMadrasaPassword) errors.madrasaPassword = t("login.institutionPasswordRequired");
+    else if (!/^\d{4}$/.test(regMadrasaPassword))
+      errors.madrasaPassword = t("login.institutionPasswordDigits");
+
+    setRegErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setRegLoading(true);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: regName,
+          username: regUsername,
+          phone: regPhone,
+          password: regPassword,
+          role: "NAZIM",
+          madrasaName: regMadrasaName,
+          madrasaUsername: regMadrasaUsername,
+          madrasaPassword: regMadrasaPassword,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        toast({
+          title: t("login.registrationFailed"),
+          description: data.error || t("login.registrationProblem"),
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setRegResult(data);
+      setRegistrationSuccess(true);
+      toast({ title: t("login.registrationSuccess"), description: t("login.accountApproval") });
+    } catch {
+      toast({ title: t("login.registrationProblem"), variant: "destructive" });
+    } finally {
+      setRegLoading(false);
+    }
+  };
+
+  const goBack = (to: LoginStep) => {
+    animateStep(to);
+    if (to === "institution") {
+      setSelectedRole("");
+      setMadrasaId("");
+      setMadrasaName("");
+      setMadrasaIsPremium(false);
+    }
+    if (to === "role") {
+      setSelectedRole("");
+      setSelectedTeacherId("");
+      setLoginPassword("");
+      setParentRollNumber("");
+      setLoginUsername("");
+    }
+  };
+
+  const roleLabels: Record<string, string> = {
+    NAZIM: t("login.roleLabels.NAZIM"),
+    USTAD: t("login.roleLabels.USTAD"),
+    PARENT: t("login.roleLabels.PARENT"),
+  };
+
+  // Determine current step number (for step indicator)
+  const getStepNumber = (): number => {
+    if (step === "institution" || step === "admin" || step === "mumtahin") return 1;
+    if (step === "role") return 2;
+    if (step === "individual") return 3;
+    return 1;
+  };
+
+  return (
+    <>
+      {/* CSS Animations & Islamic Pattern */}
+      <style>{`
+        @keyframes cardEntrance {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        @keyframes pulse-glow {
+          0%, 100% { box-shadow: 0 0 0 0 oklch(0.42 0.13 160 / 0.15); }
+          50% { box-shadow: 0 0 0 8px oklch(0.42 0.13 160 / 0); }
+        }
+        .card-animate {
+          animation: cardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .fade-animate {
+          animation: fadeIn 0.35s ease-out forwards;
+        }
+        .islamic-pattern {
+          background-image:
+            linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+            linear-gradient(150deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+            linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+            linear-gradient(150deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+            linear-gradient(60deg, oklch(0.55 0.15 160 / 0.04) 25%, transparent 25.5%, transparent 75%, oklch(0.55 0.15 160 / 0.04) 75%, oklch(0.55 0.15 160 / 0.04)),
+            linear-gradient(60deg, oklch(0.55 0.15 160 / 0.04) 25%, transparent 25.5%, transparent 75%, oklch(0.55 0.15 160 / 0.04) 75%, oklch(0.55 0.15 160 / 0.04));
+          background-size: 80px 140px;
+          background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+        }
+        .input-focus-transition {
+          transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .input-focus-transition:focus {
+          box-shadow: 0 0 0 3px oklch(0.42 0.13 160 / 0.12), 0 1px 2px oklch(0.42 0.13 160 / 0.06);
+          border-color: oklch(0.42 0.13 160 / 0.5);
+        }
+        .role-card {
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .role-card:hover {
+          transform: translateY(-2px);
+        }
+        .spinner-elegant {
+          animation: shimmer 1.5s infinite;
+          background: linear-gradient(90deg, transparent 0%, oklch(0.42 0.13 160 / 0.08) 50%, transparent 100%);
+          background-size: 200% 100%;
+        }
+      `}</style>
+
+      <div
+        className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
+        dir={dir}
+        style={{
+          background:
+            "linear-gradient(135deg, oklch(0.15 0.04 160) 0%, oklch(0.18 0.05 165) 25%, oklch(0.22 0.07 160) 50%, oklch(0.18 0.05 155) 75%, oklch(0.15 0.04 160) 100%)",
+        }}
+      >
+        {/* Deep background layer */}
+        <div
+          className="fixed inset-0 pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 20%, oklch(0.30 0.10 160 / 0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, oklch(0.35 0.12 155 / 0.20) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, oklch(0.28 0.08 170 / 0.10) 0%, transparent 60%)",
+          }}
+        />
+        {/* Islamic geometric pattern overlay */}
+        <div className="fixed inset-0 pointer-events-none islamic-pattern" />
+
+        {/* Subtle star accents */}
+        <div
+          className="fixed inset-0 pointer-events-none opacity-[0.015]"
+          style={{
+            backgroundImage: `
+              radial-gradient(circle at 20% 30%, oklch(0.8 0.15 160) 1px, transparent 1px),
+              radial-gradient(circle at 80% 20%, oklch(0.8 0.15 160) 1px, transparent 1px),
+              radial-gradient(circle at 60% 70%, oklch(0.8 0.15 160) 1px, transparent 1px),
+              radial-gradient(circle at 10% 80%, oklch(0.8 0.15 160) 1px, transparent 1px),
+              radial-gradient(circle at 90% 60%, oklch(0.8 0.15 160) 1px, transparent 1px)
+            `,
+            backgroundSize: "120px 120px",
+          }}
+        />
+
+        <div className="w-full max-w-md relative z-10">
+          {/* ══════ HEADER ══════ */}
+          <div className="text-center mb-8 fade-animate">
+            {/* App Name */}
+            <h1
+              className="text-xl md:text-2xl font-extrabold text-white tracking-wide"
+              dir={dir}
+              style={isUrdu ? urdu : undefined}
+            >
+              {t("app.name")}
+            </h1>
+
+            {/* Subtle divider */}
+            <div className="flex items-center justify-center gap-3 mt-3">
+              <div className="h-px w-16 bg-gradient-to-l from-white/25 to-transparent" />
+              <div className="w-1.5 h-1.5 rotate-45 rounded-sm" style={{ backgroundColor: "oklch(0.75 0.12 85 / 0.6)" }} />
+              <div className="h-px w-16 bg-gradient-to-r from-white/25 to-transparent" />
+            </div>
+          </div>
+
+          {/* ══════ MAIN CARD ══════ */}
+          <Card
+            key={animKey}
+            className="shadow-2xl border-0 overflow-hidden rounded-2xl card-animate"
+            style={{
+              boxShadow: "0 25px 50px -12px oklch(0 0 0 / 0.4), 0 0 0 1px oklch(1 0 0 / 0.05)",
+              background: "oklch(1 0 0)",
+            }}
+          >
+            {/* Top gradient bar */}
+            <div
+              className="h-1.5"
+              style={{
+                background: "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155), oklch(0.42 0.13 160))",
+              }}
+            />
+
+            {/* ═══ STEP INDICATOR ═══ */}
+            {!registrationSuccess && step !== "admin" && step !== "mumtahin" && (
+              <div className="px-6 pt-5 pb-1">
+                <div className="flex items-center justify-center gap-0">
+                  {/* Step 1 */}
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      className="flex items-center justify-center rounded-full transition-all duration-300"
+                      style={{
+                        width: getStepNumber() >= 1 ? "28px" : "24px",
+                        height: getStepNumber() >= 1 ? "28px" : "24px",
+                        background: getStepNumber() >= 1
+                          ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
+                          : "oklch(0.92 0.01 160)",
+                        color: getStepNumber() >= 1 ? "white" : "oklch(0.55 0.02 160)",
+                        boxShadow: getStepNumber() >= 1 ? "0 2px 8px oklch(0.42 0.13 160 / 0.3)" : "none",
+                      }}
+                    >
+                      <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۱" : "1"}</span>
+                    </div>
+                    <span
+                      className="text-[10px] font-medium transition-colors duration-300"
+                      style={{
+                        ...(isUrdu ? urdu : undefined),
+                        color: getStepNumber() >= 1 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
+                      }}
+                    >
+                      {t("login.step1")}
+                    </span>
+                  </div>
+
+                  {/* Connector */}
+                  <div
+                    className="h-0.5 w-10 mx-1 rounded-full transition-all duration-500"
+                    style={{
+                      background: getStepNumber() >= 2
+                        ? "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
+                        : "oklch(0.90 0.01 160)",
+                    }}
+                  />
+
+                  {/* Step 2 */}
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      className="flex items-center justify-center rounded-full transition-all duration-300"
+                      style={{
+                        width: getStepNumber() >= 2 ? "28px" : "24px",
+                        height: getStepNumber() >= 2 ? "28px" : "24px",
+                        background: getStepNumber() >= 2
+                          ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
+                          : "oklch(0.92 0.01 160)",
+                        color: getStepNumber() >= 2 ? "white" : "oklch(0.55 0.02 160)",
+                        boxShadow: getStepNumber() >= 2 ? "0 2px 8px oklch(0.42 0.13 160 / 0.3)" : "none",
+                      }}
+                    >
+                      <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۲" : "2"}</span>
+                    </div>
+                    <span
+                      className="text-[10px] font-medium transition-colors duration-300"
+                      style={{
+                        ...(isUrdu ? urdu : undefined),
+                        color: getStepNumber() >= 2 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
+                      }}
+                    >
+                      {t("login.step2")}
+                    </span>
+                  </div>
+
+                  {/* Connector */}
+                  <div
+                    className="h-0.5 w-10 mx-1 rounded-full transition-all duration-500"
+                    style={{
+                      background: getStepNumber() >= 3
+                        ? "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
+                        : "oklch(0.90 0.01 160)",
+                    }}
+                  />
+
+                  {/* Step 3 */}
+                  <div className="flex items-center gap-1.5">
+                    <div
+                      className="flex items-center justify-center rounded-full transition-all duration-300"
+                      style={{
+                        width: getStepNumber() >= 3 ? "28px" : "24px",
+                        height: getStepNumber() >= 3 ? "28px" : "24px",
+                        background: getStepNumber() >= 3
+                          ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
+                          : "oklch(0.92 0.01 160)",
+                        color: getStepNumber() >= 3 ? "white" : "oklch(0.55 0.02 160)",
+                        boxShadow: getStepNumber() >= 3 ? "0 2px 8px oklch(0.42 0.13 160 / 0.3)" : "none",
+                      }}
+                    >
+                      <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۳" : "3"}</span>
+                    </div>
+                    <span
+                      className="text-[10px] font-medium transition-colors duration-300"
+                      style={{
+                        ...(isUrdu ? urdu : undefined),
+                        color: getStepNumber() >= 3 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
+                      }}
+                    >
+                      {t("login.step3")}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {registrationSuccess ? (
+              /* ═══ REGISTRATION SUCCESS ═══ */
+              <CardContent className="pt-8 pb-8 text-center space-y-6">
+                <div className="flex justify-center">
+                  <div
+                    className="w-18 h-18 rounded-2xl flex items-center justify-center"
+                    style={{
+                      width: "4.5rem",
+                      height: "4.5rem",
+                      background: "linear-gradient(135deg, oklch(0.95 0.04 160), oklch(0.92 0.06 160))",
+                    }}
+                  >
+                    <UserCheck className="w-9 h-9" style={{ color: "oklch(0.42 0.13 160)" }} />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <h3
+                    className="text-lg font-bold"
+                    style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}
+                  >
+                    {t("login.registrationSuccess")}
+                  </h3>
+                  <div
+                    className="rounded-xl p-4"
+                    style={{
+                      background: "oklch(0.97 0.02 160)",
+                      border: "1px solid oklch(0.88 0.06 160)",
+                    }}
+                  >
+                    <div className="text-center space-y-3" dir={dir} style={isUrdu ? urdu : undefined}>
+                      <p className="text-base font-medium" style={{ color: "oklch(0.35 0.10 160)" }}>
+                        {t("login.accountPending")}
+                      </p>
+                      <div className="space-y-1.5 text-sm text-muted-foreground">
+                        <p>
+                          {t("login.nazimUsername")}: <strong dir="ltr" className="inline-block px-2 py-0.5 rounded-md text-xs" style={{ background: "oklch(0.95 0.02 160)" }}>{regResult?.username}</strong>
+                        </p>
+                        <p>
+                          {t("login.institutionUsernameLabel")}: <strong dir="ltr" className="inline-block px-2 py-0.5 rounded-md text-xs" style={{ background: "oklch(0.95 0.02 160)" }}>{regResult?.madrasaUsername}</strong>
+                        </p>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {t("login.pleaseContactAdmin")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <a
+                  href="https://wa.me/923394115114"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] text-white font-medium text-sm hover:bg-[#20BD5A] transition-all shadow-md shadow-[#25D366]/20"
+                  dir={dir}
+                  style={isUrdu ? urdu : undefined}
+                >
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                  </svg>
+                  {t("common.whatsappContact")}
+                </a>
+
+                <Button
+                  variant="outline"
+                  className="w-full rounded-xl"
+                  onClick={() => {
+                    setRegistrationSuccess(false);
+                    setRegName("");
+                    setRegUsername("");
+                    setRegPhone("");
+                    setRegPassword("");
+                    setRegMadrasaName("");
+                    setRegMadrasaUsername("");
+                    setRegMadrasaPassword("");
+                    animateStep("institution");
+                  }}
+                  dir={dir}
+                  style={isUrdu ? urdu : undefined}
+                >
+                  {t("login.goToLoginPage")}
+                </Button>
+              </CardContent>
+            ) : (
+              <>
+                {/* ═══ STEP 1: INSTITUTION LOGIN ═══ */}
+                {step === "institution" && (
+                  <Tabs defaultValue="login" className="w-full">
+                    <div className="px-6 pt-3">
+                      <TabsList
+                        className="w-full h-11 rounded-xl p-1"
+                        style={{ background: "oklch(0.96 0.01 160)" }}
+                      >
+                        <TabsTrigger
+                          value="login"
+                          className="flex-1 text-sm py-2 rounded-lg data-[state=active]:text-white data-[state=active]:shadow-sm transition-all"
+                          style={{
+                            ...(isUrdu ? urdu : undefined),
+                            color: "oklch(0.30 0.10 160)",
+                          }}
+                        >
+                          {t("login.enterInstitution")}
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value="register"
+                          className="flex-1 text-sm py-2 rounded-lg data-[state=active]:text-white data-[state=active]:shadow-sm transition-all"
+                          style={{
+                            ...(isUrdu ? urdu : undefined),
+                            color: "oklch(0.30 0.10 160)",
+                          }}
+                        >
+                          {t("login.newInstitution")}
+                        </TabsTrigger>
+                      </TabsList>
+                    </div>
+
+                    {/* Institution Login Tab */}
+                    <TabsContent value="login">
+                      <form onSubmit={handleInstitutionLogin}>
+                        <CardContent className="space-y-4 pt-4">
+                          <CardDescription className="text-center text-sm" dir={dir} style={isUrdu ? urdu : undefined}>
+                            {t("login.enterInstitutionCredentials")}
+                          </CardDescription>
+
+                          {/* Institution badge */}
+                          <div
+                            className="flex items-center justify-center gap-2 p-2.5 rounded-xl"
+                            style={{
+                              background: "oklch(0.97 0.02 160)",
+                              border: "1px solid oklch(0.90 0.04 160)",
+                            }}
+                          >
+                            <Building2 className="h-4.5 w-4.5" style={{ color: "oklch(0.42 0.13 160)" }} />
+                            <span className="text-sm font-medium" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}>
+                              {t("login.institutionLogin")}
+                            </span>
+                          </div>
+
+                          {/* Institution Username */}
+                          <div className="space-y-1.5">
+                            <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                              {t("login.institutionUsername")}
+                            </Label>
+                            <div className="relative">
+                              <div
+                                className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                                style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                              >
+                                <AtSign className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                              </div>
+                              <Input
+                                type="text"
+                                placeholder={t("login.institutionUsername")}
+                                value={instUsername}
+                                onChange={(e) => {
+                                  setInstUsername(e.target.value);
+                                  setInstError("");
+                                }}
+                                className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                                style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                                dir="ltr"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Institution Password (4-digit) */}
+                          <div className="space-y-1.5">
+                            <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                              {t("login.institutionPassword")}
+                            </Label>
+                            <div className="relative">
+                              <div
+                                className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                                style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                              >
+                                <KeyRound className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                              </div>
+                              <Input
+                                type={showInstPassword ? "text" : "password"}
+                                placeholder="••••"
+                                maxLength={4}
+                                value={instPassword}
+                                onChange={(e) => {
+                                  setInstPassword(e.target.value.replace(/\D/g, "").slice(0, 4));
+                                  setInstError("");
+                                }}
+                                className="text-center rounded-xl h-11 pr-12 pl-10 tracking-[0.5em] text-lg input-focus-transition"
+                                style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                                dir="ltr"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowInstPassword(!showInstPassword)}
+                                className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                              >
+                                {showInstPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Error display */}
+                          {instError && (
+                            <div
+                              className="flex items-center gap-2 p-3 rounded-xl fade-animate"
+                              style={{
+                                background: "oklch(0.97 0.03 25)",
+                                border: "1px solid oklch(0.88 0.06 25)",
+                              }}
+                            >
+                              <AlertCircle className="h-4 w-4 shrink-0" style={{ color: "oklch(0.55 0.20 25)" }} />
+                              <span className="text-sm text-center flex-1" style={isUrdu ? { ...urdu, color: "oklch(0.45 0.15 25)" } : { color: "oklch(0.45 0.15 25)" }}>
+                                {instError}
+                              </span>
+                            </div>
+                          )}
+
+                          <Button
+                            type="submit"
+                            className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                            style={{
+                              ...(isUrdu ? urdu : undefined),
+                              background: instLoading
+                                ? "oklch(0.60 0.10 160)"
+                                : "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.48 0.14 155))",
+                              boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
+                            }}
+                            disabled={instLoading}
+                          >
+                            {instLoading ? (
+                              <span className="flex items-center gap-2">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                {t("login.pleaseWait")}
+                              </span>
+                            ) : (
+                              <span className="flex items-center gap-2">
+                                {t("login.proceed")}
+                                <ChevronRight className="h-4 w-4 rotate-180" />
+                              </span>
+                            )}
+                          </Button>
+
+                          {/* Divider */}
+                          <div className="relative my-1">
+                            <div className="absolute inset-0 flex items-center">
+                              <span className="w-full" style={{ borderTop: "1px solid oklch(0.92 0.01 160)" }} />
+                            </div>
+                            <div className="relative flex justify-center text-xs uppercase">
+                              <span className="bg-white px-3 text-muted-foreground/60" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("common.or")}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Admin Login Link */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              animateStep("admin");
+                              setAdminError("");
+                            }}
+                            className="w-full p-3 rounded-xl border-2 border-dashed transition-all duration-200 flex items-center justify-center gap-2 hover:shadow-md"
+                            style={{
+                              ...(isUrdu ? urdu : undefined),
+                              borderColor: "oklch(0.75 0.08 160 / 0.3)",
+                              color: "oklch(0.42 0.13 160 / 0.8)",
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.borderColor = "oklch(0.42 0.13 160 / 0.5)";
+                              e.currentTarget.style.background = "oklch(0.97 0.02 160)";
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.borderColor = "oklch(0.75 0.08 160 / 0.3)";
+                              e.currentTarget.style.background = "transparent";
+                            }}
+                          >
+                            <ShieldCheck className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.7)" }} />
+                            <span className="text-sm font-medium">{t("login.adminLogin")}</span>
+                          </button>
+
+                          {/* Mumtahin (Examiner) Login Link */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              animateStep("mumtahin");
+                              setMumtahinError("");
+                            }}
+                            className="w-full p-3 rounded-xl border-2 border-dashed transition-all duration-200 flex items-center justify-center gap-2 hover:shadow-md"
+                            style={{
+                              ...(isUrdu ? urdu : undefined),
+                              borderColor: "oklch(0.65 0.08 75 / 0.3)",
+                              color: "oklch(0.42 0.10 75 / 0.8)",
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.borderColor = "oklch(0.42 0.10 75 / 0.5)";
+                              e.currentTarget.style.background = "oklch(0.97 0.02 75)";
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.borderColor = "oklch(0.65 0.08 75 / 0.3)";
+                              e.currentTarget.style.background = "transparent";
+                            }}
+                          >
+                            <UserCheck className="h-4 w-4" style={{ color: "oklch(0.42 0.10 75 / 0.7)" }} />
+                            <span className="text-sm font-medium">{t("login.mumtahinLogin")}</span>
+                          </button>
+                        </CardContent>
+                      </form>
+                    </TabsContent>
+
+                    {/* Registration Tab */}
+                    <TabsContent value="register">
+                      <form onSubmit={handleRegister}>
+                        <CardContent className="space-y-4 pt-4">
+                          <CardDescription className="text-center text-sm" dir={dir} style={isUrdu ? urdu : undefined}>
+                            {t("login.registerTitle")}
+                          </CardDescription>
+
+                          {/* ── Institution Section ── */}
+                          <div
+                            className="p-4 rounded-xl space-y-3"
+                            style={{
+                              background: "oklch(0.98 0.02 160)",
+                              borderRight: dir === "rtl" ? "4px solid oklch(0.42 0.13 160)" : undefined,
+                              borderLeft: dir === "ltr" ? "4px solid oklch(0.42 0.13 160)" : undefined,
+                              borderTop: "1px solid oklch(0.92 0.03 160)",
+                              borderLeft: dir === "rtl" ? "1px solid oklch(0.92 0.03 160)" : undefined,
+                              borderRight: dir === "ltr" ? "1px solid oklch(0.92 0.03 160)" : undefined,
+                              borderBottom: "1px solid oklch(0.92 0.03 160)",
+                            }}
+                          >
+                            <p
+                              className="text-xs font-bold flex items-center gap-1.5"
+                              style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}
+                            >
+                              <Building2 className="h-3.5 w-3.5" />
+                              {t("login.institutionName")}
+                            </p>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.institutionName")} <span className="text-destructive">*</span>
+                              </Label>
+                              <Input
+                                value={regMadrasaName}
+                                onChange={(e) => {
+                                  setRegMadrasaName(e.target.value);
+                                  if (regErrors.madrasaName) setRegErrors((p) => ({ ...p, madrasaName: "" }));
+                                }}
+                                className="text-right rounded-xl h-10 text-sm input-focus-transition"
+                                style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                placeholder={t("login.institutionName")}
+                              />
+                              {regErrors.madrasaName && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaName}</p>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.institutionUsernameField")} <span className="text-destructive">*</span>
+                              </Label>
+                              <div className="relative">
+                                <div
+                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                  style={{ background: "oklch(0.96 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                                >
+                                  <AtSign className="h-3.5 w-3.5" style={{ color: "oklch(0.42 0.13 160 / 0.5)" }} />
+                                </div>
+                                <Input
+                                  value={regMadrasaUsername}
+                                  onChange={(e) => {
+                                    setRegMadrasaUsername(e.target.value);
+                                    if (regErrors.madrasaUsername) setRegErrors((p) => ({ ...p, madrasaUsername: "" }));
+                                  }}
+                                  className="text-right rounded-xl h-10 pr-11 text-sm input-focus-transition"
+                                  dir="ltr"
+                                  style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                  placeholder={t("login.institutionUsernameRules")}
+                                />
+                              </div>
+                              {regErrors.madrasaUsername && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaUsername}</p>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.institutionPasswordField")} <span className="text-destructive">*</span>
+                              </Label>
+                              <div className="relative">
+                                <div
+                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                  style={{ background: "oklch(0.96 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                                >
+                                  <KeyRound className="h-3.5 w-3.5" style={{ color: "oklch(0.42 0.13 160 / 0.5)" }} />
+                                </div>
+                                <Input
+                                  type={showRegMadrasaPassword ? "text" : "password"}
+                                  maxLength={4}
+                                  value={regMadrasaPassword}
+                                  onChange={(e) => {
+                                    setRegMadrasaPassword(e.target.value.replace(/\D/g, "").slice(0, 4));
+                                    if (regErrors.madrasaPassword) setRegErrors((p) => ({ ...p, madrasaPassword: "" }));
+                                  }}
+                                  className="text-center rounded-xl h-10 pr-11 pl-9 tracking-[0.3em] text-lg input-focus-transition"
+                                  dir="ltr"
+                                  placeholder="••••"
+                                  style={{ background: "oklch(1 0 0)" }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowRegMadrasaPassword(!showRegMadrasaPassword)}
+                                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                                >
+                                  {showRegMadrasaPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                                </button>
+                              </div>
+                              {regErrors.madrasaPassword && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaPassword}</p>
+                              )}
+                              <p className="text-[10px] text-muted-foreground text-right" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.institutionPasswordRequired")}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* ── Nazim Section ── */}
+                          <div
+                            className="p-4 rounded-xl space-y-3"
+                            style={{
+                              background: "oklch(0.97 0.02 240)",
+                              borderRight: dir === "rtl" ? "4px solid oklch(0.55 0.15 240)" : undefined,
+                              borderLeft: dir === "ltr" ? "4px solid oklch(0.55 0.15 240)" : undefined,
+                              borderTop: "1px solid oklch(0.92 0.03 240)",
+                              borderLeft: dir === "rtl" ? "1px solid oklch(0.92 0.03 240)" : undefined,
+                              borderRight: dir === "ltr" ? "1px solid oklch(0.92 0.03 240)" : undefined,
+                              borderBottom: "1px solid oklch(0.92 0.03 240)",
+                            }}
+                          >
+                            <p
+                              className="text-xs font-bold flex items-center gap-1.5"
+                              style={isUrdu ? { ...urdu, color: "oklch(0.45 0.15 240)" } : { color: "oklch(0.45 0.15 240)" }}
+                            >
+                              <UserCheck className="h-3.5 w-3.5" />
+                              {t("login.nazimLogin")}
+                            </p>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("common.name")} <span className="text-destructive">*</span>
+                              </Label>
+                              <Input
+                                value={regName}
+                                onChange={(e) => {
+                                  setRegName(e.target.value);
+                                  if (regErrors.name) setRegErrors((p) => ({ ...p, name: "" }));
+                                }}
+                                className="text-right rounded-xl h-10 text-sm input-focus-transition"
+                                style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                placeholder={t("login.yourName")}
+                              />
+                              {regErrors.name && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.name}</p>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("common.phone")} <span className="text-destructive">*</span>
+                              </Label>
+                              <div className="relative">
+                                <div
+                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                  style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
+                                >
+                                  <Phone className="h-3 w-3" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                                </div>
+                                <Input
+                                  type="tel"
+                                  value={regPhone}
+                                  onChange={(e) => {
+                                    setRegPhone(e.target.value);
+                                    if (regErrors.phone) setRegErrors((p) => ({ ...p, phone: "" }));
+                                  }}
+                                  className="text-right rounded-xl h-10 pr-11 text-sm input-focus-transition"
+                                  dir="ltr"
+                                  placeholder={t("common.phone")}
+                                  style={{ background: "oklch(1 0 0)" }}
+                                />
+                              </div>
+                              {regErrors.phone && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.phone}</p>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.nazimUsername")} <span className="text-destructive">*</span>
+                              </Label>
+                              <div className="relative">
+                                <div
+                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                  style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
+                                >
+                                  <AtSign className="h-3.5 w-3.5" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                                </div>
+                                <Input
+                                  value={regUsername}
+                                  onChange={(e) => {
+                                    setRegUsername(e.target.value);
+                                    if (regErrors.username) setRegErrors((p) => ({ ...p, username: "" }));
+                                  }}
+                                  className="text-right rounded-xl h-10 pr-11 text-sm input-focus-transition"
+                                  dir="ltr"
+                                  style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                  placeholder={t("login.username")}
+                                />
+                              </div>
+                              {regErrors.username && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.username}</p>
+                              )}
+                              <p className="text-[10px] text-muted-foreground text-right" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.usernameRules")}
+                              </p>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                {t("login.password")} <span className="text-destructive">*</span>
+                              </Label>
+                              <div className="relative">
+                                <div
+                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                  style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
+                                >
+                                  <KeyRound className="h-3.5 w-3.5" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                                </div>
+                                <Input
+                                  type={showRegPassword ? "text" : "password"}
+                                  value={regPassword}
+                                  onChange={(e) => {
+                                    setRegPassword(e.target.value);
+                                    if (regErrors.password) setRegErrors((p) => ({ ...p, password: "" }));
+                                  }}
+                                  className="text-right rounded-xl h-10 pr-11 pl-9 text-sm input-focus-transition"
+                                  style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                  placeholder={t("login.passwordMinLength")}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setShowRegPassword(!showRegPassword)}
+                                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                                >
+                                  {showRegPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                                </button>
+                              </div>
+                              {regErrors.password && (
+                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.password}</p>
+                              )}
+                            </div>
+                          </div>
+
+                          <Button
+                            type="submit"
+                            className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                            style={{
+                              ...(isUrdu ? urdu : undefined),
+                              background: regLoading
+                                ? "oklch(0.60 0.10 160)"
+                                : "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.48 0.14 155))",
+                              boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
+                            }}
+                            disabled={regLoading}
+                          >
+                            {regLoading ? (
+                              <span className="flex items-center gap-2">
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                                {t("login.pleaseWait")}
+                              </span>
+                            ) : (
+                              t("login.registerTitle")
+                            )}
+                          </Button>
+                        </CardContent>
+                      </form>
+                    </TabsContent>
+                  </Tabs>
+                )}
+
+                {/* ═══ ADMIN LOGIN ═══ */}
+                {step === "admin" && (
+                  <form onSubmit={handleAdminLogin}>
+                    <CardContent className="space-y-5 pt-6">
+                      {/* Back button */}
+                      <button
+                        type="button"
+                        onClick={() => animateStep("institution")}
+                        className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                        style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
+                      >
+                        <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        {t("common.back")}
+                      </button>
+
+                      <div className="text-center space-y-2">
+                        <div className="flex justify-center mb-3">
+                          <div
+                            className="flex h-14 w-14 items-center justify-center rounded-2xl"
+                            style={{
+                              background: "linear-gradient(135deg, oklch(0.92 0.04 160), oklch(0.97 0.02 160))",
+                              border: "2px solid oklch(0.85 0.06 160)",
+                            }}
+                          >
+                            <ShieldCheck className="h-7 w-7" style={{ color: "oklch(0.42 0.13 160)" }} />
+                          </div>
+                        </div>
+                        <p className="text-base font-bold" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}>
+                          {t("login.adminLogin")}
+                        </p>
+                        <p className="text-xs text-muted-foreground" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.enterUsernamePassword")}
+                        </p>
+                      </div>
+
+                      {/* Admin Username */}
+                      <div className="space-y-1.5">
+                        <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.username")}
+                        </Label>
+                        <div className="relative">
+                          <div
+                            className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                            style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                          >
+                            <AtSign className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                          </div>
+                          <Input
+                            type="text"
+                            placeholder={t("login.adminLogin")}
+                            value={adminUsername}
+                            onChange={(e) => {
+                              setAdminUsername(e.target.value);
+                              setAdminError("");
+                            }}
+                            className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                            dir="ltr"
+                            style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Admin Password */}
+                      <div className="space-y-1.5">
+                        <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.password")}
+                        </Label>
+                        <div className="relative">
+                          <div
+                            className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                            style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                          >
+                            <KeyRound className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                          </div>
+                          <Input
+                            type={showAdminPassword ? "text" : "password"}
+                            placeholder={t("login.password")}
+                            value={adminPassword}
+                            onChange={(e) => {
+                              setAdminPassword(e.target.value);
+                              setAdminError("");
+                            }}
+                            className="text-right rounded-xl h-11 pr-12 pl-10 input-focus-transition"
+                            style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowAdminPassword(!showAdminPassword)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                          >
+                            {showAdminPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Error display */}
+                      {adminError && (
+                        <div
+                          className="flex items-center gap-2 p-3 rounded-xl fade-animate"
+                          style={{
+                            background: "oklch(0.97 0.03 25)",
+                            border: "1px solid oklch(0.88 0.06 25)",
+                          }}
+                        >
+                          <AlertCircle className="h-4 w-4 shrink-0" style={{ color: "oklch(0.55 0.20 25)" }} />
+                          <span className="text-sm text-center flex-1" style={isUrdu ? { ...urdu, color: "oklch(0.45 0.15 25)" } : { color: "oklch(0.45 0.15 25)" }}>
+                            {adminError}
+                          </span>
+                        </div>
+                      )}
+
+                      <Button
+                        type="submit"
+                        className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                        style={{
+                          ...(isUrdu ? urdu : undefined),
+                          background: adminLoading
+                            ? "oklch(0.60 0.10 160)"
+                            : "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.48 0.14 155))",
+                          boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
+                        }}
+                        disabled={adminLoading}
+                      >
+                        {adminLoading ? (
+                          <span className="flex items-center gap-2">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {t("login.pleaseWait")}
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4" />
+                            {t("login.adminLogin")}
+                          </span>
+                        )}
+                      </Button>
+                    </CardContent>
+                  </form>
+                )}
+
+                {/* ═══ MUMTAHIN (EXAMINER) LOGIN ═══ */}
+                {step === "mumtahin" && (
+                  <form onSubmit={handleMumtahinLogin}>
+                    <CardContent className="space-y-5 pt-6">
+                      {/* Back button */}
+                      <button
+                        type="button"
+                        onClick={() => animateStep("institution")}
+                        className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                        style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
+                      >
+                        <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        {t("common.back")}
+                      </button>
+
+                      <div className="text-center space-y-2">
+                        <div className="flex justify-center mb-3">
+                          <div
+                            className="flex h-14 w-14 items-center justify-center rounded-2xl"
+                            style={{
+                              background: "linear-gradient(135deg, oklch(0.92 0.04 160), oklch(0.97 0.02 160))",
+                              border: "2px solid oklch(0.85 0.06 160)",
+                            }}
+                          >
+                            <UserCheck className="h-7 w-7" style={{ color: "oklch(0.42 0.13 160)" }} />
+                          </div>
+                        </div>
+                        <p className="text-base font-bold" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}>
+                          {t("login.mumtahinLogin")}
+                        </p>
+                        <p className="text-xs text-muted-foreground" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.enterUsernamePassword")}
+                        </p>
+                      </div>
+
+                      {/* Info box */}
+                      <div
+                        className="rounded-xl p-3 space-y-1"
+                        style={{
+                          background: "oklch(0.98 0.02 75)",
+                          borderRight: dir === "rtl" ? "3px solid oklch(0.75 0.12 75)" : undefined,
+                          borderLeft: dir === "ltr" ? "3px solid oklch(0.75 0.12 75)" : undefined,
+                          borderTop: "1px solid oklch(0.92 0.03 75)",
+                          borderLeft: dir === "rtl" ? "1px solid oklch(0.92 0.03 75)" : undefined,
+                          borderRight: dir === "ltr" ? "1px solid oklch(0.92 0.03 75)" : undefined,
+                          borderBottom: "1px solid oklch(0.92 0.03 75)",
+                        }}
+                      >
+                        <p className="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1.5" dir={dir} style={isUrdu ? urdu : undefined}>
+                          <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
+                          {t("login.accessExpired")}
+                        </p>
+                      </div>
+
+                      {/* Mumtahin Username */}
+                      <div className="space-y-1.5">
+                        <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.username")}
+                        </Label>
+                        <div className="relative">
+                          <div
+                            className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                            style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                          >
+                            <AtSign className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                          </div>
+                          <Input
+                            type="text"
+                            placeholder="m_XXXX_XXXX"
+                            value={mumtahinUsername}
+                            onChange={(e) => {
+                              setMumtahinUsername(e.target.value);
+                              setMumtahinError("");
+                            }}
+                            className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                            dir="ltr"
+                            style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Mumtahin Password */}
+                      <div className="space-y-1.5">
+                        <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.password")}
+                        </Label>
+                        <div className="relative">
+                          <div
+                            className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                            style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                          >
+                            <KeyRound className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                          </div>
+                          <Input
+                            type={showMumtahinPassword ? "text" : "password"}
+                            placeholder={t("login.password")}
+                            value={mumtahinPassword}
+                            onChange={(e) => {
+                              setMumtahinPassword(e.target.value);
+                              setMumtahinError("");
+                            }}
+                            className="text-right rounded-xl h-11 pr-12 pl-10 input-focus-transition"
+                            style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowMumtahinPassword(!showMumtahinPassword)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                          >
+                            {showMumtahinPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Error display */}
+                      {mumtahinError && (
+                        <div
+                          className="flex items-center gap-2 p-3 rounded-xl fade-animate"
+                          style={{
+                            background: "oklch(0.97 0.03 25)",
+                            border: "1px solid oklch(0.88 0.06 25)",
+                          }}
+                        >
+                          <AlertCircle className="h-4 w-4 shrink-0" style={{ color: "oklch(0.55 0.20 25)" }} />
+                          <span className="text-sm text-center flex-1" style={isUrdu ? { ...urdu, color: "oklch(0.45 0.15 25)" } : { color: "oklch(0.45 0.15 25)" }}>
+                            {mumtahinError}
+                          </span>
+                        </div>
+                      )}
+
+                      <Button
+                        type="submit"
+                        className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                        style={{
+                          ...(isUrdu ? urdu : undefined),
+                          background: mumtahinLoading
+                            ? "oklch(0.60 0.10 160)"
+                            : "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.48 0.14 155))",
+                          boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
+                        }}
+                        disabled={mumtahinLoading}
+                      >
+                        {mumtahinLoading ? (
+                          <span className="flex items-center gap-2">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {t("login.pleaseWait")}
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            <UserCheck className="h-4 w-4" />
+                            {t("login.mumtahinLogin")}
+                          </span>
+                        )}
+                      </Button>
+                    </CardContent>
+                  </form>
+                )}
+
+                {/* ═══ STEP 2: ROLE SELECTION ═══ */}
+                {step === "role" && (
+                  <CardContent className="pt-5 pb-6 space-y-5">
+                    {/* Back button */}
+                    <button
+                      type="button"
+                      onClick={() => goBack("institution")}
+                      className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                      style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
+                    >
+                      <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                      {t("common.back")}
+                    </button>
+
+                    <div className="text-center space-y-2">
+                      <div
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl"
+                        style={{
+                          background: "oklch(0.97 0.02 160)",
+                          border: "1px solid oklch(0.90 0.04 160)",
+                        }}
+                      >
+                        <School className="h-4.5 w-4.5" style={{ color: "oklch(0.42 0.13 160)" }} />
+                        <span className="text-sm font-bold" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}>
+                          {madrasaName}
+                        </span>
+                      </div>
+                      <p className="text-sm text-muted-foreground" dir={dir} style={isUrdu ? urdu : undefined}>
+                        {t("login.selectRole")}
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      {/* ── NAZIM Role Card ── */}
+                      <button
+                        onClick={() => {
+                          setSelectedRole("NAZIM");
+                          animateStep("individual");
+                        }}
+                        className="role-card w-full p-4 rounded-xl text-right flex items-center gap-4 group"
+                        style={{
+                          background: "oklch(0.99 0.01 160)",
+                          border: "2px solid oklch(0.88 0.06 160)",
+                          borderRight: dir === "rtl" ? "4px solid oklch(0.42 0.13 160)" : undefined,
+                          borderLeft: dir === "ltr" ? "4px solid oklch(0.42 0.13 160)" : undefined,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = "oklch(0.42 0.13 160 / 0.4)";
+                          if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.42 0.13 160)";
+                          else e.currentTarget.style.borderLeftColor = "oklch(0.42 0.13 160)";
+                          e.currentTarget.style.background = "oklch(0.97 0.02 160)";
+                          e.currentTarget.style.boxShadow = "0 8px 25px oklch(0.42 0.13 160 / 0.15)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = "oklch(0.88 0.06 160)";
+                          if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.42 0.13 160)";
+                          else e.currentTarget.style.borderLeftColor = "oklch(0.42 0.13 160)";
+                          e.currentTarget.style.background = "oklch(0.99 0.01 160)";
+                          e.currentTarget.style.boxShadow = "none";
+                        }}
+                      >
+                        <div
+                          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                          style={{
+                            width: "3.25rem",
+                            height: "3.25rem",
+                            background: "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))",
+                            boxShadow: "0 4px 12px oklch(0.42 0.13 160 / 0.25)",
+                          }}
+                        >
+                          <UserCheck className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-bold text-base" style={isUrdu ? { ...urdu, color: "oklch(0.35 0.10 160)" } : { color: "oklch(0.35 0.10 160)" }}>{t("login.roleLabels.NAZIM")}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5" dir={dir} style={isUrdu ? urdu : undefined}>{t("login.nazimLogin")}</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-1" style={{ color: "oklch(0.42 0.13 160 / 0.4)" }} />
+                      </button>
+
+                      {/* ── USTAD Role Card ── */}
+                      <button
+                        onClick={() => {
+                          setSelectedRole("USTAD");
+                          animateStep("individual");
+                        }}
+                        className="role-card w-full p-4 rounded-xl text-right flex items-center gap-4 group"
+                        style={{
+                          background: "oklch(0.99 0.01 240)",
+                          border: "2px solid oklch(0.88 0.06 240)",
+                          borderRight: dir === "rtl" ? "4px solid oklch(0.55 0.15 240)" : undefined,
+                          borderLeft: dir === "ltr" ? "4px solid oklch(0.55 0.15 240)" : undefined,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.borderColor = "oklch(0.55 0.15 240 / 0.4)";
+                          if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.55 0.15 240)";
+                          else e.currentTarget.style.borderLeftColor = "oklch(0.55 0.15 240)";
+                          e.currentTarget.style.background = "oklch(0.97 0.02 240)";
+                          e.currentTarget.style.boxShadow = "0 8px 25px oklch(0.55 0.15 240 / 0.15)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.borderColor = "oklch(0.88 0.06 240)";
+                          if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.55 0.15 240)";
+                          else e.currentTarget.style.borderLeftColor = "oklch(0.55 0.15 240)";
+                          e.currentTarget.style.background = "oklch(0.99 0.01 240)";
+                          e.currentTarget.style.boxShadow = "none";
+                        }}
+                      >
+                        <div
+                          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                          style={{
+                            width: "3.25rem",
+                            height: "3.25rem",
+                            background: "linear-gradient(135deg, oklch(0.55 0.15 240), oklch(0.48 0.14 245))",
+                            boxShadow: "0 4px 12px oklch(0.55 0.15 240 / 0.25)",
+                          }}
+                        >
+                          <GraduationCap className="h-6 w-6 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-bold text-base" style={isUrdu ? { ...urdu, color: "oklch(0.40 0.12 240)" } : { color: "oklch(0.40 0.12 240)" }}>{t("login.roleLabels.USTAD")}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5" dir={dir} style={isUrdu ? urdu : undefined}>{t("login.selectNameAndPassword")}</p>
+                        </div>
+                        <ChevronRight className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-1" style={{ color: "oklch(0.55 0.15 240 / 0.4)" }} />
+                      </button>
+
+                      {/* ── PARENT Role Card ── */}
+                      {madrasaIsPremium ? (
+                        <button
+                          onClick={() => {
+                            setSelectedRole("PARENT");
+                            animateStep("individual");
+                          }}
+                          className="role-card w-full p-4 rounded-xl text-right flex items-center gap-4 group"
+                          style={{
+                            background: "oklch(0.99 0.01 85)",
+                            border: "2px solid oklch(0.88 0.06 85)",
+                            borderRight: dir === "rtl" ? "4px solid oklch(0.70 0.15 85)" : undefined,
+                            borderLeft: dir === "ltr" ? "4px solid oklch(0.70 0.15 85)" : undefined,
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.borderColor = "oklch(0.70 0.15 85 / 0.4)";
+                            if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.70 0.15 85)";
+                            else e.currentTarget.style.borderLeftColor = "oklch(0.70 0.15 85)";
+                            e.currentTarget.style.background = "oklch(0.97 0.02 85)";
+                            e.currentTarget.style.boxShadow = "0 8px 25px oklch(0.70 0.15 85 / 0.15)";
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.borderColor = "oklch(0.88 0.06 85)";
+                            if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.70 0.15 85)";
+                            else e.currentTarget.style.borderLeftColor = "oklch(0.70 0.15 85)";
+                            e.currentTarget.style.background = "oklch(0.99 0.01 85)";
+                            e.currentTarget.style.boxShadow = "none";
+                          }}
+                        >
+                          <div
+                            className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                            style={{
+                              width: "3.25rem",
+                              height: "3.25rem",
+                              background: "linear-gradient(135deg, oklch(0.70 0.15 85), oklch(0.65 0.14 80))",
+                              boxShadow: "0 4px 12px oklch(0.70 0.15 85 / 0.25)",
+                            }}
+                          >
+                            <Users className="h-6 w-6 text-white" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-bold text-base" style={isUrdu ? { ...urdu, color: "oklch(0.55 0.12 85)" } : { color: "oklch(0.55 0.12 85)" }}>{t("login.roleLabels.PARENT")}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5" dir={dir} style={isUrdu ? urdu : undefined}>{t("login.parentLogin")}</p>
+                          </div>
+                          <ChevronRight className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-1" style={{ color: "oklch(0.70 0.15 85 / 0.4)" }} />
+                        </button>
+                      ) : (
+                        <div
+                          className="w-full p-4 rounded-xl text-right flex items-center gap-4 opacity-60 cursor-not-allowed"
+                          style={{
+                            background: "oklch(0.97 0.01 85 / 0.5)",
+                            border: "2px solid oklch(0.88 0.04 85)",
+                            borderRight: dir === "rtl" ? "4px solid oklch(0.80 0.05 85)" : undefined,
+                            borderLeft: dir === "ltr" ? "4px solid oklch(0.80 0.05 85)" : undefined,
+                          }}
+                        >
+                          <div
+                            className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl"
+                            style={{
+                              width: "3.25rem",
+                              height: "3.25rem",
+                              background: "oklch(0.85 0.04 85)",
+                            }}
+                          >
+                            <Lock className="h-6 w-6 text-white/70" />
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-bold text-base" style={isUrdu ? { ...urdu, color: "oklch(0.55 0.08 85)" } : { color: "oklch(0.55 0.08 85)" }}>{t("login.roleLabels.PARENT")}</p>
+                            <div className="flex items-center gap-1.5 mt-1">
+                              <Crown className="h-3 w-3" style={{ color: "oklch(0.70 0.12 85 / 0.6)" }} />
+                              <p className="text-[11px] font-medium" dir={dir} style={isUrdu ? { ...urdu, color: "oklch(0.60 0.10 85)" } : { color: "oklch(0.60 0.10 85)" }}>{t("login.parentPremiumOnly")}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                )}
+
+                {/* ═══ STEP 3: INDIVIDUAL LOGIN ═══ */}
+                {step === "individual" && (
+                  <form onSubmit={handleIndividualLogin}>
+                    <CardContent className="space-y-4 pt-5">
+                      {/* Back button */}
+                      <button
+                        type="button"
+                        onClick={() => goBack("role")}
+                        className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                        style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
+                      >
+                        <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                        {t("common.back")}
+                      </button>
+
+                      {/* Role badge + madrasa name */}
+                      <div className="text-center space-y-2">
+                        <div
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm"
+                          style={{
+                            ...(isUrdu ? urdu : undefined),
+                            color: selectedRole === "NAZIM"
+                              ? "oklch(0.42 0.13 160)"
+                              : selectedRole === "USTAD"
+                              ? "oklch(0.55 0.15 240)"
+                              : "oklch(0.60 0.14 85)",
+                            background: selectedRole === "NAZIM"
+                              ? "oklch(0.97 0.02 160)"
+                              : selectedRole === "USTAD"
+                              ? "oklch(0.97 0.02 240)"
+                              : "oklch(0.97 0.02 85)",
+                            border: selectedRole === "NAZIM"
+                              ? "1px solid oklch(0.88 0.06 160)"
+                              : selectedRole === "USTAD"
+                              ? "1px solid oklch(0.88 0.06 240)"
+                              : "1px solid oklch(0.88 0.06 85)",
+                          }}
+                        >
+                          {selectedRole === "NAZIM" && <UserCheck className="h-4 w-4" />}
+                          {selectedRole === "USTAD" && <GraduationCap className="h-4 w-4" />}
+                          {selectedRole === "PARENT" && <Users className="h-4 w-4" />}
+                          {roleLabels[selectedRole]}
+                        </div>
+                        <p className="text-xs text-muted-foreground" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {madrasaName}
+                        </p>
+                      </div>
+
+                      {/* ── NAZIM: Username + Password ── */}
+                      {selectedRole === "NAZIM" && (
+                        <>
+                          <div
+                            className="p-2.5 rounded-xl"
+                            style={{
+                              background: "oklch(0.97 0.02 160)",
+                              border: "1px solid oklch(0.92 0.03 160)",
+                            }}
+                          >
+                            <p className="text-xs text-center" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160 / 0.7)" } : { color: "oklch(0.42 0.13 160 / 0.7)" }}>
+                              {t("login.enterUsernamePassword")}
+                            </p>
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                              {t("login.username")}
+                            </Label>
+                            <div className="relative">
+                              <div
+                                className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                                style={{ background: "oklch(0.97 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                              >
+                                <AtSign className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                              </div>
+                              <Input
+                                type="text"
+                                placeholder={t("login.nazimUsername")}
+                                value={loginUsername}
+                                onChange={(e) => setLoginUsername(e.target.value)}
+                                className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                                dir="ltr"
+                                style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
+                              />
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* ── USTAD: Name Selection + Password ── */}
+                      {selectedRole === "USTAD" && (
+                        <>
+                          <div
+                            className="p-2.5 rounded-xl"
+                            style={{
+                              background: "oklch(0.97 0.02 240)",
+                              border: "1px solid oklch(0.92 0.03 240)",
+                            }}
+                          >
+                            <p className="text-xs text-center" style={isUrdu ? { ...urdu, color: "oklch(0.45 0.12 240)" } : { color: "oklch(0.45 0.12 240)" }}>
+                              {t("login.selectNameAndPassword")}
+                            </p>
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                              {t("login.selectTeacher")}
+                            </Label>
+                            {teachersLoading ? (
+                              <div
+                                className="h-11 flex items-center justify-center rounded-xl spinner-elegant"
+                                style={{ border: "1px solid oklch(0.90 0.03 240)" }}
+                              >
+                                <Loader2 className="h-4 w-4 animate-spin" style={{ color: "oklch(0.55 0.15 240)" }} />
+                                <span className="text-xs text-muted-foreground mr-2" dir={dir} style={isUrdu ? urdu : undefined}>{t("common.loading")}</span>
+                              </div>
+                            ) : teachersList.length === 0 ? (
+                              <div
+                                className="h-11 flex items-center justify-center rounded-xl border-dashed"
+                                style={{ border: "1px solid oklch(0.88 0.03 240)", background: "oklch(0.99 0.01 240)" }}
+                              >
+                                <span className="text-xs text-muted-foreground" dir={dir} style={isUrdu ? urdu : undefined}>{t("common.noData")}</span>
+                              </div>
+                            ) : (
+                              <Select
+                                value={selectedTeacherId}
+                                onValueChange={setSelectedTeacherId}
+                              >
+                                <SelectTrigger
+                                  className="rounded-xl h-11 input-focus-transition"
+                                  dir="rtl"
+                                  style={{ background: "oklch(0.99 0.001 240)" }}
+                                >
+                                  <SelectValue placeholder={t("login.selectTeacher")} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {teachersList.map((teacher) => (
+                                    <SelectItem key={teacher.id} value={teacher.id}>
+                                      {teacher.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          </div>
+                        </>
+                      )}
+
+                      {/* ── PARENT: Roll Number + Password ── */}
+                      {selectedRole === "PARENT" && (
+                        <>
+                          <div
+                            className="p-2.5 rounded-xl"
+                            style={{
+                              background: "oklch(0.97 0.02 85)",
+                              border: "1px solid oklch(0.92 0.03 85)",
+                            }}
+                          >
+                            <p className="text-xs text-center" style={isUrdu ? { ...urdu, color: "oklch(0.50 0.12 85)" } : { color: "oklch(0.50 0.12 85)" }}>
+                              {t("login.parentLoginHint")}
+                            </p>
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                              {t("login.rollNumberAndPassword").split(" ")[0]}
+                            </Label>
+                            <div className="relative">
+                              <div
+                                className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                                style={{ background: "oklch(0.97 0.02 85)", borderLeft: "1px solid oklch(0.92 0.02 85)" }}
+                              >
+                                <Hash className="h-4 w-4" style={{ color: "oklch(0.60 0.14 85 / 0.6)" }} />
+                              </div>
+                              <Input
+                                type="text"
+                                placeholder={t("login.rollNumberPlaceholder")}
+                                value={parentRollNumber}
+                                onChange={(e) => {
+                                  // Allow DDYY + 1 letter + 2 digits format (e.g., 1525A01)
+                                  const val = e.target.value.toUpperCase();
+                                  const filtered = val.replace(/[^A-Z0-9]/g, "");
+                                  // First 4 digits, then 1 letter, then up to 2 digits
+                                  const parts = filtered.match(/^(\d{0,4})([A-Z]?)(\d{0,2})/);
+                                  if (parts) {
+                                    setParentRollNumber(parts[1] + parts[2] + parts[3]);
+                                  }
+                                }}
+                                maxLength={7}
+                                className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                                dir="ltr"
+                                style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 85)" } : { background: "oklch(0.99 0.001 85)" }}
+                              />
+                            </div>
+                          </div>
+                        </>
+                      )}
+
+                      {/* Password - Common for all roles */}
+                      <div className="space-y-1.5">
+                        <Label className="text-right block text-sm font-medium" dir={dir} style={isUrdu ? urdu : undefined}>
+                          {t("login.password")}
+                        </Label>
+                        <div className="relative">
+                          <div
+                            className="absolute right-0 top-0 h-full flex items-center justify-center w-11 rounded-r-xl"
+                            style={{
+                              background: selectedRole === "NAZIM"
+                                ? "oklch(0.97 0.02 160)"
+                                : selectedRole === "USTAD"
+                                ? "oklch(0.97 0.02 240)"
+                                : "oklch(0.97 0.02 85)",
+                              borderLeft: "1px solid oklch(0.92 0.02 160)",
+                            }}
+                          >
+                            <KeyRound className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.6)" }} />
+                          </div>
+                          <Input
+                            type={showLoginPassword ? "text" : "password"}
+                            placeholder={t("login.password")}
+                            value={loginPassword}
+                            onChange={(e) => setLoginPassword(e.target.value)}
+                            className="text-right rounded-xl h-11 pr-12 pl-10 input-focus-transition"
+                            dir={dir}
+                            style={isUrdu ? urdu : undefined}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowLoginPassword(!showLoginPassword)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                          >
+                            {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <Button
+                        type="submit"
+                        className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                        style={{
+                          ...(isUrdu ? urdu : undefined),
+                          background: loginLoading
+                            ? "oklch(0.60 0.10 160)"
+                            : "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.48 0.14 155))",
+                          boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
+                        }}
+                        disabled={loginLoading}
+                      >
+                        {loginLoading ? (
+                          <span className="flex items-center gap-2">
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {t("login.pleaseWait")}
+                          </span>
+                        ) : (
+                          t("login.step3")
+                        )}
+                      </Button>
+                    </CardContent>
+                  </form>
+                )}
+              </>
+            )}
+          </Card>
+
+          {/* Footer */}
+          <div className="text-center mt-6 opacity-60">
+            <p className="text-xs text-white/50" dir={dir} style={isUrdu ? urdu : undefined}>
+              {t("common.designerCredit")}
+            </p>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

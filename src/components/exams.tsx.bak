@@ -1,0 +1,1545 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
+import { useAppStore } from "@/lib/store";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Plus,
+  ArrowRight,
+  Calendar,
+  FileCheck,
+  Users,
+  Trash2,
+  Loader2,
+  UserPlus,
+  Copy,
+  CheckCircle,
+  Ban,
+  AlertTriangle,
+} from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+
+// ─── Urdu font style helper ──────────────────────────────────
+const urdu = { fontFamily: "var(--urdu-font-family)" } as const;
+
+// ─── Session user type ───────────────────────────────────────
+interface SessionUser {
+  id?: string;
+  name?: string;
+  email?: string;
+  role?: string;
+  status?: string;
+  isPremium?: boolean;
+  madrasaId?: string;
+  madrasaName?: string;
+  madrasaIsPremium?: boolean;
+}
+
+// ─── Data types ──────────────────────────────────────────────
+interface ClassOption {
+  id: string;
+  name: string;
+}
+
+interface ExamCategoryInfo {
+  id: string;
+  name: string;
+  totalMarks: number;
+}
+
+interface ExamClassInfo {
+  id: string;
+  classId: string;
+  class: { id: string; name: string };
+}
+
+interface ExaminerClassInfo {
+  id: string;
+  classId: string;
+  class: { id: string; name: string };
+}
+
+interface ExaminerInfo {
+  id: string;
+  examId: string;
+  userId: string;
+  username: string;
+  isActive: boolean;
+  expiresAt: string;
+  classNote?: string;
+  user: { id: string; name: string };
+  classes: ExaminerClassInfo[];
+}
+
+interface ExamResult {
+  id: string;
+  studentId: string;
+  totalObtained: number;
+  student: { id: string; name: string; fatherName: string };
+}
+
+interface ExamInfo {
+  id: string;
+  title: string;
+  date: string;
+  totalMarks: number;
+  isActive: boolean;
+  classes: ExamClassInfo[];
+  categories: ExamCategoryInfo[];
+  examiners: ExaminerInfo[];
+  results?: ExamResult[];
+}
+
+interface ExamDetail extends ExamInfo {
+  results: ExamResult[];
+  madrasa: { id: string; name: string };
+}
+
+// ─── Category row for form ───────────────────────────────────
+interface CategoryRow {
+  name: string;
+  totalMarks: number;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LOADING SKELETON
+// ═══════════════════════════════════════════════════════════════
+function ExamsSkeleton() {
+  return (
+    <div className="space-y-8" dir="rtl">
+      <div className="flex items-center justify-between">
+        <Skeleton className="h-8 w-40 rounded-xl" />
+        <Skeleton className="h-10 w-36 rounded-2xl" />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Card key={i} className="rounded-2xl border-0 shadow-sm">
+            <CardContent className="p-5 space-y-4">
+              <Skeleton className="h-6 w-36 rounded-lg" />
+              <Skeleton className="h-4 w-24 rounded-lg" />
+              <Skeleton className="h-4 w-32 rounded-lg" />
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXAM MANAGEMENT COMPONENT
+// ═══════════════════════════════════════════════════════════════
+export default function ExamManagement() {
+  const { data: session } = useSession();
+  const user = session?.user as SessionUser | undefined;
+  const madrasaId = user?.madrasaId || "";
+  const role = user?.role || "";
+
+  // ── State ──
+  const [exams, setExams] = useState<ExamInfo[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedExamId, setSelectedExamId] = useState<string | null>(null);
+  const [examDetail, setExamDetail] = useState<ExamDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  // ── New Exam Dialog ──
+  const [showNewExamDialog, setShowNewExamDialog] = useState(false);
+  const [newExamTitle, setNewExamTitle] = useState("");
+  const [newExamDate, setNewExamDate] = useState(
+    new Date().toISOString().split("T")[0]
+  );
+  const [newExamTotalMarks, setNewExamTotalMarks] = useState(100);
+  const [selectedClassIds, setSelectedClassIds] = useState<string[]>([]);
+  const [categories, setCategories] = useState<CategoryRow[]>([
+    { name: "", totalMarks: 0 },
+  ]);
+  const [newExamLoading, setNewExamLoading] = useState(false);
+
+  // ── Classes for selection ──
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+
+  // ── Assign Examiner Dialog ──
+  const [showExaminerDialog, setShowExaminerDialog] = useState(false);
+  const [examinerName, setExaminerName] = useState("");
+  const [examinerPhone, setExaminerPhone] = useState("");
+  const [examinerClassIds, setExaminerClassIds] = useState<string[]>([]);
+  const [examinerLoading, setExaminerLoading] = useState(false);
+  const [newCredentials, setNewCredentials] = useState<{
+    username: string;
+    password: string;
+    expiresAt: string;
+    name: string;
+    phone: string;
+  } | null>(null);
+
+  // ── Delete Dialog ──
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteExamId, setDeleteExamId] = useState("");
+  const [deleteExamTitle, setDeleteExamTitle] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // ── Copied state ──
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  // ── Fetch exams ──
+  const fetchExams = useCallback(async () => {
+    if (!madrasaId) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const res = await fetch(
+        `/api/exams?madrasaId=${madrasaId}&isActive=true`
+      );
+      if (!res.ok) throw new Error("Failed");
+      const data = await res.json();
+      setExams(data.exams || []);
+    } catch {
+      toast({
+        title: "امتحانات لوڈ کرنے میں مسئلہ ہوا",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [madrasaId]);
+
+  useEffect(() => {
+    fetchExams();
+  }, [fetchExams]);
+
+  // ── Fetch classes ──
+  const fetchClasses = useCallback(async () => {
+    if (!madrasaId) return;
+    try {
+      const res = await fetch(`/api/classes?madrasaId=${madrasaId}`);
+      if (!res.ok) throw new Error("Failed");
+      const data = await res.json();
+      setClasses(
+        (data.classes || []).map((c: any) => ({ id: c.id, name: c.name }))
+      );
+    } catch {
+      toast({
+        title: "جماعتیں لوڈ کرنے میں مسئلہ ہوا",
+        variant: "destructive",
+      });
+    }
+  }, [madrasaId]);
+
+  useEffect(() => {
+    fetchClasses();
+  }, [fetchClasses]);
+
+  // ── Fetch exam detail ──
+  const fetchExamDetail = useCallback(async (examId: string) => {
+    setDetailLoading(true);
+    try {
+      const res = await fetch(`/api/exams/${examId}`);
+      if (!res.ok) throw new Error("Failed");
+      const data = await res.json();
+      setExamDetail(data.exam);
+    } catch {
+      toast({
+        title: "امتحان کی تفصیلات لوڈ کرنے میں مسئلہ",
+        variant: "destructive",
+      });
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedExamId) {
+      fetchExamDetail(selectedExamId);
+    } else {
+      setExamDetail(null);
+    }
+  }, [selectedExamId, fetchExamDetail]);
+
+  // ── Category helpers ──
+  const categoryTotal = categories.reduce(
+    (sum, cat) => sum + (cat.totalMarks || 0),
+    0
+  );
+  const categoryMatch = categoryTotal === newExamTotalMarks;
+
+  const addCategory = () => {
+    setCategories([...categories, { name: "", totalMarks: 0 }]);
+  };
+
+  const removeCategory = (index: number) => {
+    if (categories.length <= 1) return;
+    setCategories(categories.filter((_, i) => i !== index));
+  };
+
+  const updateCategory = (
+    index: number,
+    field: keyof CategoryRow,
+    value: string | number
+  ) => {
+    const updated = [...categories];
+    if (field === "totalMarks") {
+      updated[index] = { ...updated[index], totalMarks: Number(value) || 0 };
+    } else {
+      updated[index] = { ...updated[index], [field]: value as string };
+    }
+    setCategories(updated);
+  };
+
+  // ── Toggle class in new exam ──
+  const toggleClassSelection = (classId: string) => {
+    setSelectedClassIds((prev) =>
+      prev.includes(classId)
+        ? prev.filter((id) => id !== classId)
+        : [...prev, classId]
+    );
+  };
+
+  // ── Create new exam ──
+  const handleCreateExam = async () => {
+    if (!newExamTitle.trim()) {
+      toast({ title: "امتحان کا نام درج کریں", variant: "destructive" });
+      return;
+    }
+    if (!newExamDate) {
+      toast({ title: "تاریخ منتخب کریں", variant: "destructive" });
+      return;
+    }
+    if (newExamTotalMarks <= 0) {
+      toast({ title: "کل نمبر درج کریں", variant: "destructive" });
+      return;
+    }
+    if (selectedClassIds.length === 0) {
+      toast({ title: "کم از کم ایک جماعت منتخب کریں", variant: "destructive" });
+      return;
+    }
+    const validCategories = categories.filter((c) => c.name.trim() && c.totalMarks > 0);
+    if (validCategories.length === 0) {
+      toast({ title: "کم از کم ایک زمرہ شامل کریں", variant: "destructive" });
+      return;
+    }
+    if (!categoryMatch) {
+      toast({
+        title: "زمروں کے کل نمبر امتحان کے کل نمبر کے برابر نہیں",
+        description: `زمروں کا کل: ${categoryTotal}، امتحان کا کل: ${newExamTotalMarks}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setNewExamLoading(true);
+    try {
+      const res = await fetch("/api/exams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          madrasaId,
+          title: newExamTitle.trim(),
+          date: newExamDate,
+          totalMarks: newExamTotalMarks,
+          classIds: selectedClassIds,
+          categories: validCategories,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed");
+      }
+      toast({ title: "امتحان کامیابی سے بن گیا" });
+      setShowNewExamDialog(false);
+      resetNewExamForm();
+      fetchExams();
+    } catch (err: any) {
+      toast({
+        title: err.message || "امتحان بنانے میں مسئلہ",
+        variant: "destructive",
+      });
+    } finally {
+      setNewExamLoading(false);
+    }
+  };
+
+  // ── Reset new exam form ──
+  const resetNewExamForm = () => {
+    setNewExamTitle("");
+    setNewExamDate(new Date().toISOString().split("T")[0]);
+    setNewExamTotalMarks(100);
+    setSelectedClassIds([]);
+    setCategories([{ name: "", totalMarks: 0 }]);
+  };
+
+  // ── Assign examiner ──
+  const handleAssignExaminer = async () => {
+    if (!examinerName.trim()) {
+      toast({ title: "ممتحن کا نام درج کریں", variant: "destructive" });
+      return;
+    }
+    if (!examinerPhone.trim()) {
+      toast({ title: "ممتحن کا فون نمبر درج کریں", variant: "destructive" });
+      return;
+    }
+    if (examinerClassIds.length === 0) {
+      toast({ title: "کم از کم ایک جماعت منتخب کریں", variant: "destructive" });
+      return;
+    }
+    setExaminerLoading(true);
+    try {
+      const res = await fetch("/api/exams/examiner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          examId: selectedExamId,
+          classIds: examinerClassIds,
+          name: examinerName.trim(),
+          phone: examinerPhone.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed");
+      }
+      setNewCredentials(data.credentials);
+      toast({ title: "ممتحن کامیابی سے مقرر ہو گیا" });
+      if (selectedExamId) {
+        fetchExamDetail(selectedExamId);
+      }
+    } catch (err: any) {
+      toast({
+        title: err.message || "ممتحن مقرر کرنے میں مسئلہ",
+        variant: "destructive",
+      });
+    } finally {
+      setExaminerLoading(false);
+    }
+  };
+
+  // ── Revoke examiner access ──
+  const handleRevokeExaminer = async (examinerId: string) => {
+    try {
+      const res = await fetch(`/api/exams/${selectedExamId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ examinerId, revoke: true }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Failed");
+      }
+      toast({ title: "رسائی ختم کر دی گئی" });
+      if (selectedExamId) {
+        fetchExamDetail(selectedExamId);
+      }
+    } catch (err: any) {
+      toast({
+        title: err.message || "رسائی ختم کرنے میں مسئلہ",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // ── Delete exam ──
+  const handleDeleteExam = async () => {
+    setDeleteLoading(true);
+    try {
+      const res = await fetch(`/api/exams/${deleteExamId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed");
+      toast({ title: "امتحان غیر فعال کر دیا گیا" });
+      setShowDeleteDialog(false);
+      if (selectedExamId === deleteExamId) {
+        setSelectedExamId(null);
+      }
+      fetchExams();
+    } catch (err: any) {
+      toast({
+        title: err.message || "امتحان حذف کرنے میں مسئلہ",
+        variant: "destructive",
+      });
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  // ── Copy to clipboard ──
+  const copyToClipboard = (text: string, field: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000);
+    toast({ title: "کاپی ہو گیا" });
+  };
+
+  // ── Open delete dialog ──
+  const openDeleteDialog = (exam: ExamInfo) => {
+    setDeleteExamId(exam.id);
+    setDeleteExamTitle(exam.title);
+    setShowDeleteDialog(true);
+  };
+
+  // ── Loading ──
+  if (loading) return <ExamsSkeleton />;
+
+  // ═══════════════════════════════════════════════════════════
+  // EXAM DETAIL VIEW
+  // ═══════════════════════════════════════════════════════════
+  if (selectedExamId && examDetail) {
+    const examClassIds = examDetail.classes.map((ec) => ec.classId);
+
+    return (
+      <div className="space-y-8" dir="rtl">
+        {/* ── Back button & Title ── */}
+        <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setSelectedExamId(null)}
+            aria-label="واپس"
+            className="rounded-xl hover:bg-muted"
+          >
+            <ArrowRight className="h-5 w-5" />
+          </Button>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl font-bold text-primary" style={urdu}>
+              {examDetail.title}
+            </h1>
+            <p className="text-sm text-muted-foreground" style={urdu}>
+              کل نمبر: {examDetail.totalMarks} |{" "}
+              {new Date(examDetail.date).toLocaleDateString("ur-PK")}
+            </p>
+          </div>
+          {role === "NAZIM" || role === "ADMIN" ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10 rounded-xl"
+              onClick={() => openDeleteDialog(examDetail)}
+              style={urdu}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              حذف کریں
+            </Button>
+          ) : null}
+        </div>
+
+        {detailLoading && (
+          <div className="space-y-4">
+            <Skeleton className="h-40 w-full rounded-2xl" />
+            <Skeleton className="h-60 w-full rounded-2xl" />
+          </div>
+        )}
+
+        {!detailLoading && (
+          <>
+            {/* ── Exam Info Card ── */}
+            <Card className="rounded-2xl border-0 shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle style={urdu} className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                    <FileCheck className="h-4 w-4 text-primary" />
+                  </div>
+                  امتحان کی معلومات
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-5 text-sm">
+                  <div className="p-3 rounded-xl bg-muted/30">
+                    <span className="text-muted-foreground text-xs" style={urdu}>
+                      عنوان
+                    </span>
+                    <p style={urdu} className="font-medium mt-0.5">
+                      {examDetail.title}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-muted/30">
+                    <span className="text-muted-foreground text-xs" style={urdu}>
+                      تاریخ
+                    </span>
+                    <p dir="ltr" className="font-medium mt-0.5">
+                      {new Date(examDetail.date).toLocaleDateString("ur-PK")}
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-muted/30">
+                    <span className="text-muted-foreground text-xs" style={urdu}>
+                      کل نمبر
+                    </span>
+                    <p className="font-medium mt-0.5">{examDetail.totalMarks}</p>
+                  </div>
+                  <div className="p-3 rounded-xl bg-muted/30">
+                    <span className="text-muted-foreground text-xs" style={urdu}>
+                      نتائج
+                    </span>
+                    <p className="font-medium mt-0.5" style={urdu}>
+                      {examDetail.results?.length || 0}
+                    </p>
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* ── Categories ── */}
+                <div>
+                  <p
+                    className="text-xs font-medium text-muted-foreground mb-2"
+                    style={urdu}
+                  >
+                    مارکنگ اسکیم
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {examDetail.categories.map((cat) => (
+                      <Badge
+                        key={cat.id}
+                        variant="secondary"
+                        className="rounded-lg gap-1.5 px-3 py-1.5"
+                        style={urdu}
+                      >
+                        {cat.name}: {cat.totalMarks}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+
+                <Separator />
+
+                {/* ── Assigned Classes ── */}
+                <div>
+                  <p
+                    className="text-xs font-medium text-muted-foreground mb-2"
+                    style={urdu}
+                  >
+                    تفویض جماعتیں
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {examDetail.classes.map((ec) => (
+                      <Badge
+                        key={ec.id}
+                        variant="outline"
+                        className="rounded-lg px-3 py-1.5"
+                        style={urdu}
+                      >
+                        {ec.class.name}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* ── Examiners Section ── */}
+            <Card className="rounded-2xl border-0 shadow-sm">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle style={urdu} className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                      <UserPlus className="h-4 w-4 text-primary" />
+                    </div>
+                    ممتحنین
+                  </CardTitle>
+                  {(role === "NAZIM" || role === "ADMIN") && (
+                    <Button
+                      size="sm"
+                      className="gap-1.5 bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm"
+                      onClick={() => {
+                        setExaminerName("");
+                        setExaminerPhone("");
+                        setExaminerClassIds([]);
+                        setNewCredentials(null);
+                        setShowExaminerDialog(true);
+                      }}
+                      style={urdu}
+                    >
+                      <UserPlus className="h-3.5 w-3.5" />
+                      ممتحن مقرر کریں
+                    </Button>
+                  )}
+                </div>
+              </CardHeader>
+              <CardContent>
+                {examDetail.examiners.length === 0 ? (
+                  <div
+                    className="py-8 text-center text-muted-foreground"
+                    style={urdu}
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-3">
+                      <UserPlus className="h-6 w-6 text-muted-foreground/40" />
+                    </div>
+                    کوئی ممتحن مقرر نہیں
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {examDetail.examiners.map((ex) => {
+                      const isExpired = new Date(ex.expiresAt) < new Date();
+                      const isRevoked = !ex.isActive;
+                      const isInactive = isExpired || isRevoked;
+                      return (
+                        <div
+                          key={ex.id}
+                          className={`rounded-xl p-4 space-y-3 border ${
+                            isInactive
+                              ? "border-red-200 bg-red-50/50 dark:border-red-900/30 dark:bg-red-900/10"
+                              : "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/30 dark:bg-emerald-900/10"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="font-medium" style={urdu}>
+                                {ex.user.name}
+                              </span>
+                              <Badge
+                                variant={isInactive ? "destructive" : "outline"}
+                                className={`rounded-lg ${
+                                  isInactive
+                                    ? ""
+                                    : "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-700"
+                                }`}
+                                style={urdu}
+                              >
+                                {isRevoked ? "منسوخ" : isExpired ? "ختم شدہ" : "فعال"}
+                              </Badge>
+                            </div>
+                            {(role === "NAZIM" || role === "ADMIN") &&
+                              !isInactive && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="gap-1.5 text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-700 dark:hover:bg-red-900/20 h-8 text-xs rounded-xl"
+                                  onClick={() => handleRevokeExaminer(ex.id)}
+                                  style={urdu}
+                                >
+                                  <Ban className="h-3 w-3" />
+                                  رسائی ختم کریں
+                                </Button>
+                              )}
+                          </div>
+
+                          {/* ── Credentials ── */}
+                          <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 border border-amber-200 dark:border-amber-700 space-y-2">
+                            <p
+                              className="text-xs font-medium text-amber-800 dark:text-amber-300"
+                              style={urdu}
+                            >
+                              لاگ ان کی تفصیلات
+                            </p>
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <div className="flex items-center gap-2 bg-card dark:bg-amber-900/30 rounded-lg px-3 py-1.5 border border-amber-200 dark:border-amber-700">
+                                <span
+                                  className="text-xs text-muted-foreground"
+                                  style={urdu}
+                                >
+                                  نام:
+                                </span>
+                                <code
+                                  className="text-sm font-mono font-bold"
+                                  dir="ltr"
+                                >
+                                  {ex.username}
+                                </code>
+                                <button
+                                  onClick={() =>
+                                    copyToClipboard(ex.username, "u-" + ex.id)
+                                  }
+                                  className="p-0.5 hover:text-primary transition-colors"
+                                  aria-label="کاپی"
+                                >
+                                  {copiedField === "u-" + ex.id ? (
+                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
+                              </div>
+                              <div className="flex items-center gap-2 bg-card dark:bg-amber-900/30 rounded-lg px-3 py-1.5 border border-amber-200 dark:border-amber-700">
+                                <span
+                                  className="text-xs text-muted-foreground"
+                                  style={urdu}
+                                >
+                                  پاسورڈ:
+                                </span>
+                                <code
+                                  className="text-sm font-mono font-bold"
+                                  dir="ltr"
+                                >
+                                  ********
+                                </code>
+                              </div>
+                            </div>
+                            <p
+                              className="text-xs text-amber-600 dark:text-amber-400"
+                              style={urdu}
+                            >
+                              <AlertTriangle className="h-3 w-3 inline ml-1" />
+                              پاسورڈ صرف مقرر کرتے وقت دکھایا جاتا ہے
+                            </p>
+                          </div>
+
+                          {/* ── Assigned classes for this examiner ── */}
+                          <div className="flex flex-wrap gap-1.5">
+                            {ex.classes.map((ec) => (
+                              <Badge
+                                key={ec.id}
+                                variant="secondary"
+                                className="rounded-lg text-xs"
+                                style={urdu}
+                              >
+                                {ec.class.name}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* ── Results Summary ── */}
+            {examDetail.results && examDetail.results.length > 0 && (
+              <Card className="rounded-2xl border-0 shadow-sm">
+                <CardHeader className="pb-3">
+                  <CardTitle style={urdu} className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                      <FileCheck className="h-4 w-4 text-primary" />
+                    </div>
+                    نتائج کا خلاصہ
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <ScrollArea className="max-h-96">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-muted/30">
+                          <TableHead className="text-right" style={urdu}>
+                            نام
+                          </TableHead>
+                          <TableHead className="text-right" style={urdu}>
+                            حاصل نمبر
+                          </TableHead>
+                          <TableHead className="text-right" style={urdu}>
+                            کل نمبر
+                          </TableHead>
+                          <TableHead className="text-right" style={urdu}>
+                            فیصد
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {examDetail.results
+                          .sort(
+                            (a, b) => b.totalObtained - a.totalObtained
+                          )
+                          .map((r, idx) => {
+                            const pct =
+                              examDetail.totalMarks > 0
+                                ? Math.round(
+                                    (r.totalObtained / examDetail.totalMarks) *
+                                      100
+                                  )
+                                : 0;
+                            const pctColor =
+                              pct >= 80
+                                ? "text-emerald-600"
+                                : pct >= 60
+                                  ? "text-amber-600"
+                                  : "text-red-600";
+                            return (
+                              <TableRow key={r.id} className={idx % 2 === 1 ? "bg-muted/10" : ""}>
+                                <TableCell style={urdu} className="font-medium">
+                                  {idx + 1}. {r.student.name}
+                                </TableCell>
+                                <TableCell>{r.totalObtained}</TableCell>
+                                <TableCell>{examDetail.totalMarks}</TableCell>
+                                <TableCell className={pctColor}>
+                                  {pct}%
+                                </TableCell>
+                              </TableRow>
+                            );
+                          })}
+                      </TableBody>
+                    </Table>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
+            )}
+          </>
+        )}
+
+        {/* ═══ Assign Examiner Dialog ═══ */}
+        <Dialog
+          open={showExaminerDialog}
+          onOpenChange={(open) => {
+            setShowExaminerDialog(open);
+            if (!open) setNewCredentials(null);
+          }}
+        >
+          <DialogContent dir="rtl" className="sm:max-w-lg rounded-2xl">
+            <DialogHeader>
+              <DialogTitle style={urdu}>ممتحن مقرر کریں</DialogTitle>
+              <DialogDescription style={urdu}>
+                امتحان &ldquo;{examDetail?.title}&rdquo; کے لیے ممتحن مقرر کریں۔
+                ممتحن کا نام، فون نمبر اور جماعتیں درج کریں۔ خودکار طور پر یوزر نیم اور پاسورڈ بنایا جائے گا۔
+              </DialogDescription>
+            </DialogHeader>
+
+            {!newCredentials ? (
+              <>
+                <div className="space-y-4 py-2">
+                  {/* ── Examiner Name ── */}
+                  <div className="space-y-2">
+                    <Label style={urdu}>ممتحن کا نام</Label>
+                    <Input
+                      value={examinerName}
+                      onChange={(e) => setExaminerName(e.target.value)}
+                      placeholder="ممتحن کا نام درج کریں"
+                      style={urdu}
+                      className="bg-background rounded-xl"
+                    />
+                  </div>
+
+                  {/* ── Examiner Phone ── */}
+                  <div className="space-y-2">
+                    <Label style={urdu}>فون نمبر</Label>
+                    <Input
+                      value={examinerPhone}
+                      onChange={(e) => setExaminerPhone(e.target.value)}
+                      placeholder="03XXXXXXXXX"
+                      dir="ltr"
+                      className="bg-background rounded-xl text-left"
+                      type="tel"
+                    />
+                  </div>
+
+                  {/* ── Class Selection ── */}
+                  <div className="space-y-2">
+                    <Label style={urdu}>جماعتیں منتخب کریں</Label>
+                    <div className="space-y-2 max-h-48 overflow-y-auto rounded-xl border p-3">
+                      {examClassIds.length === 0 ? (
+                        <p
+                          className="text-sm text-muted-foreground"
+                          style={urdu}
+                        >
+                          کوئی جماعت تفویض نہیں
+                        </p>
+                      ) : (
+                        examDetail?.classes.map((ec) => (
+                          <label
+                            key={ec.classId}
+                            className="flex items-center gap-3 cursor-pointer"
+                          >
+                            <Checkbox
+                              checked={examinerClassIds.includes(ec.classId)}
+                              onCheckedChange={() => {
+                                setExaminerClassIds((prev) =>
+                                  prev.includes(ec.classId)
+                                    ? prev.filter((id) => id !== ec.classId)
+                                    : [...prev, ec.classId]
+                                );
+                              }}
+                            />
+                            <span style={urdu} className="text-sm">
+                              {ec.class.name}
+                            </span>
+                          </label>
+                        ))
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ── Info Note ── */}
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/50 dark:bg-amber-900/10 dark:border-amber-700 p-3">
+                    <p className="text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1.5" style={urdu}>
+                      <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" />
+                      ممتحن کی رسائی آج کی آدھی رات تک موثر رہے گی۔ اس کے بعد خودکار بند ہو جائے گی۔
+                    </p>
+                  </div>
+                </div>
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowExaminerDialog(false)}
+                    style={urdu}
+                    className="rounded-xl"
+                  >
+                    منسوخ
+                  </Button>
+                  <Button
+                    onClick={handleAssignExaminer}
+                    disabled={examinerLoading || !examinerName.trim() || !examinerPhone.trim() || examinerClassIds.length === 0}
+                    className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm gap-1.5"
+                    style={urdu}
+                  >
+                    {examinerLoading && (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    )}
+                    مقرر کریں
+                  </Button>
+                </DialogFooter>
+              </>
+            ) : (
+              /* ── Credentials display ── */
+              <div className="space-y-4 py-2">
+                <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-4 border-2 border-emerald-300 dark:border-emerald-700 space-y-3">
+                  <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle className="h-5 w-5" />
+                    <span className="font-bold" style={urdu}>
+                      ممتحن کامیابی سے مقرر ہو گیا!
+                    </span>
+                  </div>
+                  <p
+                    className="text-sm text-emerald-600 dark:text-emerald-400"
+                    style={urdu}
+                  >
+                    یہ تفصیلات ممتحن کو دیں۔ پاسورڈ دوبارہ نہیں دکھایا جائے گا۔
+                  </p>
+
+                  <div className="space-y-2">
+                    {/* Examiner Name */}
+                    <div className="flex items-center gap-2 bg-card dark:bg-emerald-900/30 rounded-xl px-4 py-3 border border-emerald-200 dark:border-emerald-700">
+                      <span
+                        className="text-sm text-muted-foreground min-w-[60px]"
+                        style={urdu}
+                      >
+                        نام:
+                      </span>
+                      <span
+                        className="text-base font-bold flex-1"
+                        style={urdu}
+                      >
+                        {newCredentials.name}
+                      </span>
+                    </div>
+                    {/* Username */}
+                    <div className="flex items-center gap-2 bg-card dark:bg-emerald-900/30 rounded-xl px-4 py-3 border border-emerald-200 dark:border-emerald-700">
+                      <span
+                        className="text-sm text-muted-foreground min-w-[60px]"
+                        style={urdu}
+                      >
+                        یوزر نیم:
+                      </span>
+                      <code
+                        className="text-base font-mono font-bold flex-1"
+                        dir="ltr"
+                      >
+                        {newCredentials.username}
+                      </code>
+                      <button
+                        onClick={() =>
+                          copyToClipboard(
+                            newCredentials.username,
+                            "cred-username"
+                          )
+                        }
+                        className="p-1 hover:text-primary transition-colors"
+                        aria-label="کاپی"
+                      >
+                        {copiedField === "cred-username" ? (
+                          <CheckCircle className="h-4 w-4 text-emerald-500" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                    {/* Password */}
+                    <div className="flex items-center gap-2 bg-card dark:bg-emerald-900/30 rounded-xl px-4 py-3 border border-emerald-200 dark:border-emerald-700">
+                      <span
+                        className="text-sm text-muted-foreground min-w-[60px]"
+                        style={urdu}
+                      >
+                        پاسورڈ:
+                      </span>
+                      <code
+                        className="text-base font-mono font-bold flex-1"
+                        dir="ltr"
+                      >
+                        {newCredentials.password}
+                      </code>
+                      <button
+                        onClick={() =>
+                          copyToClipboard(
+                            newCredentials.password,
+                            "cred-password"
+                          )
+                        }
+                        className="p-1 hover:text-primary transition-colors"
+                        aria-label="کاپی"
+                      >
+                        {copiedField === "cred-password" ? (
+                          <CheckCircle className="h-4 w-4 text-emerald-500" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <p
+                    className="text-xs text-amber-600 dark:text-amber-400"
+                    style={urdu}
+                  >
+                    <AlertTriangle className="h-3 w-3 inline ml-1" />
+                    رسائی آج کی آدھی رات تک موثر رہے گی۔ اس کے بعد خودکار بند ہو جائے گی۔
+                  </p>
+                </div>
+
+                <DialogFooter className="gap-2 sm:gap-0">
+                  <Button
+                    onClick={() => {
+                      setShowExaminerDialog(false);
+                      setNewCredentials(null);
+                    }}
+                    className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm gap-1.5"
+                    style={urdu}
+                  >
+                    ٹھیک ہے
+                  </Button>
+                </DialogFooter>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        {/* ═══ Delete Confirmation Dialog ═══ */}
+        <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <AlertDialogContent dir="rtl" className="rounded-2xl">
+            <AlertDialogHeader>
+              <AlertDialogTitle style={urdu}>
+                کیا آپ واقعی حذف کرنا چاہتے ہیں؟
+              </AlertDialogTitle>
+              <AlertDialogDescription style={urdu}>
+                امتحان &ldquo;{deleteExamTitle}&rdquo; غیر فعال کر دیا جائے گا۔
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="gap-2 sm:gap-0">
+              <AlertDialogCancel style={urdu} disabled={deleteLoading} className="rounded-xl">
+                منسوخ
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleDeleteExam}
+                disabled={deleteLoading}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-1.5 rounded-xl"
+                style={urdu}
+              >
+                {deleteLoading && (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                )}
+                حذف کریں
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // EXAMS GRID VIEW
+  // ═══════════════════════════════════════════════════════════
+  return (
+    <div className="space-y-8" dir="rtl">
+      {/* ── Title & New Exam Button ── */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+            <FileCheck className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-primary" style={urdu}>
+              امتحانات
+            </h1>
+            <p className="text-xs text-muted-foreground mt-0.5" style={urdu}>
+              امتحانات کا انتظام
+            </p>
+          </div>
+        </div>
+        {(role === "NAZIM" || role === "ADMIN") && (
+          <Button
+            className="gap-2 bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-2xl shadow-md shadow-emerald-200 dark:shadow-emerald-900/30"
+            onClick={() => {
+              resetNewExamForm();
+              setShowNewExamDialog(true);
+            }}
+            style={urdu}
+          >
+            <Plus className="h-4 w-4" />
+            نیا امتحان
+          </Button>
+        )}
+      </div>
+
+      {/* ── Exams Grid ── */}
+      {exams.length === 0 ? (
+        <Card className="rounded-2xl border-0 shadow-sm">
+          <CardContent className="py-12 text-center" style={urdu}>
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
+              <FileCheck className="h-7 w-7 text-muted-foreground/40" />
+            </div>
+            <p className="text-lg font-medium text-muted-foreground">
+              کوئی امتحان نہیں
+            </p>
+            <p className="text-sm text-muted-foreground mt-1">
+              نیا امتحان بنانے کے لیے اوپر بٹن دبائیں
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {exams.map((exam) => {
+            const hasResults = (exam.results?.length || 0) > 0;
+            const examDate = new Date(exam.date);
+            const isPast = examDate < new Date();
+            const statusLabel = hasResults
+              ? "نتائج داخل"
+              : isPast
+                ? "زیر التوا"
+                : "آنے والا";
+            const statusColor = hasResults
+              ? "bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-700"
+              : isPast
+                ? "bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-700"
+                : "bg-blue-100 text-blue-700 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-700";
+
+            return (
+              <Card
+                key={exam.id}
+                className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-all cursor-pointer group"
+                onClick={() => setSelectedExamId(exam.id)}
+              >
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 min-w-0">
+                      <h3
+                        className="font-bold text-base truncate group-hover:text-primary transition-colors"
+                        style={urdu}
+                      >
+                        {exam.title}
+                      </h3>
+                      <div className="flex items-center gap-1.5 mt-1.5">
+                        <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                        <span
+                          className="text-sm text-muted-foreground"
+                          dir="ltr"
+                        >
+                          {examDate.toLocaleDateString("ur-PK")}
+                        </span>
+                      </div>
+                    </div>
+                    {(role === "NAZIM" || role === "ADMIN") && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive rounded-lg"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDeleteDialog(exam);
+                        }}
+                        aria-label="حذف"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3 text-sm">
+                    <Badge variant="outline" className={`rounded-lg ${statusColor}`} style={urdu}>
+                      {statusLabel}
+                    </Badge>
+                    <span style={urdu} className="text-muted-foreground">
+                      {exam.totalMarks} نمبر
+                    </span>
+                  </div>
+
+                  <Separator />
+
+                  {/* ── Assigned Classes ── */}
+                  <div>
+                    <p
+                      className="text-xs font-medium text-muted-foreground mb-1.5"
+                      style={urdu}
+                    >
+                      جماعتیں
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {exam.classes.map((ec) => (
+                        <Badge
+                          key={ec.id}
+                          variant="secondary"
+                          className="rounded-lg text-xs"
+                          style={urdu}
+                        >
+                          {ec.class.name}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* ── Examiners count ── */}
+                  {exam.examiners.length > 0 && (
+                    <div className="flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground" style={urdu}>
+                        {exam.examiners.length} ممتحنین
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ═══ New Exam Dialog ═══ */}
+      <Dialog open={showNewExamDialog} onOpenChange={setShowNewExamDialog}>
+        <DialogContent dir="rtl" className="sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
+          <DialogHeader>
+            <DialogTitle style={urdu}>نیا امتحان</DialogTitle>
+            <DialogDescription style={urdu}>
+              نیا امتحان بنانے کے لیے معلومات درج کریں
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-5 py-2">
+            {/* ── Exam Title ── */}
+            <div className="space-y-2">
+              <Label htmlFor="exam-title" style={urdu}>
+                امتحان کا نام <span className="text-red-500">*</span>
+              </Label>
+              <Input
+                id="exam-title"
+                value={newExamTitle}
+                onChange={(e) => setNewExamTitle(e.target.value)}
+                style={urdu}
+                placeholder="مثلاً: سہ ماہی امتحان"
+                className="rounded-xl h-10"
+              />
+            </div>
+
+            {/* ── Date & Total Marks ── */}
+            <div className="grid grid-cols-2 gap-5">
+              <div className="space-y-2">
+                <Label htmlFor="exam-date" style={urdu}>
+                  تاریخ
+                </Label>
+                <Input
+                  id="exam-date"
+                  type="date"
+                  value={newExamDate}
+                  onChange={(e) => setNewExamDate(e.target.value)}
+                  dir="ltr"
+                  className="text-right rounded-xl h-10"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="exam-total-marks" style={urdu}>
+                  کل نمبر
+                </Label>
+                <Input
+                  id="exam-total-marks"
+                  type="number"
+                  min={1}
+                  value={newExamTotalMarks}
+                  onChange={(e) =>
+                    setNewExamTotalMarks(Number(e.target.value) || 0)
+                  }
+                  dir="ltr"
+                  className="text-right rounded-xl h-10"
+                />
+              </div>
+            </div>
+
+            {/* ── Classes ── */}
+            <div className="space-y-2">
+              <Label style={urdu}>
+                جماعتیں <span className="text-red-500">*</span>
+              </Label>
+              <div className="space-y-2 max-h-40 overflow-y-auto rounded-xl border p-3">
+                {classes.length === 0 ? (
+                  <p className="text-sm text-muted-foreground" style={urdu}>
+                    کوئی جماعت نہیں ملی
+                  </p>
+                ) : (
+                  classes.map((cls) => (
+                    <label
+                      key={cls.id}
+                      className="flex items-center gap-3 cursor-pointer"
+                    >
+                      <Checkbox
+                        checked={selectedClassIds.includes(cls.id)}
+                        onCheckedChange={() => toggleClassSelection(cls.id)}
+                      />
+                      <span style={urdu} className="text-sm">
+                        {cls.name}
+                      </span>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+
+            {/* ── Marking Schema ── */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <Label style={urdu}>مارکنگ اسکیم</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 h-8 text-xs rounded-xl"
+                  onClick={addCategory}
+                  style={urdu}
+                >
+                  <Plus className="h-3 w-3" />
+                  زمرہ شامل کریں
+                </Button>
+              </div>
+
+              {categories.map((cat, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <Input
+                    value={cat.name}
+                    onChange={(e) =>
+                      updateCategory(idx, "name", e.target.value)
+                    }
+                    style={urdu}
+                    placeholder="زمرہ"
+                    className="flex-1 rounded-xl h-10"
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    value={cat.totalMarks || ""}
+                    onChange={(e) =>
+                      updateCategory(
+                        idx,
+                        "totalMarks",
+                        Number(e.target.value) || 0
+                      )
+                    }
+                    placeholder="نمبر"
+                    dir="ltr"
+                    className="w-24 text-right rounded-xl h-10"
+                  />
+                  {categories.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-9 w-9 text-red-500 hover:text-red-700 shrink-0 rounded-xl"
+                      onClick={() => removeCategory(idx)}
+                      aria-label="زمرہ حذف کریں"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+
+              {/* ── Validation message ── */}
+              <div
+                className={`flex items-center justify-between text-sm rounded-xl px-4 py-2.5 ${
+                  categoryMatch
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400"
+                    : "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400"
+                }`}
+                style={urdu}
+              >
+                <span>
+                  زمروں کا کل: {categoryTotal} / امتحان کا کل:{" "}
+                  {newExamTotalMarks}
+                </span>
+                <span>
+                  {categoryMatch ? "✓ برابر" : "✗ برابر نہیں"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              variant="outline"
+              onClick={() => setShowNewExamDialog(false)}
+              style={urdu}
+              className="rounded-xl"
+            >
+              منسوخ
+            </Button>
+            <Button
+              onClick={handleCreateExam}
+              disabled={newExamLoading}
+              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm gap-1.5"
+              style={urdu}
+            >
+              {newExamLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              بنائیں
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ═══ Delete Confirmation Dialog ═══ */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent dir="rtl" className="rounded-2xl">
+          <AlertDialogHeader>
+            <AlertDialogTitle style={urdu}>
+              کیا آپ واقعی حذف کرنا چاہتے ہیں؟
+            </AlertDialogTitle>
+            <AlertDialogDescription style={urdu}>
+              امتحان &ldquo;{deleteExamTitle}&rdquo; غیر فعال کر دیا جائے گا۔ یہ عمل
+              واپس نہیں کیا جا سکتا۔
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2 sm:gap-0">
+            <AlertDialogCancel style={urdu} disabled={deleteLoading} className="rounded-xl">
+              منسوخ
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteExam}
+              disabled={deleteLoading}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-1.5 rounded-xl"
+              style={urdu}
+            >
+              {deleteLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              حذف کریں
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

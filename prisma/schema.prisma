@@ -1,0 +1,463 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============ USERS & AUTH ============
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  username      String    @unique
+  email         String?
+  phone         String?
+  password      String
+  plainPassword String?   // Stored only for admin/nazim to view teacher/parent credentials
+  role          String    @default("NAZIM") // ADMIN, NAZIM, USTAD, MUMTAHIN, PARENT
+  status        String    @default("PENDING") // PENDING, APPROVED, BLOCKED, REVOKED
+  isPremium     Boolean   @default(false)
+  madrasaId     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  madrasa       Madrasa?  @relation("UserMadrasa", fields: [madrasaId], references: [id])
+  managedMadrasa Madrasa? @relation("MadrasaNazim")
+  teacherClasses ClassTeacher[]
+  parentChildren ParentStudent[]
+  examinerAssignments Examiner[]
+  diaryEntries  Diary[]
+  createdAnnouncements Announcement[]
+
+  @@index([madrasaId])
+  @@index([role])
+  @@index([status])
+  @@index([username])
+}
+
+// ============ MADRASA ============
+
+model Madrasa {
+  id              String    @id @default(cuid())
+  name            String
+  nazimId         String    @unique
+  isPremium       Boolean   @default(false)
+  approvedAt      DateTime?
+  weeklyHoliday   String    @default("FRIDAY") // FRIDAY, SUNDAY, SATURDAY
+  fontName        String    @default("Noto Naskh Arabic")
+  fontSize        String    @default("MEDIUM") // SMALL, MEDIUM, LARGE
+  autoBackup      String    @default("WEEKLY") // DAILY, WEEKLY, MONTHLY, NONE
+  // Contact info
+  address         String?
+  city            String?
+  phone           String?
+  // Institution login credentials
+  madrasaUsername String    @unique
+  madrasaPassword String    // 4-digit PIN
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  nazim         User      @relation("MadrasaNazim", fields: [nazimId], references: [id], onDelete: Cascade)
+  users         User[]    @relation("UserMadrasa")
+  classes       Class[]
+  students      Student[]
+  holidays      Holiday[]
+  exams         Exam[]
+  backups       Backup[]
+  subscriptions Subscription[]
+  announcements Announcement[]
+
+  @@index([nazimId])
+  @@index([isPremium])
+}
+
+// ============ CLASS ============
+
+model Class {
+  id            String    @id @default(cuid())
+  name          String
+  madrasaId     String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  madrasa       Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+  teachers      ClassTeacher[]
+  students      Student[]
+  diaryEntries  Diary[]
+  attendanceRecords Attendance[]
+  examClasses    ExamClass[]
+  examinerClasses ExaminerClass[]
+  classHistory   ClassHistory[]
+
+  @@index([madrasaId])
+}
+
+model ClassTeacher {
+  id        String   @id @default(cuid())
+  classId   String
+  teacherId String
+
+  class     Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  teacher   User     @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([classId, teacherId])
+  @@index([classId])
+  @@index([teacherId])
+}
+
+// ============ STUDENT ============
+
+model Student {
+  id              String    @id @default(cuid())
+  name            String
+  fatherName      String
+  dateOfBirth     DateTime?
+  admissionDate   DateTime  @default(now())
+  fatherWhatsapp  String?
+  homeAddress     String?
+  rollNumber      String    @unique // Auto-generated: DDYY + 1 English letter + 2 digits (e.g., 1525A01)
+  currentClassId  String
+  madrasaId       String
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  currentClass    Class     @relation(fields: [currentClassId], references: [id])
+  madrasa         Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+  classHistory    ClassHistory[]
+  diaryEntries    Diary[]
+  attendanceRecords Attendance[]
+  examResults     Result[]
+  parentLinks     ParentStudent[]
+
+  @@index([currentClassId])
+  @@index([madrasaId])
+  @@index([isActive])
+}
+
+model ClassHistory {
+  id        String   @id @default(cuid())
+  studentId String
+  classId   String
+  fromDate  DateTime
+  toDate    DateTime?
+
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class     Class    @relation(fields: [classId], references: [id])
+
+  @@index([studentId])
+}
+
+// ============ PARENT-STUDENT LINK ============
+
+model ParentStudent {
+  id        String   @id @default(cuid())
+  parentId  String
+  studentId String
+
+  parent    User     @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, studentId])
+  @@index([parentId])
+  @@index([studentId])
+}
+
+// ============ DIARY ============
+
+model Diary {
+  id            String    @id @default(cuid())
+  studentId     String
+  date          DateTime
+  ustadId       String
+  classId       String
+
+  // Sabaq (New Lesson)
+  sabaqSurahId  Int?
+  sabaqAyatFrom Int?
+  sabaqAyatTo   Int?
+  sabaqErrors   Int       @default(0)
+  sabaqQuality  String?   // AALA, BEHTAR, KAMZOR
+
+  // Sabqi (Previous Lesson Revision)
+  sabqiDelivered Boolean  @default(true)
+  sabqiErrors   Int       @default(0)
+  sabqiQuality  String?   // AALA, BEHTAR, KAMZOR
+
+  // Daily Note
+  note          String?
+  noteSeenByParent Boolean @default(false) // Parent has seen the note
+
+  isHoliday     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  student       Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  ustad         User      @relation(fields: [ustadId], references: [id])
+  class         Class     @relation(fields: [classId], references: [id])
+  manzilEntries ManzilEntry[]
+
+  @@unique([studentId, date])
+  @@index([studentId])
+  @@index([date])
+  @@index([ustadId])
+  @@index([classId])
+}
+
+model ManzilEntry {
+  id          String   @id @default(cuid())
+  diaryId     String
+  parahId     Int
+  isHalf      Boolean  @default(false)
+  errors      Int      @default(0)
+  quality     String?  // AALA, BEHTAR, KAMZOR
+
+  diary       Diary    @relation(fields: [diaryId], references: [id], onDelete: Cascade)
+
+  @@index([diaryId])
+}
+
+// ============ ATTENDANCE ============
+
+model Attendance {
+  id          String    @id @default(cuid())
+  studentId   String
+  date        DateTime
+  status      String    @default("PRESENT") // PRESENT, ABSENT, LEAVE, HOLIDAY
+  markedBy    String
+  classId     String
+  createdAt   DateTime  @default(now())
+
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  class       Class     @relation(fields: [classId], references: [id])
+
+  @@unique([studentId, date])
+  @@index([studentId])
+  @@index([date])
+  @@index([classId])
+}
+
+// ============ HOLIDAYS ============
+
+model Holiday {
+  id          String    @id @default(cuid())
+  madrasaId   String
+  title       String
+  fromDate    DateTime
+  toDate      DateTime
+  createdAt   DateTime  @default(now())
+
+  madrasa     Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+
+  @@index([madrasaId])
+  @@index([fromDate])
+}
+
+// ============ EXAMS ============
+
+model Exam {
+  id          String    @id @default(cuid())
+  madrasaId   String
+  title       String
+  date        DateTime
+  totalMarks  Int
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  madrasa     Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+  classes     ExamClass[]
+  categories  ExamCategory[]
+  examiners   Examiner[]
+  results     Result[]
+
+  @@index([madrasaId])
+  @@index([date])
+}
+
+model ExamClass {
+  id        String   @id @default(cuid())
+  examId    String
+  classId   String
+
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  class     Class    @relation(fields: [classId], references: [id])
+
+  @@unique([examId, classId])
+  @@index([examId])
+  @@index([classId])
+}
+
+model ExamCategory {
+  id          String   @id @default(cuid())
+  examId      String
+  name        String
+  totalMarks  Int
+
+  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  marks       ResultMark[]
+
+  @@index([examId])
+}
+
+model Examiner {
+  id          String    @id @default(cuid())
+  examId      String
+  userId      String
+  username    String    @unique
+  password    String
+  expiresAt   DateTime
+  isActive    Boolean   @default(true)
+  classNote   String?
+  createdAt   DateTime  @default(now())
+
+  exam        Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id])
+  classes     ExaminerClass[]
+
+  @@index([examId])
+  @@index([userId])
+  @@index([username])
+}
+
+model ExaminerClass {
+  id          String   @id @default(cuid())
+  examinerId  String
+  classId     String
+
+  examiner    Examiner @relation(fields: [examinerId], references: [id], onDelete: Cascade)
+  class       Class    @relation(fields: [classId], references: [id])
+
+  @@unique([examinerId, classId])
+  @@index([examinerId])
+}
+
+// ============ RESULTS ============
+
+model Result {
+  id            String    @id @default(cuid())
+  examId        String
+  studentId     String
+  totalObtained Int       @default(0)
+  position      Int?
+  examinerNote  String?
+  createdAt     DateTime  @default(now())
+
+  exam          Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student       Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  marks         ResultMark[]
+
+  @@unique([examId, studentId])
+  @@index([examId])
+  @@index([studentId])
+  @@index([position])
+}
+
+model ResultMark {
+  id            String   @id @default(cuid())
+  resultId      String
+  categoryId    String
+  obtained      Int
+
+  result        Result       @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  category      ExamCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([resultId, categoryId])
+  @@index([resultId])
+  @@index([categoryId])
+}
+
+// ============ QURAN DATA ============
+
+model Surah {
+  id          Int     @id
+  nameUrdu    String
+  nameArabic  String
+  totalAyat   Int
+
+  parahStarts Parah[]  @relation("ParahStart")
+  parahEnds   Parah[]  @relation("ParahEnd")
+
+  @@index([id])
+}
+
+model Parah {
+  id            Int     @id
+  name          String
+  startSurahId  Int
+  startAyat     Int
+  endSurahId    Int
+  endAyat       Int
+
+  startSurah    Surah   @relation("ParahStart", fields: [startSurahId], references: [id])
+  endSurah      Surah   @relation("ParahEnd", fields: [endSurahId], references: [id])
+
+  @@index([id])
+}
+
+// ============ SUBSCRIPTIONS ============
+
+model Subscription {
+  id            String    @id @default(cuid())
+  madrasaId     String
+  plan          String    @default("BASIC") // BASIC, PREMIUM
+  startDate     DateTime
+  endDate       DateTime?
+  amount        Int       @default(0) // Amount in PKR
+  status        String    @default("ACTIVE") // ACTIVE, EXPIRED, CANCELLED
+  paymentMethod String?   // CASH, BANK, JAZZCASH, EASYPAISA, OTHER
+  paymentRef    String?   // Payment reference/transaction ID
+  notes         String?   // Admin notes
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  madrasa       Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+
+  @@index([madrasaId])
+  @@index([status])
+  @@index([endDate])
+}
+
+// ============ BACKUPS ============
+
+model Backup {
+  id          String    @id @default(cuid())
+  madrasaId   String
+  type        String    @default("MANUAL") // AUTO, MANUAL
+  fileRef     String?
+  createdAt   DateTime  @default(now())
+
+  madrasa     Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+
+  @@index([madrasaId])
+  @@index([createdAt])
+}
+
+// ============ ANNOUNCEMENTS ============
+
+model Announcement {
+  id            String    @id @default(cuid())
+  madrasaId     String
+  title         String
+  content       String
+  expiryDate    DateTime?
+  targetRole    String    @default("PARENT") // PARENT, USTAD
+  targetType    String    @default("GROUP")  // INDIVIDUAL, GROUP
+  targetUserId  String?   // For individual announcements
+  createdBy     String
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+
+  madrasa       Madrasa   @relation(fields: [madrasaId], references: [id], onDelete: Cascade)
+  creator       User      @relation(fields: [createdBy], references: [id])
+
+  @@index([madrasaId])
+  @@index([targetRole])
+  @@index([targetType])
+  @@index([targetUserId])
+  @@index([isActive])
+  @@index([expiryDate])
+}
