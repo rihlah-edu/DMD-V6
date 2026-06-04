@@ -2222,3 +2222,32 @@ Stage Summary:
 - Translation keys `parent.attendanceRate`, `parent.workCompletion`, `parent.totalSabaq`, `parent.totalManzil` remain in i18n files but are no longer referenced (no harm in keeping)
 - App compiles and runs without errors
 - 15-minute recurring webDevReview cron job created (job_id: 185043)
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: Fix parentPortal.classPosition raw translation key showing in Parent Portal exam card
+
+Work Log:
+- User reported "parentPortal.classPosition" was showing as raw text instead of translated label in the exam results card
+- Found the key was missing from both en.ts and ur.ts i18n files
+- Added `classPosition: "Class Position"` to en.ts and `classPosition: "کلاس میں مقام"` to ur.ts under parentPortal section
+- Browser verification revealed 6 more missing translation keys showing as raw text
+- Added all missing keys to both language files:
+  - `thisMonth`: "This Month" / "اس مہینے"
+  - `markAsRead`: "Mark as Read" / "پڑھے ہوئے کا نشان لگائیں"
+  - `lastExamName`: "Last Exam" / "آخری امتحان"
+  - `marksByCategory`: "Marks by Category" / "زمرہ وار نمبر"
+  - `swipeHint`: "Swipe to see more" / "مزید دیکھنے کے لیے سلائیڈ کریں"
+  - `alreadyRead`: "Read" / "پڑھا ہوا"
+  - `childrenLoadError`: "Error loading children data" / "بچوں کا ڈیٹا لوڈ کرنے میں خرابی"
+  - `childDataLoadError`: "Error loading child data" / "بچے کا ڈیٹا لوڈ کرنے میں خرابی"
+  - `examinerNameLabel`: "Examiner" / "ممتحن"
+  - `noMessages`: "No messages yet" / "ابھی کوئی پیغام نہیں"
+- Ran ESLint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- **Fixed classPosition translation**: Now shows "کلاس میں مقام" / "Class Position" instead of raw key
+- **Fixed 10 additional missing translation keys** that were also showing as raw text in the parent portal
+- All parent portal translation keys now properly resolved in both Urdu and English
+- App compiles without errors
