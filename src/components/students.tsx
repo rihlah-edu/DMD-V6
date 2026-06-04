@@ -83,6 +83,7 @@ import { toast } from "@/hooks/use-toast";
 import { isValidRollNumber } from "@/lib/roll-number";
 import { cachedFetch, queuedFetch } from "@/lib/data-cache";
 import StudentProgress from "@/components/student-progress";
+import { HifzProgressCard } from "@/components/hifz-progress-card";
 
 // ─── Urdu font style helper ──────────────────────────────────
 const urdu = { fontFamily: "var(--urdu-font-family)" } as const;
@@ -1726,6 +1727,11 @@ export default function StudentManagement() {
                     </p>
                   )}
                 </section>
+
+                <Separator className="bg-border/50" />
+
+                {/* ── Hifz Progress Card (Current Para + Click for Detail) ── */}
+                <HifzProgressCard studentId={studentDetail.id} compact />
 
                 <Separator className="bg-border/50" />
 

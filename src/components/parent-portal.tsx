@@ -35,6 +35,7 @@ import {
   Crown,
   BookCheck,
 } from "lucide-react";
+import { HifzProgressCard } from "@/components/hifz-progress-card";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/i18n";
 
@@ -1114,6 +1115,13 @@ export default function ParentPortal() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* ════════════════════════════════════════════════
+                  HIFZ PROGRESS CARD (clickable → detail dialog)
+                  ════════════════════════════════════════════════ */}
+              {selectedChildId && (
+                <HifzProgressCard studentId={selectedChildId} />
+              )}
 
               {/* ════════════════════════════════════════════════
                   2. MONTHLY RATIOS CARD (collapsible)

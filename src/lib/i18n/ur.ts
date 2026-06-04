@@ -1509,4 +1509,18 @@ export const ur = {
     resultsReport: "نتائج رپورٹ",
     generatedOn: "تخلیق کی گئی",
   },
+
+  progress: {
+    hifzProgress: "حفظ کی پیشرفت",
+    currentSabaq: "موجودہ سبق",
+    paraProgress: "پارے کی پیشرفت",
+    overallQuranProgress: "قرآن کریم کی مجموعی پیشرفت",
+    completed: "مکمل",
+    inProgress: "جاری",
+    remaining: "باقی",
+    allParas: "تمام 30 سپارے",
+    noSabaqYet: "ابھی تک کوئی سبق ریکارڈ نہیں",
+    viewDetails: "حفظ کی پیشرفت کی تفصیلات دیکھیں",
+    detailDescription: "طالب علم کی قرآن حفظ کی پیشرفت کی تفصیلی نظر",
+  },
 };

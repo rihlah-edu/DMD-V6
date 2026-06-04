@@ -1509,4 +1509,18 @@ export const en = {
     resultsReport: "Results Report",
     generatedOn: "Generated on",
   },
+
+  progress: {
+    hifzProgress: "Hifz Progress",
+    currentSabaq: "Current Lesson",
+    paraProgress: "Para Progress",
+    overallQuranProgress: "Overall Quran Progress",
+    completed: "Completed",
+    inProgress: "In Progress",
+    remaining: "Remaining",
+    allParas: "All 30 Paras",
+    noSabaqYet: "No lesson recorded yet",
+    viewDetails: "View Hifz Progress Details",
+    detailDescription: "Detailed view of student's Quran memorization progress",
+  },
 };

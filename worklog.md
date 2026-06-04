@@ -2138,3 +2138,64 @@ Stage Summary:
 - **CSS optimized**: ~200 lines of unused CSS removed (1509 → 1311 lines)
 - **Production performance**: Prisma no longer logs every SQL query in production
 - **App verified**: All features working, no errors, responsive on mobile and desktop
+
+---
+Task ID: 14
+Agent: Main Agent
+Task: Implement Student Progress Tracker (HifzProgressCard) for Parent Dashboard and Student Profile
+
+Work Log:
+- Created `/api/students/[id]/progress/route.ts` — dedicated API endpoint for hifz progress data
+  - Calculates 30-para status (completed/inProgress/notStarted) from diary manzil entries
+  - Finds current sabaq position (surah, ayat range, para)
+  - Calculates para-level progress percentage (ayat reached / total ayat in para)
+  - Returns overall Quran progress (completed paras / 30)
+- Created `/src/components/hifz-progress-card.tsx` with two components:
+  - `HifzProgressCard` — Card showing current para progress bar with para name
+    - Para name above progress bar
+    - Progress bar shows percentage within current para
+    - Surah name + ayat range shown below
+    - Completed paras badge (X/30)
+    - Clickable → opens detail dialog
+    - Supports `compact` mode for student profile dialog
+  - `HifzProgressDetail` — Full-screen dialog showing:
+    - Gradient header with overall Quran progress bar (0-100%)
+    - Stats row: Completed, In Progress, Remaining
+    - Current Sabaq info card with para progress bar
+    - 30-para visual grid (6 columns) with color coding:
+      - Green: Completed (AALA/BEHTAR quality)
+      - Amber: In Progress (KAMZOR or no quality)
+      - Gray: Not Started
+    - Legend at bottom
+- Added HifzProgressCard to Parent Portal (`parent-portal.tsx`):
+  - Imported component
+  - Inserted between Student Info Card and Monthly Ratios section
+  - Shows for selected child
+- Added HifzProgressCard to Student Profile (`students.tsx`):
+  - Imported component
+  - Added with `compact` prop between Personal Info and existing Progress Tracker section
+- Added i18n keys to both `en.ts` and `ur.ts`:
+  - `progress.hifzProgress`: "Hifz Progress" / "حفظ کی پیشرفت"
+  - `progress.currentSabaq`: "Current Lesson" / "موجودہ سبق"
+  - `progress.paraProgress`: "Para Progress" / "پارے کی پیشرفت"
+  - `progress.overallQuranProgress`: "Overall Quran Progress" / "قرآن کریم کی مجموعی پیشرفت"
+  - `progress.completed`: "Completed" / "مکمل"
+  - `progress.inProgress`: "In Progress" / "جاری"
+  - `progress.remaining`: "Remaining" / "باقی"
+  - `progress.allParas`: "All 30 Paras" / "تمام 30 سپارے"
+  - `progress.noSabaqYet`: "No lesson recorded yet" / "ابھی تک کوئی سبق ریکارڈ نہیں"
+  - `progress.viewDetails`: "View Hifz Progress Details" / "حفظ کی پیشرفت کی تفصیلات دیکھیں"
+  - `progress.detailDescription`: "Detailed view of student's Quran memorization progress" / "طالب علم کی قرآن حفظ کی پیشرفت کی تفصیلی نظر"
+- Verified with agent-browser:
+  - Student profile dialog shows HifzProgressCard with clickable button
+  - Clicking opens detail dialog with "حفظ کی پیشرفت" heading and "تمام 30 سپارے" grid
+  - Progress API returns correct data (tested with eval: آصف → Para 6, 91% progress, 5/30 completed)
+  - Zero page errors
+- Lint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- **HifzProgressCard** added to Parent Portal and Student Profile
+- **HifzProgressDetail** dialog with 30-para grid, overall progress, and current sabaq info
+- **Progress API** endpoint working correctly, returning para-level and overall Quran progress
+- All i18n keys added for both Urdu and English
+- App compiles and runs without errors
