@@ -17,6 +17,7 @@ export type ActiveView =
   | "parent"
   | "accounts"
   | "announcements"
+  | "fees"
   | "backup";
 
 export type Language = "ur" | "en";

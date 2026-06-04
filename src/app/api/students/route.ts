@@ -101,6 +101,7 @@ export async function POST(req: NextRequest) {
       madrasaId,
       rollNumberMode,
       manualRollNumber,
+      feeDiscount,
     } = body;
 
     if (!name || !fatherName || !currentClassId || !madrasaId) {
@@ -157,6 +158,7 @@ export async function POST(req: NextRequest) {
         rollNumber,
         currentClassId,
         madrasaId,
+        feeDiscount: feeDiscount ? Number(feeDiscount) : 0,
       },
     });
 

@@ -19,6 +19,7 @@ import AdminPanel from "@/components/admin-panel";
 import ParentPortal from "@/components/parent-portal";
 import Accounts from "@/components/accounts";
 import Announcements from "@/components/announcements";
+import FeeManagement from "@/components/fee-management";
 import BackupPage from "@/components/backup-page";
 import AboutAppModal from "@/components/about-app-modal";
 import PWAInstallPrompt from "@/components/pwa-install-prompt";
@@ -232,6 +233,12 @@ export default function Home() {
         return (
           <ViewErrorBoundary viewKey="announcements">
             <Announcements />
+          </ViewErrorBoundary>
+        );
+      case "fees":
+        return (
+          <ViewErrorBoundary viewKey="fees">
+            <FeeManagement />
           </ViewErrorBoundary>
         );
       case "backup":

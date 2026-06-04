@@ -209,6 +209,7 @@ export default function Settings() {
   const [madrasaAddress, setMadrasaAddress] = useState("");
   const [madrasaCity, setMadrasaCity] = useState("");
   const [madrasaPhone, setMadrasaPhone] = useState("");
+  const [baseFee, setBaseFee] = useState(0);
   const [savingMadrasa, setSavingMadrasa] = useState(false);
 
   // ── Font settings ──
@@ -272,6 +273,7 @@ export default function Settings() {
         setMadrasaAddress(s.address || "");
         setMadrasaCity(s.city || "");
         setMadrasaPhone(s.phone || "");
+        setBaseFee(s.baseFee || 0);
         const fn = s.fontName || "Noto Naskh Arabic";
         const fs = s.fontSize || "MEDIUM";
         const efn = s.englishFontName || "System";
@@ -348,6 +350,7 @@ export default function Settings() {
       if (madrasaAddress !== undefined) data.address = madrasaAddress;
       if (madrasaCity !== undefined) data.city = madrasaCity;
       if (madrasaPhone !== undefined) data.phone = madrasaPhone;
+      if (baseFee !== undefined) data.baseFee = baseFee;
       await saveSetting(data);
       toast({ title: t("settings.madrasaInfoSaved") });
       fetchSettings();
@@ -818,6 +821,29 @@ export default function Settings() {
               className="bg-background rounded-lg"
               dir="ltr"
             />
+          </div>
+          {/* ── Fee Settings ── */}
+          <Separator />
+          <div className="space-y-2">
+            <Label style={isUrdu ? urdu : undefined} className="flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+              {isUrdu ? "فیس سیٹنگ" : "Fee Settings"}
+            </Label>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-muted-foreground shrink-0" style={isUrdu ? urdu : undefined}>Rs</span>
+              <Input
+                type="number"
+                min={0}
+                value={baseFee}
+                onChange={(e) => setBaseFee(Number(e.target.value) || 0)}
+                placeholder={isUrdu ? "ماہانہ فیس" : "Monthly Fee"}
+                className="bg-background rounded-lg"
+                dir="ltr"
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+              {isUrdu ? "تمام طلباء کی ماہانہ فیس کی رقم" : "Monthly fee amount for all students"}
+            </p>
           </div>
           <SaveButton loading={savingMadrasa} onClick={handleSaveMadrasa} label={t("settings.save")} isUrdu={isUrdu} />
         </div>

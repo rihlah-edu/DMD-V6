@@ -42,6 +42,7 @@ import {
   Moon,
   Sun,
   Search,
+  Wallet,
 } from "lucide-react";
 import PremiumPopup from "@/components/premium-popup";
 import NotificationCenter from "@/components/notification-center";
@@ -93,6 +94,7 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
     { label: "nav.reports", view: "reports", icon: <FileText className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.holidays", view: "holidays", icon: <CalendarOff className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.announcements", view: "announcements", icon: <Megaphone className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
+    { label: "nav.fees", view: "fees", icon: <Wallet className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.backup", view: "backup", icon: <HardDrive className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.settings", view: "settings", icon: <Settings className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
   ],
@@ -138,6 +140,7 @@ const VIEW_LABEL_KEYS: Record<string, string> = {
   users: "viewLabels.users",
   accounts: "viewLabels.accounts",
   announcements: "viewLabels.announcements",
+  fees: "viewLabels.fees",
   backup: "viewLabels.backup",
 };
 

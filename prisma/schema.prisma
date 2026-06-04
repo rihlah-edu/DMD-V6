@@ -47,6 +47,7 @@ model Madrasa {
   isPremium       Boolean   @default(false)
   approvedAt      DateTime?
   subscriptionChangedAt DateTime? // Timestamp when subscription status was last changed by admin
+  baseFee         Int       @default(0) // Base monthly fee in PKR
   weeklyHoliday   String    @default("FRIDAY") // FRIDAY, SUNDAY, SATURDAY
   fontName        String    @default("Noto Naskh Arabic")
   englishFontName String    @default("System")
@@ -127,6 +128,7 @@ model Student {
   currentClassId  String
   madrasaId       String
   isActive        Boolean   @default(true)
+  feeDiscount     Int       @default(0) // Discount percentage (0-100)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -139,6 +141,7 @@ model Student {
   parentLinks     ParentStudent[]
   summary         StudentSummary?
   auditLogs       StudentAuditLog[]
+  feeRecords      FeeRecord[]
 
   @@index([currentClassId])
   @@index([madrasaId])
@@ -495,6 +498,52 @@ model StudentSummary {
   student                 Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId])
+}
+
+// ============ FEE MANAGEMENT ============
+
+model FeeRecord {
+  id              String    @id @default(cuid())
+  studentId       String
+  madrasaId       String
+  month           Int       // 1-12
+  year            Int       // e.g. 2025
+  baseAmount      Int       // Base fee from madrasa at time of generation
+  discountPercent Int       @default(0) // Discount % from student at time of generation
+  payableAmount   Int       // baseAmount - (baseAmount * discountPercent / 100)
+  paidAmount      Int       @default(0) // Amount actually paid
+  status          String    @default("UNPAID") // UNPAID, PARTIAL, PAID
+  dueDate         DateTime? // When fee is due
+  paidAt          DateTime? // When fee was fully paid
+  notes           String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  student         Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  payments        FeePayment[]
+
+  @@unique([studentId, month, year]) // One fee record per student per month
+  @@index([studentId])
+  @@index([madrasaId])
+  @@index([status])
+  @@index([month, year])
+}
+
+model FeePayment {
+  id              String    @id @default(cuid())
+  feeRecordId     String
+  amount          Int       // Amount paid in this transaction
+  paymentMethod   String    @default("CASH") // CASH, BANK, JAZZCASH, EASYPAISA, OTHER
+  paymentRef      String?   // Transaction reference
+  receivedBy      String    // User ID who collected the payment
+  notes           String?
+  createdAt       DateTime  @default(now())
+
+  feeRecord       FeeRecord @relation(fields: [feeRecordId], references: [id], onDelete: Cascade)
+
+  @@index([feeRecordId])
+  @@index([createdAt])
+  @@index([receivedBy])
 }
 
 // ============ STUDENT AUDIT LOG ============

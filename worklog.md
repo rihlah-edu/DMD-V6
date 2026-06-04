@@ -2382,3 +2382,151 @@ Stage Summary:
 - **User notification**: After forced logout, users see a toast notification explaining their session expired due to subscription change
 - **Admin exempted**: Admin role is excluded from subscription checks since they don't have subscription-dependent features
 - Modified files: prisma/schema.prisma, src/lib/auth.ts, src/app/api/admin/subscriptions/route.ts, src/app/api/admin/route.ts, src/lib/auth-context.tsx, src/components/providers.tsx, src/components/login-page.tsx, src/lib/i18n/ur.ts, src/lib/i18n/en.ts
+
+---
+Task ID: 2
+Agent: Schema Agent
+Task: Update Prisma schema to add fee management support
+
+Work Log:
+- Read current prisma/schema.prisma (20 existing models)
+- Added `baseFee Int @default(0)` to Madrasa model after `subscriptionChangedAt` field (line 50)
+- Added `feeDiscount Int @default(0)` to Student model after `isActive` field (line 131)
+- Added `feeRecords FeeRecord[]` relation to Student model (line 144)
+- Created FeeRecord model with fields: id, studentId, madrasaId, month, year, baseAmount, discountPercent, payableAmount, paidAmount, status, dueDate, paidAt, notes, createdAt, updatedAt
+- FeeRecord has unique constraint on [studentId, month, year] — one fee record per student per month
+- FeeRecord has indexes on studentId, madrasaId, status, and [month, year]
+- FeeRecord has relation to Student (onDelete: Cascade) and FeePayment[]
+- Created FeePayment model with fields: id, feeRecordId, amount, paymentMethod, paymentRef, receivedBy, notes, createdAt
+- FeePayment has indexes on feeRecordId, createdAt, and receivedBy
+- FeePayment has relation to FeeRecord (onDelete: Cascade)
+- Added section comment "// ============ FEE MANAGEMENT ============" before the new models
+- Ran `bun run db:push` — database synced successfully, Prisma Client generated
+- Dev server running stable with 200 OK responses
+
+Stage Summary:
+- **Prisma schema updated**: 22 models total (was 20, added FeeRecord + FeePayment)
+- **Madrasa model**: Added `baseFee Int @default(0)` for base monthly fee in PKR
+- **Student model**: Added `feeDiscount Int @default(0)` for discount percentage (0-100) and `feeRecords FeeRecord[]` relation
+- **FeeRecord model**: Tracks monthly fee per student with status tracking (UNPAID/PARTIAL/PAID), unique constraint prevents duplicate records per month/year
+- **FeePayment model**: Tracks individual payment transactions with method (CASH/BANK/JAZZCASH/EASYPAISA/OTHER) and receiver
+- Database is in sync, Prisma Client regenerated
+- No breaking changes to existing models or data
+
+---
+Task ID: 3
+Agent: Fee Management Agent
+Task: Implement complete Fee Management feature across the full stack
+
+Work Log:
+- Read worklog.md to understand all previous work (Tasks 1-10 completed)
+- Updated store.ts: Added "fees" to ActiveView type union
+- Updated settings API route: Added `baseFee` to PUT handler destructuring and updateData
+- Updated settings component: Added `baseFee` state variable, loaded from settings API, added "Fee Settings" section with Rs prefix input in Madrasa Info Card
+- Updated student POST API: Added `feeDiscount` to destructuring and `db.student.create` data
+- Updated student PUT API: Added `feeDiscount` to destructuring and `db.student.update` data
+- Updated students component:
+  - Added `feeDiscount` to `StudentFormData` interface
+  - Added `feeDiscount` field to `emptyForm()` default
+  - Added `feeDiscount` to `StudentInfo` and `StudentDetail` interfaces
+  - Added "Fee Discount (%)" input field in StudentFormDialog (after homeAddress, before class selector)
+  - Included `feeDiscount` in handleCreateStudent and handleEditStudent request bodies
+  - Populated feeDiscount when editing a student (both in openEditDialog and pendingEditStudent paths)
+- Updated app-shell.tsx:
+  - Imported `Wallet` icon from lucide-react
+  - Added fees nav item in NAZIM array (after announcements, before backup) with premiumOnly flag
+  - Added `fees: "viewLabels.fees"` to VIEW_LABEL_KEYS
+- Updated page.tsx:
+  - Imported `FeeManagement` component
+  - Added "fees" case in switch statement (after "announcements")
+- Created 4 Fee API routes:
+  - `/api/fees/route.ts`: GET (list with filters), POST (bulk generate)
+  - `/api/fees/pay/route.ts`: POST (record payment, update status)
+  - `/api/fees/[id]/route.ts`: GET (detail with payments), PUT (update notes/dueDate), DELETE
+  - `/api/fees/stats/route.ts`: GET (statistics with totals, rates, status counts, monthly trend)
+- Created Fee Management component (`fee-management.tsx`):
+  - Gradient header with generate fees button
+  - 4 stat cards: Total Expected, Total Collected, Total Outstanding, Collection Rate
+  - Filter bar: Month selector, Year selector, Status filter, Class filter
+  - Fee Records Table with all columns (Student, Father, Roll No, Base Fee, Discount %, Payable, Paid, Status, Actions)
+  - Status badges: UNPAID (red), PARTIAL (amber), PAID (green)
+  - Generate Fees Dialog: Month/year selectors, class selector
+  - Collect Payment Dialog: Amount input, payment method, reference, notes
+  - Fee Detail Dialog: Full info grid, payment history, collect payment button
+  - All amounts formatted with "Rs" prefix and locale-aware number formatting
+  - RTL support with isUrdu checks and urdu font style
+- Added i18n translation keys to both en.ts and ur.ts:
+  - nav.fees and viewLabels.fees in both files
+  - Full `fees` section with 50+ keys covering all fee management UI text
+- Ran ESLint: 0 errors, 1 pre-existing warning (custom font in layout.tsx)
+- Ran db:push to sync Prisma schema (FeeRecord and FeePayment models)
+- Dev server compiling and serving successfully
+
+Stage Summary:
+- **Complete Fee Management feature implemented** across full stack
+- **Modified files** (9): store.ts, settings/route.ts, settings.tsx, students/route.ts, students/[id]/route.ts, students.tsx, app-shell.tsx, page.tsx, en.ts, ur.ts
+- **New files** (5): fees/route.ts, fees/pay/route.ts, fees/[id]/route.ts, fees/stats/route.ts, fee-management.tsx
+- **Feature capabilities**:
+  - Set base monthly fee in Settings (saved to Madrasa model)
+  - Set per-student fee discount percentage in admission/edit form
+  - Bulk generate monthly fee records by class (auto-calculates payable = base - discount%)
+  - View fee records with filters (month, year, status, class)
+  - Collect partial or full payments with multiple payment methods (Cash, Bank, JazzCash, EasyPaisa, Other)
+  - Fee statistics dashboard with 4 stat cards and collection rate
+  - Fee record detail view with full payment history
+  - Auto-status updates: UNPAID → PARTIAL → PAID based on payments
+  - Prevents duplicate fee generation (unique constraint on studentId+month+year)
+  - Full RTL Urdu support with proper translations
+- App compiles without errors (lint: 0 errors, 1 pre-existing warning)
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: Implement Fee Management System for Digital Maktab Diary
+
+Work Log:
+- Analyzed existing codebase: settings.tsx, students.tsx, app-shell.tsx, store.ts, page.tsx, API routes
+- Updated Prisma schema with new models:
+  - Added `baseFee Int @default(0)` to Madrasa model
+  - Added `feeDiscount Int @default(0)` and `feeRecords FeeRecord[]` to Student model
+  - Created FeeRecord model: id, studentId, madrasaId, month, year, baseAmount, discountPercent, payableAmount, paidAmount, status (UNPAID/PARTIAL/PAID), dueDate, paidAt, notes
+  - Created FeePayment model: id, feeRecordId, amount, paymentMethod (CASH/BANK/JAZZCASH/EASYPAISA/OTHER), paymentRef, receivedBy, notes
+  - Added unique constraint on [studentId, month, year] to prevent duplicate fee records
+- Added `"fees"` to ActiveView type in store.ts
+- Updated settings.tsx: Added baseFee state and Fee Settings section with "Rs" prefix
+- Updated settings API: Added baseFee to PUT handler
+- Updated students.tsx: Added feeDiscount field to StudentFormData, admission form, edit form
+- Updated students API routes: Added feeDiscount to POST and PUT handlers
+- Added Fee Management nav item in app-shell.tsx with Wallet icon (premiumOnly, group: "premium")
+- Added fees view label key and case in page.tsx
+- Created 4 new API routes:
+  - /api/fees/route.ts: GET (list with filters) + POST (bulk generate)
+  - /api/fees/pay/route.ts: POST (record payment)
+  - /api/fees/[id]/route.ts: GET/PUT/DELETE single fee record
+  - /api/fees/stats/route.ts: GET statistics
+- Created fee-management.tsx component with:
+  - Gradient header with "Generate Fees" button
+  - 4 stat cards (Expected, Collected, Outstanding, Collection Rate) with Rs prefix
+  - Month/Year/Status/Class filters
+  - Fee records table with status badges (UNPAID/PARTIAL/PAID)
+  - Generate Fees dialog (class selector, month, year)
+  - Collect Payment dialog (amount, method, reference, notes)
+  - Fee Detail dialog with payment history
+  - Empty state with helpful instructions
+- Added 50+ i18n keys in both en.ts and ur.ts for fee management
+- Verified with agent-browser: Fee Management page renders correctly, navigation works, generate dialog opens
+- Tested backend directly: API returns 401 for unauthenticated requests (correct), database has fee records
+- Lint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- **Complete Fee Management System implemented** with professional features
+- Base fee setting in Settings page (Rs prefix)
+- Fee discount field in student admission/edit form
+- Premium navigation section: "فیس کا انتظام" nav item with Wallet icon
+- Monthly fee record generation (per class or all students)
+- Payment collection with multiple payment methods
+- Fee statistics dashboard with collection rate
+- All amounts display "Rs" prefix (Pakistani Rupees)
+- Full Urdu RTL support
+- New files: 5 (fee-management.tsx, fees/route.ts, fees/pay/route.ts, fees/[id]/route.ts, fees/stats/route.ts)
+- Modified files: 10+ (schema, store, settings, students, app-shell, page, i18n files, etc.)

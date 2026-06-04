@@ -48,7 +48,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { madrasaId, name, fontName, fontSize, englishFontName, weeklyHoliday, autoBackup, address, city, phone } = body;
+    const { madrasaId, name, fontName, fontSize, englishFontName, weeklyHoliday, autoBackup, address, city, phone, baseFee } = body;
 
     if (!madrasaId) {
       return NextResponse.json({ error: "madrasaId ضروری ہے" }, { status: 400 });
@@ -80,6 +80,7 @@ export async function PUT(req: NextRequest) {
     if (address !== undefined) updateData.address = address || null;
     if (city !== undefined) updateData.city = city || null;
     if (phone !== undefined) updateData.phone = phone || null;
+    if (baseFee !== undefined) updateData.baseFee = Number(baseFee) || 0;
 
     const updated = await db.madrasa.update({
       where: { id: madrasaId },

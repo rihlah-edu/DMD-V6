@@ -72,6 +72,7 @@ export async function PUT(
       fatherWhatsapp,
       homeAddress,
       currentClassId,
+      feeDiscount,
     } = body;
 
     const existingStudent = await db.student.findUnique({ where: { id } });
@@ -110,6 +111,7 @@ export async function PUT(
         ...(fatherWhatsapp !== undefined && { fatherWhatsapp }),
         ...(homeAddress !== undefined && { homeAddress }),
         ...(currentClassId !== undefined && { currentClassId }),
+        ...(feeDiscount !== undefined && { feeDiscount: Number(feeDiscount) || 0 }),
       },
       include: {
         currentClass: { select: { id: true, name: true } },

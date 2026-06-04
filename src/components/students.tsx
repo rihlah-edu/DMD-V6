@@ -117,6 +117,7 @@ interface StudentInfo {
   admissionDate: string;
   fatherWhatsapp?: string | null;
   homeAddress?: string | null;
+  feeDiscount?: number;
   currentClassId: string;
   madrasaId: string;
   isActive: boolean;
@@ -158,6 +159,7 @@ interface StudentDetail extends StudentInfo {
   currentClass: ClassOption & {
     teachers?: { teacher: { id: string; name: string } }[];
   };
+  feeDiscount?: number;
   exitDate?: string | null;
   lastAcademicRecord?: string | null;
   annualResult?: string | null;
@@ -172,6 +174,7 @@ interface StudentFormData {
   admissionDate: string;
   fatherWhatsapp: string;
   homeAddress: string;
+  feeDiscount: string;
   currentClassId: string;
   rollNumberMode: "auto" | "manual";
   manualRollNumber: string;
@@ -184,6 +187,7 @@ const emptyForm = (): StudentFormData => ({
   admissionDate: new Date().toISOString().split("T")[0],
   fatherWhatsapp: "",
   homeAddress: "",
+  feeDiscount: "",
   currentClassId: "",
   rollNumberMode: "auto",
   manualRollNumber: "",
@@ -413,6 +417,24 @@ function StudentFormDialog({
               className="rounded-lg"
               placeholder={t("students.fullAddress")}
               rows={2}
+            />
+          </div>
+
+          {/* Fee Discount */}
+          <div className="space-y-2">
+            <Label htmlFor="fee-discount" style={isUrdu ? urdu : undefined}>
+              {isUrdu ? "فیس ڈسکاؤنٹ (%)" : "Fee Discount (%)"}
+            </Label>
+            <Input
+              id="fee-discount"
+              type="number"
+              min={0}
+              max={100}
+              value={formData.feeDiscount}
+              onChange={(e) => update("feeDiscount", e.target.value)}
+              placeholder="0"
+              className="rounded-lg"
+              dir="ltr"
             />
           </div>
 
@@ -647,6 +669,7 @@ export default function StudentManagement() {
           admissionDate: newForm.admissionDate || null,
           fatherWhatsapp: newForm.fatherWhatsapp || null,
           homeAddress: newForm.homeAddress || null,
+          feeDiscount: newForm.feeDiscount ? Number(newForm.feeDiscount) : 0,
           currentClassId: newForm.currentClassId,
           madrasaId,
           rollNumberMode: newForm.rollNumberMode,
@@ -695,6 +718,7 @@ export default function StudentManagement() {
           admissionDate: editForm.admissionDate || null,
           fatherWhatsapp: editForm.fatherWhatsapp || null,
           homeAddress: editForm.homeAddress || null,
+          feeDiscount: editForm.feeDiscount ? Number(editForm.feeDiscount) : 0,
           currentClassId: editForm.currentClassId,
         }),
       }, {
@@ -831,6 +855,7 @@ export default function StudentManagement() {
           : "",
         fatherWhatsapp: pendingEditStudent.fatherWhatsapp || "",
         homeAddress: pendingEditStudent.homeAddress || "",
+        feeDiscount: String(pendingEditStudent.feeDiscount || 0),
         currentClassId: pendingEditStudent.currentClassId,
         rollNumberMode: "auto",
         manualRollNumber: "",
@@ -853,6 +878,7 @@ export default function StudentManagement() {
         : "",
       fatherWhatsapp: student.fatherWhatsapp || "",
       homeAddress: student.homeAddress || "",
+      feeDiscount: String(student.feeDiscount || 0),
       currentClassId: student.currentClassId,
       rollNumberMode: "auto",
       manualRollNumber: "",
