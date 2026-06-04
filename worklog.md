@@ -2199,3 +2199,26 @@ Stage Summary:
 - **Progress API** endpoint working correctly, returning para-level and overall Quran progress
 - All i18n keys added for both Urdu and English
 - App compiles and runs without errors
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Remove unnecessary top stat boxes from Parent Portal dashboard
+
+Work Log:
+- User reported that the 4 quick stat boxes at the top of the parent portal (Attendance Rate, Work Completion, Total Sabaq, Total Manzil) were redundant since the details are already available in the collapsible section cards below
+- Located the "Quick Stats Dashboard" section in parent-portal.tsx (lines 1053-1075)
+- Removed the entire grid of 4 stat cards from parent-portal.tsx
+- Cleaned up unused import: removed BookCheck from lucide-react imports (only used by the removed stat boxes)
+- Verified ClipboardCheck and BookMarked imports are still needed elsewhere in the file (used in collapsible sections)
+- Ran ESLint: 0 errors, 1 pre-existing warning
+- Verified via agent-browser that the stat boxes are removed and the parent portal now goes directly from child selector to student info and collapsible section cards
+- Set up 15-minute recurring cron job for webDevReview
+
+Stage Summary:
+- **4 redundant stat boxes removed** from Parent Portal: Attendance Rate, Work Completion, Total Sabaq, Total Manzil
+- **1 unused import cleaned up**: BookCheck removed from lucide-react imports
+- The `monthlyStats` computation is kept since it's still used by the collapsible section cards below
+- Translation keys `parent.attendanceRate`, `parent.workCompletion`, `parent.totalSabaq`, `parent.totalManzil` remain in i18n files but are no longer referenced (no harm in keeping)
+- App compiles and runs without errors
+- 15-minute recurring webDevReview cron job created (job_id: 185043)

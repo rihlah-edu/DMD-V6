@@ -33,7 +33,6 @@ import {
   Megaphone,
   Lock,
   Crown,
-  BookCheck,
 } from "lucide-react";
 import { HifzProgressCard } from "@/components/hifz-progress-card";
 import { toast } from "@/hooks/use-toast";
@@ -1046,30 +1045,6 @@ export default function ParentPortal() {
               <GraduationCap className="h-4 w-4" />
               {child.name}
             </Button>
-          ))}
-        </div>
-      )}
-
-      {/* ── Quick Stats Dashboard ── */}
-      {selectedChild && !dataLoading && monthlyStats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[
-            { label: t("parent.attendanceRate"), value: `${monthlyStats.attendancePct}%`, icon: ClipboardCheck, gradient: "from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/20", iconColor: "text-emerald-600 dark:text-emerald-400" },
-            { label: t("parent.workCompletion"), value: `${monthlyStats.completionRatio}%`, icon: BookOpen, gradient: "from-teal-100 to-teal-50 dark:from-teal-900/30 dark:to-teal-800/20", iconColor: "text-teal-600 dark:text-teal-400" },
-            { label: t("parent.totalSabaq"), value: monthlyStats.totalSabakAyat, icon: BookMarked, gradient: "from-amber-100 to-amber-50 dark:from-amber-900/30 dark:to-amber-800/20", iconColor: "text-amber-600 dark:text-amber-400" },
-            { label: t("parent.totalManzil"), value: monthlyStats.totalManzilParas, icon: BookCheck, gradient: "from-purple-100 to-purple-50 dark:from-purple-900/30 dark:to-purple-800/20", iconColor: "text-purple-600 dark:text-purple-400" },
-          ].map((stat) => (
-            <Card key={stat.label} className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-all duration-200">
-              <CardContent className="p-4 flex items-center gap-3">
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${stat.gradient} shadow-sm`}>
-                  <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>{stat.label}</p>
-                  <p className="text-lg font-bold" dir="ltr">{stat.value}</p>
-                </div>
-              </CardContent>
-            </Card>
           ))}
         </div>
       )}
