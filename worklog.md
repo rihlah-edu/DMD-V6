@@ -2613,3 +2613,94 @@ Stage Summary:
 - Enhanced button UI with WhatsApp icon, color coding, and text labels
 - Code quality verified with ESLint
 
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Implement Fee Section in Parent Portal with bilingual support (Urdu RTL / English LTR)
+
+Work Log:
+- Read existing files: parent-portal.tsx, fees API route, i18n files (ur.ts, en.ts), worklog.md
+- Updated Fee API (`/src/app/api/fees/route.ts`) to support `studentId` query parameter:
+  - Added `studentId` parameter extraction from searchParams
+  - Changed validation: now requires either `madrasaId` OR `studentId` (not just `madrasaId`)
+  - When `studentId` is provided, filters by `where.studentId = studentId`
+  - When `madrasaId` is provided, still filters by `where.madrasaId = madrasaId`
+  - Both parameters can be used together
+- Added 31 i18n keys to both ur.ts and en.ts inside the `parentPortal` object:
+  - Fee information labels: feeInfo, feeDetails, monthlyFee, baseFee, discount
+  - Amount labels: payableAmount, paidAmount, remainingAmount
+  - Date labels: dueDate, paidOn
+  - Status labels: feeStatus, unpaid, partial, paid, overdue
+  - History labels: paymentHistory, noFeeRecords, noFeeRecordsDesc
+  - Overview labels: currentMonthFee, feeOverview, totalPaidThisYear, totalOutstanding, lastPayment, noPaymentsYet
+  - Payment method labels: paymentMethod, paymentRef, receivedBy, cash, bankTransfer, jazzCash, easyPaisa, other
+- Added Fee Section to Parent Portal Component (`/src/components/parent-portal.tsx`):
+  - Added Wallet, AlertCircle, Clock icon imports from lucide-react
+  - Added `feeRecords` and `feeLoading` state variables
+  - Added fee data fetching useEffect that fetches `/api/fees?studentId={selectedChildId}` when selectedChildId changes
+  - Added computed fee stats: currentYear, currentMonth, currentMonthFee, yearFeeRecords, totalPaidThisYear, totalOutstanding, allPayments, lastPayment
+  - Added Fee SectionCard between exam results and announcements sections with:
+    - Badge indicator: "بقایا" / "Due" (red) for unpaid, "✓" (emerald) for paid
+    - Loading skeleton state with pulse animation
+    - Empty state with Wallet icon
+    - Current Month Fee Card with color-coded status (green=PAID, amber=PARTIAL, red=UNPAID)
+    - Payable/Paid amount grid with Rs currency format
+    - Remaining amount display for unpaid/partial fees
+    - Due date display with locale-aware formatting
+    - Fee Overview Stats: Total Paid This Year and Total Outstanding
+    - Fee Breakdown list with bilingual month names, status icons (CheckCircle/Clock/AlertCircle), and color-coded backgrounds
+    - Payment History section showing last 10 payments with method labels and dates
+- Ran ESLint: 0 errors, 1 pre-existing warning (custom font in layout.tsx)
+- Dev server running stable with 200 OK responses
+
+Stage Summary:
+- **Fee API updated**: Now supports parent access by studentId without requiring madrasaId
+- **31 i18n keys added**: Full bilingual support for fee section in both Urdu and English
+- **Fee SectionCard added**: Comprehensive fee information display in parent portal including:
+  - Current month fee status with color-coded indicators
+  - Yearly fee overview (total paid, total outstanding)
+  - Monthly fee breakdown with status icons
+  - Payment history with method labels (Cash, Bank Transfer, JazzCash, EasyPaisa)
+- **4 files modified**: fees/route.ts, parent-portal.tsx, ur.ts, en.ts
+- App compiles without errors
+
+---
+Task ID: 12
+Agent: Main Agent
+Task: Add Fee section/tab to Parent Portal dashboard with professional fee info, reminders, and payments
+
+Work Log:
+- Read parent-portal.tsx (~1705 lines) to understand current structure - uses SectionCard accordion with 8 sections
+- Read fee API routes (GET/POST), Prisma schema (FeeRecord, FeePayment), i18n files
+- Updated fee API (`/api/fees/route.ts`) to support `studentId` query parameter for parent access
+  - Changed validation: requires `madrasaId` OR `studentId` (not both mandatory)
+  - When `studentId` provided, filters by `where.studentId = studentId`
+- Added 31 new i18n keys to both `ur.ts` and `en.ts` under `parentPortal` namespace:
+  - feeInfo, feeDetails, monthlyFee, baseFee, discount, payableAmount, paidAmount
+  - remainingAmount, dueDate, paidOn, paymentHistory, noFeeRecords, feeStatus
+  - unpaid, partial, paid, paymentMethod, paymentRef, receivedBy, overdue
+  - currentMonthFee, feeOverview, totalPaidThisYear, totalOutstanding
+  - lastPayment, noPaymentsYet, cash, bankTransfer, jazzCash, easyPaisa, other
+- Added fee section to parent-portal.tsx:
+  - Added Wallet, AlertCircle, Clock icons from lucide-react
+  - Added feeRecords and feeLoading state
+  - Added useEffect to fetch `/api/fees?studentId={selectedChildId}` 
+  - Added computed stats: currentMonthFee, yearFeeRecords, totalPaidThisYear, totalOutstanding, allPayments, lastPayment
+  - Added SectionCard with id="fees" between exam results and announcements sections
+  - Current month fee card (green/amber/red based on PAID/PARTIAL/UNPAID)
+  - Payable & paid amounts grid
+  - Remaining amount for unpaid fees
+  - Due date with locale-aware formatting
+  - Yearly overview stats (total paid vs outstanding)
+  - Monthly fee breakdown with bilingual month names and status icons
+  - Payment history (last 10 payments with method labels and dates)
+- Lint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- Parent Portal now has a professional Fee Information section
+- Parents can see current month fee status, yearly overview, monthly breakdown, and payment history
+- Fee API supports parent-role access via studentId parameter
+- All 31 new i18n keys added in both Urdu and English
+- Code compiles and passes lint
+

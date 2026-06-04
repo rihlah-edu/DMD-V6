@@ -33,6 +33,9 @@ import {
   Megaphone,
   Lock,
   Crown,
+  Wallet,
+  AlertCircle,
+  Clock,
 } from "lucide-react";
 import { HifzProgressCard } from "@/components/hifz-progress-card";
 import { toast } from "@/hooks/use-toast";
@@ -550,6 +553,10 @@ export default function ParentPortal() {
   // ── Announcements ──
   const [announcements, setAnnouncements] = useState<any[]>([]);
 
+  // ── Fee data ──
+  const [feeRecords, setFeeRecords] = useState<any[]>([]);
+  const [feeLoading, setFeeLoading] = useState(false);
+
   // ── Refs for stable access in effects without causing re-runs ──
   const childrenRef = useRef<ChildInfo[]>(children);
   childrenRef.current = children;
@@ -724,6 +731,28 @@ export default function ParentPortal() {
     fetchAnnouncements();
   }, [user?.madrasaId, userId]);
 
+  // ── Fetch fee records ──
+  useEffect(() => {
+    if (!selectedChildId) return;
+    let cancelled = false;
+    const fetchFeeData = async () => {
+      setFeeLoading(true);
+      try {
+        const res = await fetch(`/api/fees?studentId=${selectedChildId}`);
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setFeeRecords(data.feeRecords || []);
+        }
+      } catch {
+        // Silent fail
+      } finally {
+        if (!cancelled) setFeeLoading(false);
+      }
+    };
+    fetchFeeData();
+    return () => { cancelled = true; };
+  }, [selectedChildId]);
+
   // ── Current month diary entries ──
   const currentMonthDiary = useMemo(() => {
     const { from, to } = getCurrentMonthRange();
@@ -881,6 +910,16 @@ export default function ParentPortal() {
     );
     return sorted[0];
   }, [examResults]);
+
+  // ── Fee computed stats ──
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+  const currentMonthFee = feeRecords.find((r) => r.month === currentMonth && r.year === currentYear);
+  const yearFeeRecords = feeRecords.filter((r) => r.year === currentYear);
+  const totalPaidThisYear = yearFeeRecords.reduce((sum, r) => sum + (r.paidAmount || 0), 0);
+  const totalOutstanding = yearFeeRecords.reduce((sum, r) => sum + (r.payableAmount - r.paidAmount), 0);
+  const allPayments = yearFeeRecords.flatMap((r) => r.payments || []).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const lastPayment = allPayments.length > 0 ? allPayments[0] : null;
 
   // ── Fetch examiner name when latest exam changes ──
   useEffect(() => {
@@ -1518,6 +1557,194 @@ export default function ParentPortal() {
                     icon={<Award className="h-7 w-7 text-amber-400/50" />}
                     message={t("parentPortal.noExamResults")}
                   />
+                )}
+              </SectionCard>
+
+              {/* ════════════════════════════════════════════════
+                  FEE INFORMATION CARD
+                  ════════════════════════════════════════════════ */}
+              <SectionCard
+                id="fees"
+                title={t("parentPortal.feeInfo")}
+                icon={<Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+                colorClass="text-emerald-700 dark:text-emerald-300"
+                bgIconClass="bg-emerald-100 dark:bg-emerald-900/30"
+                isOpen={openSection === "fees"}
+                onToggle={() => setOpenSection(openSection === "fees" ? null : "fees")}
+                badge={currentMonthFee && currentMonthFee.status !== "PAID" ? (
+                  <Badge className="h-5 min-w-[20px] px-1.5 text-[10px] bg-red-500 text-white rounded-full">
+                    {isUrdu ? "بقایا" : "Due"}
+                  </Badge>
+                ) : currentMonthFee?.status === "PAID" ? (
+                  <Badge className="h-5 min-w-[20px] px-1.5 text-[10px] bg-emerald-500 text-white rounded-full">
+                    ✓
+                  </Badge>
+                ) : undefined}
+              >
+                {feeLoading ? (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-3 gap-2">
+                      {[1,2,3].map(i => (
+                        <div key={i} className="h-16 bg-muted/30 animate-pulse rounded-xl" />
+                      ))}
+                    </div>
+                    <div className="h-20 bg-muted/30 animate-pulse rounded-xl" />
+                  </div>
+                ) : feeRecords.length === 0 ? (
+                  <EmptyState
+                    icon={<Wallet className="h-7 w-7 text-emerald-400/50" />}
+                    message={t("parentPortal.noFeeRecords")}
+                  />
+                ) : (
+                  <div className="space-y-4">
+                    {/* ── Current Month Fee Card ── */}
+                    {currentMonthFee && (
+                      <div className={`rounded-xl p-4 border ${
+                        currentMonthFee.status === "PAID"
+                          ? "bg-emerald-50/60 dark:bg-emerald-900/10 border-emerald-200/60 dark:border-emerald-800/30"
+                          : currentMonthFee.status === "PARTIAL"
+                            ? "bg-amber-50/60 dark:bg-amber-900/10 border-amber-200/60 dark:border-amber-800/30"
+                            : "bg-red-50/60 dark:bg-red-900/10 border-red-200/60 dark:border-red-800/30"
+                      }`}>
+                        <div className="flex items-center justify-between mb-3">
+                          <p className="font-bold text-sm" style={isUrdu ? urdu : undefined}>
+                            {t("parentPortal.currentMonthFee")}
+                          </p>
+                          {currentMonthFee.status === "PAID" ? (
+                            <Badge className="bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800 text-[10px] rounded-lg">
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              {t("parentPortal.paid")}
+                            </Badge>
+                          ) : currentMonthFee.status === "PARTIAL" ? (
+                            <Badge className="bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800 text-[10px] rounded-lg">
+                              {t("parentPortal.partial")}
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-red-100 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800 text-[10px] rounded-lg">
+                              {t("parentPortal.unpaid")}
+                            </Badge>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-black/10">
+                            <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.payableAmount")}</p>
+                            <p className="font-bold text-sm" dir="ltr">Rs {currentMonthFee.payableAmount.toLocaleString()}/-</p>
+                          </div>
+                          <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-black/10">
+                            <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.paidAmount")}</p>
+                            <p className="font-bold text-sm text-emerald-600 dark:text-emerald-400" dir="ltr">Rs {currentMonthFee.paidAmount.toLocaleString()}/-</p>
+                          </div>
+                        </div>
+
+                        {currentMonthFee.status !== "PAID" && (
+                          <div className="mt-3 text-center p-2.5 rounded-lg bg-white/70 dark:bg-black/20">
+                            <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.remainingAmount")}</p>
+                            <p className="font-bold text-base text-red-600 dark:text-red-400" dir="ltr">Rs {(currentMonthFee.payableAmount - currentMonthFee.paidAmount).toLocaleString()}/-</p>
+                          </div>
+                        )}
+
+                        {currentMonthFee.dueDate && currentMonthFee.status !== "PAID" && (
+                          <p className="text-[10px] text-muted-foreground/60 mt-2 text-center" style={isUrdu ? urdu : undefined}>
+                            {t("parentPortal.dueDate")}: {new Date(currentMonthFee.dueDate).toLocaleDateString(isUrdu ? "ur-PK" : "en-PK", { day: "numeric", month: "long", year: "numeric" })}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* ── Fee Overview Stats ── */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-900/10 text-center">
+                        <p className="text-[10px] text-muted-foreground mb-1" style={isUrdu ? urdu : undefined}>{t("parentPortal.totalPaidThisYear")}</p>
+                        <p className="font-bold text-sm text-emerald-600 dark:text-emerald-400" dir="ltr">Rs {totalPaidThisYear.toLocaleString()}/-</p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-red-50/50 dark:bg-red-900/10 text-center">
+                        <p className="text-[10px] text-muted-foreground mb-1" style={isUrdu ? urdu : undefined}>{t("parentPortal.totalOutstanding")}</p>
+                        <p className="font-bold text-sm text-red-600 dark:text-red-400" dir="ltr">Rs {totalOutstanding.toLocaleString()}/-</p>
+                      </div>
+                    </div>
+
+                    {/* ── Fee Breakdown Table ── */}
+                    <div className="space-y-2">
+                      <p className="font-bold text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.feeDetails")}</p>
+                      <div className="max-h-48 overflow-y-auto space-y-1.5">
+                        {yearFeeRecords.slice().reverse().map((record) => {
+                          const MONTHS = [
+                            "", "جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون",
+                            "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"
+                          ];
+                          const MONTHS_EN = [
+                            "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+                          ];
+                          const monthLabel = isUrdu ? MONTHS[record.month] : MONTHS_EN[record.month];
+                          const remaining = record.payableAmount - record.paidAmount;
+
+                          return (
+                            <div
+                              key={record.id}
+                              className={`flex items-center justify-between p-2.5 rounded-lg text-xs ${
+                                record.status === "PAID"
+                                  ? "bg-emerald-50/40 dark:bg-emerald-900/5"
+                                  : record.status === "PARTIAL"
+                                    ? "bg-amber-50/40 dark:bg-amber-900/5"
+                                    : "bg-red-50/40 dark:bg-red-900/5"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="font-medium" style={isUrdu ? urdu : undefined}>{monthLabel} {record.year}</span>
+                                {record.status === "PAID" ? (
+                                  <CheckCircle className="h-3 w-3 text-emerald-500" />
+                                ) : record.status === "PARTIAL" ? (
+                                  <Clock className="h-3 w-3 text-amber-500" />
+                                ) : (
+                                  <AlertCircle className="h-3 w-3 text-red-500" />
+                                )}
+                              </div>
+                              <div className="text-left" dir="ltr">
+                                {record.status === "PAID" ? (
+                                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">Rs {record.paidAmount.toLocaleString()}/-</span>
+                                ) : (
+                                  <span className="text-red-600 dark:text-red-400 font-medium">Rs {remaining.toLocaleString()}/-</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* ── Payment History ── */}
+                    {allPayments.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="font-bold text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.paymentHistory")}</p>
+                        <div className="max-h-40 overflow-y-auto space-y-1.5">
+                          {allPayments.slice(0, 10).map((payment: any) => {
+                            const methodLabel = (() => {
+                              switch (payment.paymentMethod) {
+                                case "CASH": return t("parentPortal.cash");
+                                case "BANK": return t("parentPortal.bankTransfer");
+                                case "JAZZCASH": return t("parentPortal.jazzCash");
+                                case "EASYPAISA": return t("parentPortal.easyPaisa");
+                                default: return t("parentPortal.other");
+                              }
+                            })();
+                            return (
+                              <div key={payment.id} className="flex items-center justify-between p-2.5 rounded-lg bg-muted/20 text-xs">
+                                <div>
+                                  <p className="font-medium" dir="ltr">Rs {payment.amount.toLocaleString()}/-</p>
+                                  <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{methodLabel}</p>
+                                </div>
+                                <p className="text-[10px] text-muted-foreground/60" dir="ltr">
+                                  {new Date(payment.createdAt).toLocaleDateString(isUrdu ? "ur-PK" : "en-PK", { day: "numeric", month: "short" })}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
               </SectionCard>
 

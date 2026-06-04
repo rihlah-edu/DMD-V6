@@ -11,16 +11,19 @@ export async function GET(req: NextRequest) {
     }
 
     const madrasaId = req.nextUrl.searchParams.get("madrasaId");
+    const studentId = req.nextUrl.searchParams.get("studentId");
     const month = req.nextUrl.searchParams.get("month");
     const year = req.nextUrl.searchParams.get("year");
     const status = req.nextUrl.searchParams.get("status");
     const classId = req.nextUrl.searchParams.get("classId");
 
-    if (!madrasaId) {
-      return NextResponse.json({ error: "madrasaId is required" }, { status: 400 });
+    if (!madrasaId && !studentId) {
+      return NextResponse.json({ error: "madrasaId or studentId is required" }, { status: 400 });
     }
 
-    const where: any = { madrasaId };
+    const where: any = {};
+    if (madrasaId) where.madrasaId = madrasaId;
+    if (studentId) where.studentId = studentId;
     if (month) where.month = Number(month);
     if (year) where.year = Number(year);
     if (status) where.status = status;
