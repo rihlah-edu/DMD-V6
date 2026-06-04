@@ -2579,3 +2579,37 @@ Current Project Status:
 - ESLint: 0 errors, 1 pre-existing warning
 - Dev server responding with 200 OK
 - Fee management section fully functional with WhatsApp integration
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Improve WhatsApp messages in Fee Management to be professional and formal (not charity/sadaqah-like)
+
+Work Log:
+- Read current Fee Management component (fee-management.tsx) and analyzed existing WhatsApp message templates
+- Identified issues with current messages:
+  1. Used charity/sadaqah language like "اجر عظیم عطا فرمائے" (May Allah reward you greatly) and "جزاک اللہ خیراً" (JazakAllah Khair)
+  2. Tone was too soft/gentle ("مخلصانہ یاددہانی" - sincere reminder)
+  3. Messages felt like charity donation appeals rather than official institutional notifications
+- Redesigned all 4 WhatsApp message templates (Urdu/English × Paid/Unpaid):
+  - **Paid confirmation (Urdu)**: "باقاعدہ اطلاع دی جاتی ہے" (official notification), includes payment date, asks to retain record for future reference, signed "ادارہ [name] — انتظامیہ"
+  - **Paid confirmation (English)**: "This is an official confirmation", includes payment date, asks to retain acknowledgement, signed "Administration"
+  - **Unpaid reminder (Urdu)**: "اطلاع دی جاتی ہے" (notification), includes due date, partial payment breakdown, guidance on payment methods, signed "ادارہ [name] — انتظامیہ"
+  - **Unpaid reminder (English)**: "This is to notify you", includes due date, payment breakdown for partial, payment method guidance, signed "Administration"
+- Enhanced WhatsApp button UI in the fee records table:
+  - Replaced tiny ghost button (MessageCircle icon) with professional outline button with WhatsApp SVG icon
+  - Added color-coded styling: emerald for "تصدیق/Confirm" (paid), amber for "اطلاع/Notify" (unpaid)
+  - Added proper text labels instead of just an icon
+  - Shows "نمبر نہیں/No number" when no WhatsApp number available
+- Added payment date and due date details in messages
+- Added partial payment breakdown in reminder messages
+- Removed unused Phone import from lucide-react
+- Lint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- WhatsApp messages are now professional, formal, and official — like institutional notifications
+- Removed all charity/sadaqah language (JazakAllah, Ajr, etc.)
+- Added structured formatting with clear sections, institutional signature
+- Enhanced button UI with WhatsApp icon, color coding, and text labels
+- Code quality verified with ESLint
+

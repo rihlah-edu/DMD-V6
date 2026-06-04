@@ -372,44 +372,69 @@ export default function FeeManagement() {
     let message: string;
 
     if (record.status === "PAID") {
-      // ── Paid confirmation message ──
+      // ── Paid confirmation message (professional & official) ──
       if (isUrdu) {
+        const paidDate = record.paidAt
+          ? new Date(record.paidAt).toLocaleDateString("ur-PK", { day: "numeric", month: "long", year: "numeric" })
+          : "";
         message =
-          `السلام علیکم!\n` +
-          `${record.student.fatherName} صاحب،\n` +
-          `${madrasaName} کی طرف سے تصدیقی پیغام ہے کہ آپ کے فرزند ${record.student.name} کی ${monthName} ${record.year} کی ماہانہ فیس Rs ${record.paidAmount.toLocaleString()} کامیابی سے وصول ہو گئی ہے۔\n` +
-          `اللہ تعالیٰ آپ کو اجر عظیم عطا فرمائے۔ آمین\n` +
-          `جزاک اللہ خیراً`;
+          `السلام علیکم!\n\n` +
+          `محترم ${record.student.fatherName} صاحب،\n\n` +
+          `${madrasaName} کی طرف سے باقاعدہ اطلاع دی جاتی ہے کہ آپ کے فرزند ${record.student.name} کی ${monthName} ${record.year} کی ماہانہ فیس Rs ${record.paidAmount.toLocaleString()}/- وصول ہو چکی ہے۔${paidDate ? ` ادائیگی کی تاریخ: ${paidDate}` : ""}\n\n` +
+          `ادائیگی کی تصدیق کا یہ ریکارڈ محفوظ رکھیں۔ مستقبل میں کسی بھی حوالے کے لیے یہ تصدیقی نوٹ پیش کیا جا سکتا ہے۔\n\n` +
+          `ادائیگی کے لیے شکریہ۔\n\n` +
+          `ادارہ ${madrasaName}\n` +
+          `انتظامیہ`;
       } else {
+        const paidDate = record.paidAt
+          ? new Date(record.paidAt).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" })
+          : "";
         message =
-          `Assalam-o-Alaikum!\n` +
-          `Dear ${record.student.fatherName},\n` +
-          `This is a confirmation from ${madrasaName} that the monthly fee of Rs ${record.paidAmount.toLocaleString()} for ${monthName} ${record.year} for your child ${record.student.name} has been successfully received.\n` +
-          `May Allah reward you greatly. Ameen\n` +
-          `JazakAllah Khair`;
+          `Assalam-o-Alaikum!\n\n` +
+          `Dear ${record.student.fatherName},\n\n` +
+          `This is an official confirmation from ${madrasaName} that the monthly fee of Rs ${record.paidAmount.toLocaleString()}/- for ${monthName} ${record.year} for your child ${record.student.name} has been received.${paidDate ? ` Payment Date: ${paidDate}` : ""}\n\n` +
+          `Please retain this confirmation for your records. This acknowledgement may be presented for any future reference.\n\n` +
+          `Thank you for your payment.\n\n` +
+          `${madrasaName}\n` +
+          `Administration`;
       }
     } else {
-      // ── Unpaid/Partial reminder message ──
+      // ── Unpaid/Partial reminder message (professional & official) ──
       const amountStr = record.status === "PARTIAL"
-        ? `Rs ${remaining.toLocaleString()}`
-        : `Rs ${record.payableAmount.toLocaleString()}`;
+        ? `Rs ${remaining.toLocaleString()}/-`
+        : `Rs ${record.payableAmount.toLocaleString()}/-`;
+      const dueDateStr = record.dueDate
+        ? (isUrdu
+            ? new Date(record.dueDate).toLocaleDateString("ur-PK", { day: "numeric", month: "long", year: "numeric" })
+            : new Date(record.dueDate).toLocaleDateString("en-PK", { day: "numeric", month: "long", year: "numeric" }))
+        : "";
 
       if (isUrdu) {
+        const partialInfo = record.status === "PARTIAL"
+          ? `\nادائیگی کی تفصیل: کل واجب الادا Rs ${record.payableAmount.toLocaleString()}/-، وصول Rs ${record.paidAmount.toLocaleString()}/-، بقایا Rs ${remaining.toLocaleString()}/-`
+          : "";
         message =
-          `السلام علیکم!\n` +
-          `${record.student.fatherName} صاحب،\n` +
-          `${madrasaName} کی طرف سے مخلصانہ یاددہانی کے لیے استدعا ہے کہ آپ کے فرزند ${record.student.name} کی ${monthName} ${record.year} کی ماہانہ فیس ${amountStr} ابھی تک جمع نہیں ہوئی ہے۔\n` +
-          `براہ کرم فیس کے وصولی میں ہمارے ساتھ تعاون فرمائیں تاکہ مدرسہ کے نظام کار میں کوئی رکاوٹ نہ آئے۔\n` +
-          `اللہ تعالیٰ آپ کو بہترین اجر عطا فرمائے۔ آمین\n` +
-          `جزاک اللہ خیراً`;
+          `السلام علیکم!\n\n` +
+          `محترم ${record.student.fatherName} صاحب،\n\n` +
+          `${madrasaName} کی طرف سے اطلاع دی جاتی ہے کہ آپ کے فرزند ${record.student.name} کی ${monthName} ${record.year} کی ماہانہ فیس ${amountStr} ابھی تک وصول نہیں ہوئی ہے۔${dueDateStr ? ` آخری تاریخ: ${dueDateStr}` : ""}${partialInfo}\n\n` +
+          `براہ کرم فیس کی ادائیگی کے لیے ہدایت فرمائیں تاکہ آپ کے فرزند کے تعلیمی عمل میں کوئی رکاوٹ نہ آئے اور ادارے کا نظام کار بروقت جاری رہے۔\n\n` +
+          `ادائیگی کے لیے آپ مدرسہ کے دفتر میں حاضر ہو سکتے ہیں یا متعلقہ ذرائع سے رقم منتقل کر سکتے ہیں۔\n\n` +
+          `تعاون کا شکریہ۔\n\n` +
+          `ادارہ ${madrasaName}\n` +
+          `انتظامیہ`;
       } else {
+        const partialInfo = record.status === "PARTIAL"
+          ? `\nPayment Breakdown: Total Payable Rs ${record.payableAmount.toLocaleString()}/-, Received Rs ${record.paidAmount.toLocaleString()}/-, Outstanding Rs ${remaining.toLocaleString()}/-`
+          : "";
         message =
-          `Assalam-o-Alaikum!\n` +
-          `Dear ${record.student.fatherName},\n` +
-          `This is a gentle reminder from ${madrasaName} that the monthly fee of ${amountStr} for ${monthName} ${record.year} for your child ${record.student.name} has not been received yet.\n` +
-          `Kindly cooperate with us in paying the fee so that the madrasa operations continue smoothly.\n` +
-          `May Allah reward you with the best. Ameen\n` +
-          `JazakAllah Khair`;
+          `Assalam-o-Alaikum!\n\n` +
+          `Dear ${record.student.fatherName},\n\n` +
+          `This is to notify you that the monthly fee of ${amountStr} for ${monthName} ${record.year} for your child ${record.student.name} is currently outstanding at ${madrasaName}.${dueDateStr ? ` Due Date: ${dueDateStr}` : ""}${partialInfo}\n\n` +
+          `Kindly arrange the payment at your earliest convenience to ensure uninterrupted academic proceedings for your child and the smooth functioning of the institution.\n\n` +
+          `Payments may be submitted at the madrasa office or through the designated payment methods.\n\n` +
+          `Thank you for your cooperation.\n\n` +
+          `${madrasaName}\n` +
+          `Administration`;
       }
     }
 
@@ -695,29 +720,39 @@ export default function FeeManagement() {
                     return (
                       <TableRow key={record.id} className="hover:bg-emerald-50/40 dark:hover:bg-emerald-900/10 transition-colors">
                         <TableCell className="font-medium" style={isUrdu ? urdu : undefined}>
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-2">
                             <span>{record.student.name}</span>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className={`h-6 w-6 p-0 rounded-full ${
-                                record.student.fatherWhatsapp
-                                  ? record.status === "PAID"
-                                    ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/20"
-                                    : "text-green-600 hover:text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/20"
-                                  : "text-muted-foreground/30 hover:text-muted-foreground/50"
-                              }`}
-                              onClick={() => openWhatsApp(record)}
-                              title={
-                                !record.student.fatherWhatsapp
-                                  ? (isUrdu ? "واٹس ایپ نمبر نہیں" : "No WhatsApp number")
-                                  : record.status === "PAID"
-                                    ? (isUrdu ? "فیس تصدیقی پیغام بھیجیں" : "Send fee confirmation")
-                                    : (isUrdu ? "فیس یاددہانی بھیجیں" : "Send fee reminder")
-                              }
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" />
-                            </Button>
+                            {record.student.fatherWhatsapp ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className={`h-7 px-2 text-[11px] gap-1 rounded-lg font-medium border ${
+                                  record.status === "PAID"
+                                    ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-900/20"
+                                    : "border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-900/20"
+                                }`}
+                                onClick={() => openWhatsApp(record)}
+                                title={
+                                  record.status === "PAID"
+                                    ? (isUrdu ? "تصدیقی پیغام واٹس ایپ پر بھیجیں" : "Send confirmation via WhatsApp")
+                                    : (isUrdu ? "فیس اطلاع واٹس ایپ پر بھیجیں" : "Send fee notice via WhatsApp")
+                                }
+                                style={isUrdu ? urdu : undefined}
+                              >
+                                {/* WhatsApp Icon */}
+                                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                                </svg>
+                                {record.status === "PAID"
+                                  ? (isUrdu ? "تصدیق" : "Confirm")
+                                  : (isUrdu ? "اطلاع" : "Notify")
+                                }
+                              </Button>
+                            ) : (
+                              <span className="text-[10px] text-muted-foreground/40" style={isUrdu ? urdu : undefined}>
+                                {isUrdu ? "نمبر نہیں" : "No number"}
+                              </span>
+                            )}
                           </div>
                         </TableCell>
                         <TableCell style={isUrdu ? urdu : undefined}>
