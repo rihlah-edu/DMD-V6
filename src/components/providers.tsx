@@ -164,7 +164,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <ThemeProvider attribute="class" defaultTheme="light">
-      <SessionProvider>
+      <SessionProvider refetchInterval={5 * 60} refetchOnWindowFocus={true}>
         <FontSettingsApplier />
         <ServiceWorkerRegistrar />
         {children}

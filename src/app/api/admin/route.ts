@@ -540,6 +540,7 @@ export async function PUT(req: NextRequest) {
           data: {
             isPremium: true,
             approvedAt: targetUser.managedMadrasa.approvedAt || now,
+            subscriptionChangedAt: now,
           },
         });
 
@@ -584,7 +585,7 @@ export async function PUT(req: NextRequest) {
       if (targetUser.managedMadrasa) {
         await db.madrasa.update({
           where: { id: targetUser.managedMadrasa.id },
-          data: { isPremium: false },
+          data: { isPremium: false, subscriptionChangedAt: new Date() },
         });
         // Cancel active subscriptions
         await db.subscription.updateMany({

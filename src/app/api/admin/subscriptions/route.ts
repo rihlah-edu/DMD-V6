@@ -105,11 +105,11 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Update madrasa premium status based on plan
+    // Update madrasa premium status based on plan and set subscriptionChangedAt
     const isPremium = plan === "PREMIUM";
     await db.madrasa.update({
       where: { id: madrasaId },
-      data: { isPremium },
+      data: { isPremium, subscriptionChangedAt: new Date() },
     });
 
     // Update nazim isPremium
@@ -157,10 +157,10 @@ export async function PUT(req: NextRequest) {
         where: { id: subscriptionId },
         data: { status: "CANCELLED" },
       });
-      // Downgrade madrasa
+      // Downgrade madrasa and set subscriptionChangedAt
       await db.madrasa.update({
         where: { id: subscription.madrasaId },
-        data: { isPremium: false },
+        data: { isPremium: false, subscriptionChangedAt: new Date() },
       });
       await db.user.update({
         where: { id: subscription.madrasa.nazimId },
@@ -196,7 +196,7 @@ export async function PUT(req: NextRequest) {
       const isPremium = (plan || subscription.plan) === "PREMIUM";
       await db.madrasa.update({
         where: { id: subscription.madrasaId },
-        data: { isPremium },
+        data: { isPremium, subscriptionChangedAt: new Date() },
       });
       await db.user.update({
         where: { id: subscription.madrasa.nazimId },
@@ -221,16 +221,22 @@ export async function PUT(req: NextRequest) {
         data: updateData,
       });
 
-      // Update premium status if plan changed
+      // Update premium status if plan changed and set subscriptionChangedAt
       if (plan) {
         const isPremium = plan === "PREMIUM";
         await db.madrasa.update({
           where: { id: subscription.madrasaId },
-          data: { isPremium },
+          data: { isPremium, subscriptionChangedAt: new Date() },
         });
         await db.user.update({
           where: { id: subscription.madrasa.nazimId },
           data: { isPremium },
+        });
+      } else {
+        // Even if plan didn't change, other subscription details changed
+        await db.madrasa.update({
+          where: { id: subscription.madrasaId },
+          data: { subscriptionChangedAt: new Date() },
         });
       }
 

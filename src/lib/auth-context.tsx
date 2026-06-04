@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, ReactNode } from "react";
+import { createContext, useContext, useMemo, ReactNode, useEffect, useRef } from "react";
 import { useSession, signIn, signOut } from "next-auth/react";
 
 interface User {
@@ -21,6 +21,7 @@ interface User {
   expiresAt?: string | null;
   subscriptionPlan?: string | null;
   subscriptionEndDate?: string | null;
+  forceReauth?: boolean;
 }
 
 interface AuthContextType {
@@ -41,6 +42,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
+  const hasForceReauthRef = useRef(false);
 
   const user = useMemo<User | null>(() => {
     if (!session?.user) return null;
@@ -63,8 +65,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       expiresAt: u.expiresAt || null,
       subscriptionPlan: u.subscriptionPlan || null,
       subscriptionEndDate: u.subscriptionEndDate || null,
+      forceReauth: u.forceReauth || false,
     };
   }, [session]);
+
+  // ── Handle force reauth: auto-logout when subscription grace period expires ──
+  useEffect(() => {
+    if (user?.forceReauth && !hasForceReauthRef.current) {
+      hasForceReauthRef.current = true;
+      // Store a flag in localStorage so the login page can show a message
+      try {
+        localStorage.setItem("dmd-force-reauth-reason", "subscription_changed");
+      } catch {
+        // localStorage may not be available
+      }
+      // Force sign out — user must re-login to get updated subscription status
+      signOut({ redirect: false }).then(() => {
+        window.location.href = "/";
+      });
+    }
+    // Reset the ref when user logs out
+    if (!user) {
+      hasForceReauthRef.current = false;
+    }
+  }, [user]);
 
   const login = async (username: string, password: string) => {
     try {

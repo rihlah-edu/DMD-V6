@@ -178,6 +178,24 @@ export default function LoginPage() {
     }
   }, [selectedRole, madrasaId, step]);
 
+  // ── Show notification if user was force-logged-out due to subscription change ──
+  useEffect(() => {
+    try {
+      const reason = localStorage.getItem("dmd-force-reauth-reason");
+      if (reason === "subscription_changed") {
+        localStorage.removeItem("dmd-force-reauth-reason");
+        toast({
+          title: t("subscription.sessionExpired"),
+          description: t("subscription.sessionExpiredDesc"),
+          variant: "destructive",
+          duration: 8000,
+        });
+      }
+    } catch {
+      // localStorage may not be available
+    }
+  }, []);
+
   // Step 1: Verify institution
   const handleInstitutionLogin = async (e: React.FormEvent) => {
     e.preventDefault();

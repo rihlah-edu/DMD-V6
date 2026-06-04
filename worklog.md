@@ -2317,3 +2317,68 @@ Stage Summary:
 - **API-level filtering**: Announcements API filters expired ones server-side, diary notes filtered client-side
 - **New Prisma field**: `noteSeenAt` on Diary model tracks when parent first saw the note
 - App compiles without errors
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Implement automatic logout when subscription status changes (3-day grace period)
+
+Work Log:
+- Added `subscriptionChangedAt DateTime?` field to Madrasa model in Prisma schema
+- Ran `db:push` to sync schema changes and regenerate Prisma Client
+- Updated `/src/lib/auth.ts` (NextAuth configuration):
+  - Added `SUBSCRIPTION_GRACE_PERIOD_MS` constant (3 days = 259,200,000 ms)
+  - Updated `authorize()` for Parent login: included `subscriptionChangedAt` from madrasa query
+  - Updated `authorize()` for Mumtahin login: included `subscriptionChangedAt` from exam's madrasa
+  - Updated `authorize()` for Normal login (NAZIM/USTAD/ADMIN): included `subscriptionChangedAt` from effective madrasa
+  - Also set `subscriptionChangedAt` when subscription auto-expires at login time
+  - Updated `jwt()` callback:
+    - On sign-in: store `subscriptionChangedAt` and `forceReauth = false` in token
+    - On session refresh (no `user`): check DB for subscription status changes
+    - Added auto-detection of subscription expiry while user is logged in (for NAZIM role)
+    - When subscription expiry detected: update DB, set `subscriptionChangedAt`
+    - Grace period check: if `subscriptionChangedAt` changed and 3+ days passed → set `forceReauth = true`
+    - Always update token's `subscriptionChangedAt` to match DB
+  - Updated `session()` callback: pass `forceReauth` flag to client session
+  - Skip all checks for ADMIN role (they don't have subscription-dependent features)
+- Updated `/src/app/api/admin/subscriptions/route.ts`:
+  - POST (create subscription): set `subscriptionChangedAt = now()` when creating new subscription
+  - PUT/CANCEL: set `subscriptionChangedAt = now()` when cancelling subscription
+  - PUT/RENEW: set `subscriptionChangedAt = now()` when renewing subscription
+  - PUT/UPDATE: set `subscriptionChangedAt = now()` when updating subscription (both plan change and detail changes)
+- Updated `/src/app/api/admin/route.ts`:
+  - APPROVE action: set `subscriptionChangedAt = now()` when approving nazim
+  - BLOCK action: set `subscriptionChangedAt = now()` when blocking nazim
+- Updated `/src/lib/auth-context.tsx`:
+  - Added `forceReauth` to User interface
+  - Added `useEffect` that detects `forceReauth` flag and auto-signs out
+  - Before signout: stores `dmd-force-reauth-reason = "subscription_changed"` in localStorage
+  - Resets force reauth tracking ref when user logs out
+- Updated `/src/components/providers.tsx`:
+  - Added `refetchInterval={5 * 60}` (5 minutes) and `refetchOnWindowFocus={true}` to SessionProvider
+  - This ensures the JWT callback runs periodically to check for subscription changes
+- Updated `/src/components/login-page.tsx`:
+  - Added `useEffect` on mount that checks localStorage for `dmd-force-reauth-reason`
+  - If found: shows destructive toast with "Session expired" / "Subscription status changed" message
+  - Clears the localStorage flag after displaying
+  - Toast duration: 8 seconds for visibility
+- Added i18n keys to both `/src/lib/i18n/ur.ts` and `/src/lib/i18n/en.ts`:
+  - `subscription.statusChanged`: "آپ کی سبسکرپشن کی حیثیت تبدیل ہو گئی ہے" / "Your subscription status has changed"
+  - `subscription.statusChangedDesc`: "براہ کرم لاگ آؤٹ کر کے دوبارہ لاگ اِن کریں تاکہ تبدیلی اثر کرے" / "Please logout and login again for the change to take effect"
+  - `subscription.gracePeriodNotice`: "تبدیلی 3 دن کے بعد عمل میں آئے گی" / "The change will take effect after 3 days"
+  - `subscription.sessionExpired`: "سیشن ختم ہو گیا" / "Session expired"
+  - `subscription.sessionExpiredDesc`: "آپ کی سبسکرپشن کی حیثیت تبدیل ہو گئی ہے۔ براہ کرم دوبارہ لاگ اِن کریں" / "Your subscription status has changed. Please login again"
+  - `subscription.logoutToUpdate`: "حیثیت اپ ڈیٹ کرنے کے لئے لاگ آؤٹ کریں" / "Logout to update status"
+- Ran ESLint: 0 errors, 1 pre-existing warning
+- Dev server running stable with 200 OK responses
+- Tested with agent-browser: admin login works, dashboard loads, no errors
+
+Stage Summary:
+- **Automatic logout mechanism fully implemented**: When admin changes subscription status (cancel, renew, update, approve, block), `subscriptionChangedAt` is set on the madrasa. After 3 days, the JWT callback detects the change and sets `forceReauth = true`, which triggers automatic signout on the client.
+- **Grace period**: Users keep their current privileges for 3 days after subscription change, then get auto-logged-out
+- **Manual immediate update**: Users can always manually logout + login to get immediate status update
+- **Auto-detect subscription expiry**: The JWT callback also detects if a subscription has expired while the user was logged in, and sets `subscriptionChangedAt` accordingly
+- **Session refresh**: SessionProvider refetches every 5 minutes and on window focus, ensuring timely detection of status changes
+- **User notification**: After forced logout, users see a toast notification explaining their session expired due to subscription change
+- **Admin exempted**: Admin role is excluded from subscription checks since they don't have subscription-dependent features
+- Modified files: prisma/schema.prisma, src/lib/auth.ts, src/app/api/admin/subscriptions/route.ts, src/app/api/admin/route.ts, src/lib/auth-context.tsx, src/components/providers.tsx, src/components/login-page.tsx, src/lib/i18n/ur.ts, src/lib/i18n/en.ts

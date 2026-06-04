@@ -3,6 +3,9 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 
+// Grace period: 3 days after subscription change before forced reauth
+const SUBSCRIPTION_GRACE_PERIOD_MS = 3 * 24 * 60 * 60 * 1000;
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
@@ -34,7 +37,7 @@ export const authOptions: NextAuthOptions = {
             where: { rollNumber: rollNumberStr, isActive: true },
             include: {
               currentClass: { select: { id: true, name: true } },
-              madrasa: { select: { id: true, name: true, address: true, phone: true, isPremium: true } },
+              madrasa: { select: { id: true, name: true, address: true, phone: true, isPremium: true, subscriptionChangedAt: true } },
             },
           });
 
@@ -123,6 +126,7 @@ export const authOptions: NextAuthOptions = {
             madrasaAddress: student.madrasa?.address || null,
             madrasaPhone: student.madrasa?.phone || null,
             madrasaIsPremium: student.madrasa?.isPremium || false,
+            subscriptionChangedAt: student.madrasa?.subscriptionChangedAt?.toISOString() || null,
             examinerClassIds: null,
           };
         }
@@ -142,7 +146,7 @@ export const authOptions: NextAuthOptions = {
               },
               exam: {
                 include: {
-                  madrasa: { select: { id: true, name: true, address: true, phone: true, isPremium: true } },
+                  madrasa: { select: { id: true, name: true, address: true, phone: true, isPremium: true, subscriptionChangedAt: true } },
                 },
               },
             },
@@ -195,6 +199,7 @@ export const authOptions: NextAuthOptions = {
             madrasaAddress: examiner.exam.madrasa?.address || null,
             madrasaPhone: examiner.exam.madrasa?.phone || null,
             madrasaIsPremium: examiner.exam.madrasa?.isPremium || false,
+            subscriptionChangedAt: examiner.exam.madrasa?.subscriptionChangedAt?.toISOString() || null,
             examinerClassIds: classIds,
             examinerId: examiner.id,
             examId: examiner.examId,
@@ -254,7 +259,7 @@ export const authOptions: NextAuthOptions = {
               });
               await db.madrasa.update({
                 where: { id: user.managedMadrasa.id },
-                data: { isPremium: false },
+                data: { isPremium: false, subscriptionChangedAt: now },
               });
               await db.user.update({
                 where: { id: user.id },
@@ -324,6 +329,7 @@ export const authOptions: NextAuthOptions = {
           madrasaIsPremium: effectiveMadrasaIsPremium,
           subscriptionPlan,
           subscriptionEndDate,
+          subscriptionChangedAt: effectiveMadrasa?.subscriptionChangedAt?.toISOString() || null,
           examinerClassIds: null,
         };
       },
@@ -331,6 +337,7 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
+      // On initial sign-in: store all user data in the token
       if (user) {
         token.id = user.id;
         token.role = (user as any).role;
@@ -349,7 +356,71 @@ export const authOptions: NextAuthOptions = {
         token.expiresAt = (user as any).expiresAt || null;
         token.subscriptionPlan = (user as any).subscriptionPlan || null;
         token.subscriptionEndDate = (user as any).subscriptionEndDate || null;
+        token.subscriptionChangedAt = (user as any).subscriptionChangedAt || null;
+        token.forceReauth = false;
       }
+
+      // On session refresh: check if subscription status has changed and grace period expired
+      if (!user && token.madrasaId && token.role !== "ADMIN") {
+        try {
+          const madrasa = await db.madrasa.findUnique({
+            where: { id: token.madrasaId as string },
+            select: {
+              isPremium: true,
+              subscriptionChangedAt: true,
+              subscriptions: {
+                where: { status: "ACTIVE" },
+                orderBy: { createdAt: "desc" },
+                take: 1,
+              },
+            },
+          });
+
+          if (madrasa) {
+            // ── Auto-detect subscription expiry (for NAZIM) ──
+            if (token.role === "NAZIM" && madrasa.subscriptions?.[0]) {
+              const activeSub = madrasa.subscriptions[0];
+              if (activeSub.endDate && new Date() > new Date(activeSub.endDate)) {
+                // Subscription has expired while user was logged in — update DB
+                await db.subscription.update({
+                  where: { id: activeSub.id },
+                  data: { status: "EXPIRED" },
+                });
+                const now = new Date();
+                await db.madrasa.update({
+                  where: { id: token.madrasaId as string },
+                  data: { isPremium: false, subscriptionChangedAt: now },
+                });
+                // Update local madrasa data for grace period check below
+                madrasa.subscriptionChangedAt = now;
+              }
+            }
+
+            // ── Check subscription grace period ──
+            const dbChangedAt = madrasa.subscriptionChangedAt?.toISOString() || null;
+            const tokenChangedAt = token.subscriptionChangedAt as string | null;
+
+            // If subscriptionChangedAt is different in DB vs token, a change happened after login
+            if (dbChangedAt !== tokenChangedAt && dbChangedAt) {
+              const changedTime = new Date(dbChangedAt).getTime();
+              const now = Date.now();
+              const timeSinceChange = now - changedTime;
+
+              if (timeSinceChange > SUBSCRIPTION_GRACE_PERIOD_MS) {
+                // Grace period expired: force reauth so user gets updated status
+                token.forceReauth = true;
+              }
+
+              // Update token's subscriptionChangedAt to latest DB value
+              token.subscriptionChangedAt = dbChangedAt;
+            }
+          }
+        } catch (error) {
+          // DB query failed — don't force reauth, just continue with existing token
+          console.error("JWT subscription check error:", error);
+        }
+      }
+
       return token;
     },
     async session({ session, token }) {
@@ -371,6 +442,7 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).expiresAt = token.expiresAt;
         (session.user as any).subscriptionPlan = token.subscriptionPlan;
         (session.user as any).subscriptionEndDate = token.subscriptionEndDate;
+        (session.user as any).forceReauth = token.forceReauth || false;
       }
       return session;
     },

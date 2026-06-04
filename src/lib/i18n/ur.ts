@@ -1539,4 +1539,12 @@ export const ur = {
     viewDetails: "حفظ کی پیشرفت کی تفصیلات دیکھیں",
     detailDescription: "طالب علم کی قرآن حفظ کی پیشرفت کی تفصیلی نظر",
   },
+  subscription: {
+    statusChanged: "آپ کی سبسکرپشن کی حیثیت تبدیل ہو گئی ہے",
+    statusChangedDesc: "براہ کرم لاگ آؤٹ کر کے دوبارہ لاگ اِن کریں تاکہ تبدیلی اثر کرے",
+    gracePeriodNotice: "تبدیلی 3 دن کے بعد عمل میں آئے گی",
+    sessionExpired: "سیشن ختم ہو گیا",
+    sessionExpiredDesc: "آپ کی سبسکرپشن کی حیثیت تبدیل ہو گئی ہے۔ براہ کرم دوبارہ لاگ اِن کریں",
+    logoutToUpdate: "حیثیت اپ ڈیٹ کرنے کے لئے لاگ آؤٹ کریں",
+  },
 };

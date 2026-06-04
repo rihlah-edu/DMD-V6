@@ -1539,4 +1539,12 @@ export const en = {
     viewDetails: "View Hifz Progress Details",
     detailDescription: "Detailed view of student's Quran memorization progress",
   },
+  subscription: {
+    statusChanged: "Your subscription status has changed",
+    statusChangedDesc: "Please logout and login again for the change to take effect",
+    gracePeriodNotice: "The change will take effect after 3 days",
+    sessionExpired: "Session expired",
+    sessionExpiredDesc: "Your subscription status has changed. Please login again",
+    logoutToUpdate: "Logout to update status",
+  },
 };

@@ -46,6 +46,7 @@ model Madrasa {
   nazimId         String    @unique
   isPremium       Boolean   @default(false)
   approvedAt      DateTime?
+  subscriptionChangedAt DateTime? // Timestamp when subscription status was last changed by admin
   weeklyHoliday   String    @default("FRIDAY") // FRIDAY, SUNDAY, SATURDAY
   fontName        String    @default("Noto Naskh Arabic")
   englishFontName String    @default("System")
