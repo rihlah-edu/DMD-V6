@@ -1144,6 +1144,11 @@ export const ur = {
     childDataLoadError: "بچے کا ڈیٹا لوڈ کرنے میں خرابی",
     examinerNameLabel: "ممتحن",
     noMessages: "ابھی کوئی پیغام نہیں",
+    expired: "ختم",
+    expiresInDays: "{days} دن باقی",
+    expiresInHours: "{hours} گھنٹے باقی",
+    noteExpiresIn: "ختم ہونے کا وقت",
+    announcementAutoExpiry: "ایک ہفتہ",
   },
 
   backup: {

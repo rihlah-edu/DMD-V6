@@ -2281,3 +2281,39 @@ Stage Summary:
 - **Custom duration support**: `toast({ duration: 8000, ... })` for longer messages
 - **Swipe to dismiss**: Added right-swipe gesture on toasts
 - App compiles without errors
+
+---
+Task ID: 14
+Agent: Main Agent
+Task: Add auto-expiry for teacher diary notes (3 days after seen) and nazim announcements (1 week default)
+
+Work Log:
+- Analyzed current data model: Diary has `noteSeenByParent` boolean, Announcement has optional `expiryDate`
+- Added `noteSeenAt DateTime?` field to Diary model in Prisma schema
+- Pushed schema changes to database (`bun run db:push`)
+- Updated diary PUT API (`/api/diary`) to record `noteSeenAt` timestamp when parent first marks note as read
+- Updated announcements GET API (`/api/announcements`) to auto-expire after 1 week if no `expiryDate` is set:
+  - Before: `{ expiryDate: null }` showed ALL announcements with no expiry forever
+  - After: `{ expiryDate: null, createdAt: { gt: oneWeekAgo } }` only shows announcements created within last 7 days
+- Updated parent-portal.tsx:
+  - Added `noteSeenAt` to DiaryEntry interface
+  - Updated `messages` useMemo to filter out diary notes that were seen more than 3 days ago
+  - Added `getExpiryLabel()` helper: calculates remaining time (days/hours) before note expires
+  - Added `getAnnouncementExpiryLabel()` helper: shows remaining time for announcements (using expiryDate or 1-week default)
+  - Added expiry info display on read messages (e.g., "2 دن باقی")
+  - Added expiry info display on announcements without explicit expiryDate (e.g., "5 دن باقی")
+- Added i18n keys to both en.ts and ur.ts:
+  - `expired`: "Expired" / "ختم"
+  - `expiresInDays`: "{days}d left" / "{days} دن باقی"
+  - `expiresInHours`: "{hours}h left" / "{hours} گھنٹے باقی"
+  - `noteExpiresIn`: "Expires in" / "ختم ہونے کا وقت"
+  - `announcementAutoExpiry`: "1 week" / "ایک ہفتہ"
+- Ran ESLint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- **Teacher diary notes**: Auto-expire 3 days after parent reads them. Notes not yet read stay visible.
+- **Nazim announcements**: If `expiryDate` is set → use it. If not → auto-expire 1 week after creation.
+- **Expiry labels**: Both diary notes and announcements show remaining time (days/hours) before auto-deletion
+- **API-level filtering**: Announcements API filters expired ones server-side, diary notes filtered client-side
+- **New Prisma field**: `noteSeenAt` on Diary model tracks when parent first saw the note
+- App compiles without errors

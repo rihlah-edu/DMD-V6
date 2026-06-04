@@ -196,6 +196,7 @@ model Diary {
   // Daily Note
   note          String?
   noteSeenByParent Boolean @default(false) // Parent has seen the note
+  noteSeenAt    DateTime? // When parent first saw the note (for 3-day auto-expiry)
 
   isHoliday     Boolean   @default(false)
   createdAt     DateTime  @default(now())

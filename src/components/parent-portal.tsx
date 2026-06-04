@@ -100,6 +100,7 @@ interface DiaryEntry {
   sabqiQuality?: string;
   note?: string;
   noteSeenByParent?: boolean;
+  noteSeenAt?: string; // When parent first saw the note
   ustadId: string;
   ustad?: { id: string; name: string };
   manzilEntries: ManzilEntryData[];
@@ -209,6 +210,43 @@ function getPositionLabel(pos: number, t: (key: string) => string): string {
   if (pos === 4) return t("parentPortal.positionFourth");
   if (pos === 5) return t("parentPortal.positionFifth");
   return `${pos}${t("parentPortal.positionOther")}`;
+}
+
+// ─── Helper: Expiry label for diary notes (3 days after seen) ──
+function getExpiryLabel(seenAt: Date, days: number, t: (key: string) => string): string {
+  const now = new Date();
+  const expiresAt = new Date(seenAt.getTime() + days * 24 * 60 * 60 * 1000);
+  const remainingMs = expiresAt.getTime() - now.getTime();
+
+  if (remainingMs <= 0) return t("parentPortal.expired");
+
+  const remainingHours = Math.floor(remainingMs / (60 * 60 * 1000));
+  const remainingDays = Math.floor(remainingHours / 24);
+
+  if (remainingDays > 0) {
+    return t("parentPortal.expiresInDays").replace("{days}", String(remainingDays));
+  }
+  return t("parentPortal.expiresInHours").replace("{hours}", String(remainingHours));
+}
+
+// ─── Helper: Expiry label for announcements ────────────────────
+function getAnnouncementExpiryLabel(ann: any, t: (key: string) => string): string {
+  const now = new Date();
+  // If expiryDate is set, use it; otherwise 1 week from creation
+  const expiresAt = ann.expiryDate
+    ? new Date(ann.expiryDate)
+    : new Date(new Date(ann.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000);
+  const remainingMs = expiresAt.getTime() - now.getTime();
+
+  if (remainingMs <= 0) return t("parentPortal.expired");
+
+  const remainingHours = Math.floor(remainingMs / (60 * 60 * 1000));
+  const remainingDays = Math.floor(remainingHours / 24);
+
+  if (remainingDays > 0) {
+    return t("parentPortal.expiresInDays").replace("{days}", String(remainingDays));
+  }
+  return t("parentPortal.expiresInHours").replace("{hours}", String(remainingHours));
 }
 
 // ─── Attendance Calendar Day ─────────────────────────────────
@@ -900,10 +938,19 @@ export default function ParentPortal() {
     fetchPosition();
   }, [latestExam]);
 
-  // ── Messages (diary entries with notes) ──
+  // ── Messages (diary entries with notes, auto-expire 3 days after seen) ──
   const messages = useMemo(() => {
+    const now = new Date();
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
     return diaryEntries
       .filter((e) => e.note && e.note.trim().length > 0)
+      .filter((e) => {
+        // If not seen yet, always show
+        if (!e.noteSeenByParent || !e.noteSeenAt) return true;
+        // If seen, show for 3 days after seen
+        const seenAt = new Date(e.noteSeenAt);
+        return now.getTime() - seenAt.getTime() < THREE_DAYS_MS;
+      })
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [diaryEntries]);
 
@@ -1514,9 +1561,13 @@ export default function ParentPortal() {
                                 <Calendar className="h-2.5 w-2.5 inline-block ml-0.5" />
                                 {new Date(ann.createdAt).toLocaleDateString("ur-PK", { year: "numeric", month: "long", day: "numeric" })}
                               </span>
-                              {ann.expiryDate && (
+                              {ann.expiryDate ? (
                                 <span className="text-[10px] text-amber-600/60 dark:text-amber-500/60" style={isUrdu ? urdu : undefined}>
                                   تا {new Date(ann.expiryDate).toLocaleDateString("ur-PK", { month: "long", day: "numeric" })}
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-amber-600/60 dark:text-amber-500/60" dir="ltr">
+                                  {getAnnouncementExpiryLabel(ann, t)}
                                 </span>
                               )}
                             </div>
@@ -1628,6 +1679,11 @@ export default function ParentPortal() {
                                 <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
                                   <CheckCheck className="h-3.5 w-3.5 text-emerald-500" />
                                   <span>{t("parentPortal.alreadyRead")}</span>
+                                  {entry.noteSeenAt && (
+                                    <span className="text-[10px] text-muted-foreground/50" dir="ltr">
+                                      · {getExpiryLabel(new Date(entry.noteSeenAt), 3, t)}
+                                    </span>
+                                  )}
                                 </div>
                               )}
                             </div>

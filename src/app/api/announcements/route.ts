@@ -30,9 +30,11 @@ export async function GET(req: NextRequest) {
 
     if (!isManagementView) {
       where.isActive = true;
+      // Auto-expiry: if no expiryDate set, expire 1 week after creation
+      const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
       where.OR = [
-        { expiryDate: null },
-        { expiryDate: { gt: now } },
+        { expiryDate: null, createdAt: { gt: oneWeekAgo } }, // No expiry → valid for 1 week
+        { expiryDate: { gt: now } }, // Has explicit expiry → still valid
       ];
     }
 

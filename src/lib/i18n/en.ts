@@ -1144,6 +1144,11 @@ export const en = {
     childDataLoadError: "Error loading child data",
     examinerNameLabel: "Examiner",
     noMessages: "No messages yet",
+    expired: "Expired",
+    expiresInDays: "{days}d left",
+    expiresInHours: "{hours}h left",
+    noteExpiresIn: "Expires in",
+    announcementAutoExpiry: "1 week",
   },
 
   backup: {

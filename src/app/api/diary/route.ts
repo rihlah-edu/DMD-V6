@@ -242,7 +242,11 @@ export async function PUT(req: NextRequest) {
 
     const updated = await db.diary.update({
       where: { id: diaryId },
-      data: { noteSeenByParent: noteSeenByParent !== undefined ? noteSeenByParent : true },
+      data: {
+        noteSeenByParent: noteSeenByParent !== undefined ? noteSeenByParent : true,
+        // Record when the parent first saw the note (for 3-day auto-expiry)
+        ...(noteSeenByParent && !diary.noteSeenAt ? { noteSeenAt: new Date() } : {}),
+      },
     });
 
     return NextResponse.json({ entry: updated });
