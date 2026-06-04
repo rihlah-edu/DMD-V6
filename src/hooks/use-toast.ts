@@ -8,8 +8,9 @@ import type {
   ToastProps,
 } from "@/components/ui/toast"
 
-const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
+const TOAST_LIMIT = 3
+const TOAST_REMOVE_DELAY = 5000 // Remove from memory 5s after dismissal
+const TOAST_AUTO_DISMISS = 4000 // Auto-dismiss after 4 seconds
 
 type ToasterToast = ToastProps & {
   id: string
@@ -142,7 +143,7 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">
 
-function toast({ ...props }: Toast) {
+function toast({ duration, ...props }: Toast & { duration?: number }) {
   const id = genId()
 
   const update = (props: ToasterToast) =>
@@ -163,6 +164,12 @@ function toast({ ...props }: Toast) {
       },
     },
   })
+
+  // Auto-dismiss after duration (default 4s, destructive 6s)
+  const dismissAfter = duration ?? (props.variant === "destructive" ? 6000 : TOAST_AUTO_DISMISS)
+  setTimeout(() => {
+    dismiss()
+  }, dismissAfter)
 
   return {
     id: id,

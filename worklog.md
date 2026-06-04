@@ -2251,3 +2251,33 @@ Stage Summary:
 - **Fixed 10 additional missing translation keys** that were also showing as raw text in the parent portal
 - All parent portal translation keys now properly resolved in both Urdu and English
 - App compiles without errors
+
+---
+Task ID: 13
+Agent: Main Agent
+Task: Configure toast notifications with auto-dismiss and memory cleanup
+
+Work Log:
+- Analyzed current toast system: use-toast.ts + toaster.tsx + toast.tsx (Radix-based shadcn/ui)
+- Found 3 issues:
+  1. `TOAST_REMOVE_DELAY = 1000000` (≈17 min) — dismissed toasts stayed in memory way too long
+  2. No auto-dismiss — toasts stayed open until manually closed
+  3. `TOAST_LIMIT = 1` — only 1 toast visible at a time
+- Fixed use-toast.ts:
+  - Changed `TOAST_LIMIT` from 1 to 3 (allow up to 3 stacked toasts)
+  - Changed `TOAST_REMOVE_DELAY` from 1000000ms to 5000ms (5 seconds after dismissal → remove from memory)
+  - Added `TOAST_AUTO_DISMISS = 4000` constant (4 seconds default auto-dismiss)
+  - Added `duration` optional prop to `toast()` function
+  - Added auto-dismiss setTimeout in `toast()`: 4s for normal, 6s for destructive variant
+  - Custom duration can be passed: `toast({ duration: 8000, title: "..." })`
+- Fixed toaster.tsx:
+  - Added `duration={4000}` and `swipeDirection="right"` to ToastProvider
+- Ran ESLint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- **Toasts now auto-dismiss after 4 seconds** (normal) or 6 seconds (destructive/error)
+- **Memory cleanup**: Dismissed toasts removed from state after 5 seconds (was 17 minutes)
+- **Up to 3 toasts** can stack simultaneously (was 1)
+- **Custom duration support**: `toast({ duration: 8000, ... })` for longer messages
+- **Swipe to dismiss**: Added right-swipe gesture on toasts
+- App compiles without errors
