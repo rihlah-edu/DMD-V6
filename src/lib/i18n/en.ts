@@ -1617,5 +1617,10 @@ export const en = {
     noFeeRecords: "Generate fee records to see data here",
     classFilter: "Filter by Class",
     allClasses: "All Classes",
+    whatsappReminder: "Send fee reminder",
+    whatsappConfirmation: "Send fee confirmation",
+    noWhatsAppNumber: "No WhatsApp number",
+    noWhatsAppDesc: "No WhatsApp number available for",
+    whatsappNotFound: "WhatsApp number not found",
   },
 };

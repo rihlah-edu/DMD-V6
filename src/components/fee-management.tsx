@@ -43,6 +43,7 @@ import {
   Plus,
   Eye,
   CreditCard,
+  MessageCircle,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -80,6 +81,7 @@ interface FeeRecordData {
     id: string;
     name: string;
     fatherName: string;
+    fatherWhatsapp: string | null;
     rollNumber: string;
     currentClassId: string;
     currentClass: { id: string; name: string };
@@ -342,6 +344,86 @@ export default function FeeManagement() {
   const openDetailDialog = (record: FeeRecordData) => {
     setDetailRecord(record);
     setShowDetailDialog(true);
+  };
+
+  // ── WhatsApp message generation ──
+  const getMonthName = (monthNum: number, isUr: boolean) => {
+    const m = MONTHS.find((mo) => mo.value === monthNum);
+    return m ? (isUr ? m.ur : m.en) : "";
+  };
+
+  const openWhatsApp = (record: FeeRecordData) => {
+    const phone = record.student.fatherWhatsapp;
+    if (!phone) {
+      toast({
+        title: isUrdu ? "واٹس ایپ نمبر نہیں ملا" : "WhatsApp number not found",
+        description: isUrdu
+          ? `${record.student.fatherName} کا واٹس ایپ نمبر دستیاب نہیں`
+          : `No WhatsApp number available for ${record.student.fatherName}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const madrasaName = user?.madrasaName || (isUrdu ? "مدرسہ" : "Madrasa");
+    const monthName = getMonthName(record.month, isUrdu);
+    const remaining = record.payableAmount - record.paidAmount;
+
+    let message: string;
+
+    if (record.status === "PAID") {
+      // ── Paid confirmation message ──
+      if (isUrdu) {
+        message =
+          `السلام علیکم!\n` +
+          `${record.student.fatherName} صاحب،\n` +
+          `${madrasaName} کی طرف سے تصدیقی پیغام ہے کہ آپ کے فرزند ${record.student.name} کی ${monthName} ${record.year} کی ماہانہ فیس Rs ${record.paidAmount.toLocaleString()} کامیابی سے وصول ہو گئی ہے۔\n` +
+          `اللہ تعالیٰ آپ کو اجر عظیم عطا فرمائے۔ آمین\n` +
+          `جزاک اللہ خیراً`;
+      } else {
+        message =
+          `Assalam-o-Alaikum!\n` +
+          `Dear ${record.student.fatherName},\n` +
+          `This is a confirmation from ${madrasaName} that the monthly fee of Rs ${record.paidAmount.toLocaleString()} for ${monthName} ${record.year} for your child ${record.student.name} has been successfully received.\n` +
+          `May Allah reward you greatly. Ameen\n` +
+          `JazakAllah Khair`;
+      }
+    } else {
+      // ── Unpaid/Partial reminder message ──
+      const amountStr = record.status === "PARTIAL"
+        ? `Rs ${remaining.toLocaleString()}`
+        : `Rs ${record.payableAmount.toLocaleString()}`;
+
+      if (isUrdu) {
+        message =
+          `السلام علیکم!\n` +
+          `${record.student.fatherName} صاحب،\n` +
+          `${madrasaName} کی طرف سے مخلصانہ یاددہانی کے لیے استدعا ہے کہ آپ کے فرزند ${record.student.name} کی ${monthName} ${record.year} کی ماہانہ فیس ${amountStr} ابھی تک جمع نہیں ہوئی ہے۔\n` +
+          `براہ کرم فیس کے وصولی میں ہمارے ساتھ تعاون فرمائیں تاکہ مدرسہ کے نظام کار میں کوئی رکاوٹ نہ آئے۔\n` +
+          `اللہ تعالیٰ آپ کو بہترین اجر عطا فرمائے۔ آمین\n` +
+          `جزاک اللہ خیراً`;
+      } else {
+        message =
+          `Assalam-o-Alaikum!\n` +
+          `Dear ${record.student.fatherName},\n` +
+          `This is a gentle reminder from ${madrasaName} that the monthly fee of ${amountStr} for ${monthName} ${record.year} for your child ${record.student.name} has not been received yet.\n` +
+          `Kindly cooperate with us in paying the fee so that the madrasa operations continue smoothly.\n` +
+          `May Allah reward you with the best. Ameen\n` +
+          `JazakAllah Khair`;
+      }
+    }
+
+    // Clean phone number (remove spaces, dashes, etc.) and ensure country code
+    let cleanPhone = phone.replace(/[\s\-()]/g, "");
+    if (cleanPhone.startsWith("0")) {
+      cleanPhone = "92" + cleanPhone.substring(1); // Pakistan country code
+    }
+    if (!cleanPhone.startsWith("+")) {
+      cleanPhone = "+" + cleanPhone;
+    }
+
+    const waUrl = `https://wa.me/${cleanPhone.replace("+", "")}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, "_blank");
   };
 
   // ── Loading ──
@@ -613,7 +695,30 @@ export default function FeeManagement() {
                     return (
                       <TableRow key={record.id} className="hover:bg-emerald-50/40 dark:hover:bg-emerald-900/10 transition-colors">
                         <TableCell className="font-medium" style={isUrdu ? urdu : undefined}>
-                          {record.student.name}
+                          <div className="flex items-center gap-1.5">
+                            <span>{record.student.name}</span>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className={`h-6 w-6 p-0 rounded-full ${
+                                record.student.fatherWhatsapp
+                                  ? record.status === "PAID"
+                                    ? "text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-900/20"
+                                    : "text-green-600 hover:text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-900/20"
+                                  : "text-muted-foreground/30 hover:text-muted-foreground/50"
+                              }`}
+                              onClick={() => openWhatsApp(record)}
+                              title={
+                                !record.student.fatherWhatsapp
+                                  ? (isUrdu ? "واٹس ایپ نمبر نہیں" : "No WhatsApp number")
+                                  : record.status === "PAID"
+                                    ? (isUrdu ? "فیس تصدیقی پیغام بھیجیں" : "Send fee confirmation")
+                                    : (isUrdu ? "فیس یاددہانی بھیجیں" : "Send fee reminder")
+                              }
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
                         </TableCell>
                         <TableCell style={isUrdu ? urdu : undefined}>
                           {record.student.fatherName}

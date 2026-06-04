@@ -1617,5 +1617,10 @@ export const ur = {
     noFeeRecords: "یہاں ڈیٹا دیکھنے کے لئے فیس ریکارڈ بنائیں",
     classFilter: "جماعت کے لحاظ سے",
     allClasses: "تمام جماعتیں",
+    whatsappReminder: "فیس یاددہانی بھیجیں",
+    whatsappConfirmation: "فیس تصدیقی پیغام بھیجیں",
+    noWhatsAppNumber: "واٹس ایپ نمبر نہیں",
+    noWhatsAppDesc: "کا واٹس ایپ نمبر دستیاب نہیں",
+    whatsappNotFound: "واٹس ایپ نمبر نہیں ملا",
   },
 };

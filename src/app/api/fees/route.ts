@@ -42,6 +42,7 @@ export async function GET(req: NextRequest) {
             id: true,
             name: true,
             fatherName: true,
+            fatherWhatsapp: true,
             rollNumber: true,
             currentClassId: true,
             currentClass: { select: { id: true, name: true } },

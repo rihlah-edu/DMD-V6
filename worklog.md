@@ -2530,3 +2530,52 @@ Stage Summary:
 - Full Urdu RTL support
 - New files: 5 (fee-management.tsx, fees/route.ts, fees/pay/route.ts, fees/[id]/route.ts, fees/stats/route.ts)
 - Modified files: 10+ (schema, store, settings, students, app-shell, page, i18n files, etc.)
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Add WhatsApp button to Fee Management section for fee reminder and confirmation messages
+
+Work Log:
+- Read current project state: Prisma schema (already has baseFee, feeDiscount, FeeRecord, FeePayment models), fee-management.tsx component, fees API routes
+- Updated `/src/app/api/fees/route.ts` GET handler to include `fatherWhatsapp` in the student select query
+- Updated `FeeRecordData` interface in fee-management.tsx to include `fatherWhatsapp: string | null` in the student object
+- Added `MessageCircle` import from lucide-react to fee-management.tsx
+- Created `openWhatsApp` function in fee-management.tsx that:
+  - Checks if fatherWhatsapp exists, shows error toast if not
+  - Generates appropriate message based on fee status:
+    - **PAID**: Polite confirmation message in Urdu/English with salutation, fee amount, month/year, and Islamic closing
+    - **UNPAID/PARTIAL**: Gentle reminder message in Urdu/English with salutation, outstanding amount, month/year, request for cooperation, and Islamic closing
+  - Cleans phone number (removes spaces, dashes, parentheses)
+  - Converts Pakistani numbers starting with "0" to "+92" country code format
+  - Opens WhatsApp web/app with pre-filled message via `wa.me` deep link
+- Added WhatsApp icon button next to each student's name in the fee records table:
+  - Green color when fee is unpaid (reminder mode)
+  - Emerald color when fee is paid (confirmation mode)
+  - Muted color when no WhatsApp number is available
+  - Tooltip showing action description (reminder/confirmation/no number) in both Urdu and English
+- Added 5 new i18n keys to both en.ts and ur.ts:
+  - `fees.whatsappReminder`: "Send fee reminder" / "فیس یاددہانی بھیجیں"
+  - `fees.whatsappConfirmation`: "Send fee confirmation" / "فیس تصدیقی پیغام بھیجیں"
+  - `fees.noWhatsAppNumber`: "No WhatsApp number" / "واٹس ایپ نمبر نہیں"
+  - `fees.noWhatsAppDesc`: "No WhatsApp number available for" / "کا واٹس ایپ نمبر دستیاب نہیں"
+  - `fees.whatsappNotFound`: "WhatsApp number not found" / "واٹس ایپ نمبر نہیں ملا"
+- Ran ESLint: 0 errors, 1 pre-existing warning
+- Dev server running and responding with 200 OK
+
+Stage Summary:
+- **WhatsApp button added** next to each student name in fee management table
+- **Two message types**: Fee reminder (for UNPAID/PARTIAL) and fee confirmation (for PAID)
+- **Bilingual messages**: Full Urdu and English WhatsApp message templates with Islamic greetings and closings
+- **Smart phone handling**: Auto-converts Pakistani local numbers (0xxx) to international format (+92xxx)
+- **Visual feedback**: Color-coded button (green for reminder, emerald for confirmation, muted for no number)
+- **Error handling**: Toast notification when no WhatsApp number is available
+- **API updated**: fatherWhatsapp field now included in fee record API response
+- 3 files modified: fees/route.ts, fee-management.tsx, en.ts, ur.ts
+- App compiles without errors
+
+Current Project Status:
+- App running on Next.js 16.1.3 with Turbopack
+- ESLint: 0 errors, 1 pre-existing warning
+- Dev server responding with 200 OK
+- Fee management section fully functional with WhatsApp integration
