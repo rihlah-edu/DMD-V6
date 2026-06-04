@@ -219,17 +219,17 @@ export default function StudentProgress({
   if (error || (diaryEntries.length === 0 && attendanceEntries.length === 0)) {
     return (
       <section>
-        <h3 className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
+        <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
           <TrendingUp className="h-3.5 w-3.5" />
           {t("students.progress")}
         </h3>
         <div className="rounded-xl bg-muted/30 px-4 py-6 text-center">
           <div className="flex justify-center mb-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/50">
-              <TrendingUp className="h-4 w-4 text-muted-foreground/40" />
+              <TrendingUp className="h-4 w-4 text-muted-foreground/70" />
             </div>
           </div>
-          <p className="text-sm text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+          <p className="text-sm text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
             {t("students.noProgressData")}
           </p>
         </div>
@@ -257,7 +257,7 @@ export default function StudentProgress({
   const getParahBg = (status: ParahStatus) => {
     if (status === "completed") return "bg-emerald-500 text-white";
     if (status === "inProgress") return "bg-amber-400 text-amber-900";
-    return "bg-muted/60 text-muted-foreground/50";
+    return "bg-muted/60 text-muted-foreground/80";
   };
 
   // ═══════════════════════════════════════════════════════════
@@ -265,7 +265,7 @@ export default function StudentProgress({
   // ═══════════════════════════════════════════════════════════
   return (
     <section>
-      <h3 className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
+      <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
         <TrendingUp className="h-3.5 w-3.5" />
         {t("students.progress")}
       </h3>
@@ -357,7 +357,7 @@ export default function StudentProgress({
                       }`}
                       style={{ height: `${barHeight}%` }}
                     />
-                    <span className="text-[8px] text-muted-foreground/50 leading-none" style={isUrdu ? urdu : undefined}>
+                    <span className="text-[8px] text-muted-foreground/80 leading-none" style={isUrdu ? urdu : undefined}>
                       {day.label}
                     </span>
                   </div>
@@ -385,7 +385,7 @@ export default function StudentProgress({
                     />
                   ))
                 ) : (
-                  <span className="text-[10px] text-muted-foreground/40" style={isUrdu ? urdu : undefined}>
+                  <span className="text-[10px] text-muted-foreground/70" style={isUrdu ? urdu : undefined}>
                     —
                   </span>
                 )}
@@ -394,15 +394,15 @@ export default function StudentProgress({
               <div className="flex items-center gap-2 mt-1.5">
                 <div className="flex items-center gap-0.5">
                   <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <span className="text-[9px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>{t("diary.aala")}</span>
+                  <span className="text-[9px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>{t("diary.aala")}</span>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <div className="h-2 w-2 rounded-full bg-amber-500" />
-                  <span className="text-[9px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>{t("diary.behtar")}</span>
+                  <span className="text-[9px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>{t("diary.behtar")}</span>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <div className="h-2 w-2 rounded-full bg-red-500" />
-                  <span className="text-[9px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>{t("diary.kamzor")}</span>
+                  <span className="text-[9px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>{t("diary.kamzor")}</span>
                 </div>
               </div>
             </div>
@@ -412,16 +412,16 @@ export default function StudentProgress({
             {/* Attendance Streak */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Flame className={`h-4 w-4 ${attendanceStreak >= 7 ? "text-orange-500" : attendanceStreak >= 3 ? "text-amber-500" : "text-muted-foreground/40"}`} />
+                <Flame className={`h-4 w-4 ${attendanceStreak >= 7 ? "text-orange-500" : attendanceStreak >= 3 ? "text-amber-500" : "text-muted-foreground/70"}`} />
                 <span className="text-xs font-semibold text-foreground/80" style={isUrdu ? urdu : undefined}>
                   {t("students.attendanceStreak")}
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <span className={`text-lg font-bold ${attendanceStreak >= 7 ? "text-orange-500" : attendanceStreak >= 3 ? "text-amber-500" : "text-muted-foreground/60"}`} dir="ltr">
+                <span className={`text-lg font-bold ${attendanceStreak >= 7 ? "text-orange-500" : attendanceStreak >= 3 ? "text-amber-500" : "text-muted-foreground/80"}`} dir="ltr">
                   {attendanceStreak}
                 </span>
-                <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                   {t("students.days")}
                 </span>
               </div>

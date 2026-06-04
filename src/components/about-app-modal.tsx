@@ -314,7 +314,7 @@ export default function AboutAppModal() {
                   {slide.title}
                 </h2>
                 <p
-                  className="text-[10px] text-muted-foreground/60 mt-0.5"
+                  className="text-[10px] text-muted-foreground/80 mt-0.5"
                   style={isUrdu ? urdu : undefined}
                 >
                   {currentSlide + 1} / {slides.length}

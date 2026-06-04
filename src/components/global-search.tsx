@@ -312,7 +312,7 @@ export default function GlobalSearch() {
           {query.trim().length >= 2 && !loading && results.length === 0 && (
             <div className="flex flex-col items-center justify-center py-10 px-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/50 mb-3">
-                <Search className="h-5 w-5 text-muted-foreground/50" />
+                <Search className="h-5 w-5 text-muted-foreground/80" />
               </div>
               <p
                 className="text-sm text-muted-foreground/70"
@@ -328,7 +328,7 @@ export default function GlobalSearch() {
             <div key={group.type}>
               <div className="px-4 py-2">
                 <span
-                  className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/50"
+                  className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80"
                   style={isUrdu ? urdu : undefined}
                 >
                   {group.label}
@@ -364,14 +364,14 @@ export default function GlobalSearch() {
                         {item.name}
                       </p>
                       {item.subtitle && (
-                        <p className="text-xs text-muted-foreground/60 truncate">
+                        <p className="text-xs text-muted-foreground/80 truncate">
                           {item.subtitle}
                         </p>
                       )}
                     </div>
                     <Badge
                       variant="secondary"
-                      className="text-[9px] px-1.5 py-0 rounded-md shrink-0 bg-muted/50 text-muted-foreground/60"
+                      className="text-[9px] px-1.5 py-0 rounded-md shrink-0 bg-muted/50 text-muted-foreground/80"
                       style={isUrdu ? urdu : undefined}
                     >
                       {t(TYPE_I18N_KEYS[item.type])}
@@ -387,14 +387,14 @@ export default function GlobalSearch() {
             <div>
               <div className="flex items-center justify-between px-4 py-2">
                 <span
-                  className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/50"
+                  className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80"
                   style={isUrdu ? urdu : undefined}
                 >
                   {t("search.recent")}
                 </span>
                 <button
                   onClick={handleClearRecent}
-                  className="flex items-center gap-1 text-[10px] text-muted-foreground/50 hover:text-destructive transition-colors"
+                  className="flex items-center gap-1 text-[10px] text-muted-foreground/80 hover:text-destructive transition-colors"
                   type="button"
                 >
                   <Trash2 className="h-3 w-3" />
@@ -410,7 +410,7 @@ export default function GlobalSearch() {
                   onClick={() => handleRecentSearch(searchQuery)}
                   type="button"
                 >
-                  <Clock className="h-4 w-4 text-muted-foreground/40 shrink-0" />
+                  <Clock className="h-4 w-4 text-muted-foreground/70 shrink-0" />
                   <span
                     className="text-sm text-foreground/70 truncate flex-1"
                     style={isUrdu ? urdu : undefined}
@@ -426,7 +426,7 @@ export default function GlobalSearch() {
           {query.trim().length < 2 && recentSearches.length === 0 && (
             <div className="flex flex-col items-center justify-center py-8 px-4">
               <p
-                className="text-xs text-muted-foreground/50"
+                className="text-xs text-muted-foreground/80"
                 style={isUrdu ? urdu : undefined}
               >
                 {t("search.quickJump")}

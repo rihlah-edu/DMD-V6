@@ -245,7 +245,7 @@ function StatCard({
               {typeof value === "number" ? animatedValue : value}
             </p>
             {subtitle && (
-              <p className="text-xs text-muted-foreground/60 font-medium" style={isUrdu ? urdu : undefined}>
+              <p className="text-xs text-muted-foreground/80 font-medium" style={isUrdu ? urdu : undefined}>
                 {subtitle}
               </p>
             )}
@@ -820,7 +820,7 @@ function NazimDashboard({
                   {t("dashboard.premiumFeatures")}
                 </h3>
                 <p
-                  className="text-sm text-white/80 mt-0.5"
+                  className="text-sm text-white/90 mt-0.5"
                   style={isUrdu ? urdu : undefined}
                 >
                   {t("dashboard.premiumDescription")}
@@ -899,7 +899,7 @@ function NazimDashboard({
               <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {classCount}
               </p>
-              <p className="text-xs font-medium text-white/80 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.classCount")}
               </p>
             </div>
@@ -916,7 +916,7 @@ function NazimDashboard({
               <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {studentCount}
               </p>
-              <p className="text-xs font-medium text-white/80 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.studentCount")}
               </p>
             </div>
@@ -933,7 +933,7 @@ function NazimDashboard({
               <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {Math.round(attendancePercent)}%
               </p>
-              <p className="text-xs font-medium text-white/80 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.todayAttendance")}
               </p>
             </div>
@@ -956,7 +956,7 @@ function NazimDashboard({
               <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {pendingExams}
               </p>
-              <p className="text-xs font-medium text-white/80 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.pendingExams")}
               </p>
             </div>
@@ -1216,7 +1216,7 @@ function NazimDashboard({
                 <div className="absolute inset-0 flex flex-col justify-between pointer-events-none" style={{ height: "120px" }}>
                   {[100, 75, 50, 25, 0].map((pct) => (
                     <div key={pct} className="flex items-center gap-2">
-                      <span className="text-[9px] text-muted-foreground/40 font-medium tabular-nums w-6 text-right shrink-0">{pct}%</span>
+                      <span className="text-[9px] text-muted-foreground/70 font-medium tabular-nums w-6 text-right shrink-0">{pct}%</span>
                       <div className="flex-1 border-t border-dashed border-muted-foreground/10" />
                     </div>
                   ))}
@@ -1288,7 +1288,7 @@ function NazimDashboard({
           {announcements.length === 0 ? (
             <div className="py-6 text-center">
               <div className="empty-state-icon mb-3">
-                <Megaphone className="h-6 w-6 text-muted-foreground/40" />
+                <Megaphone className="h-6 w-6 text-muted-foreground/70" />
               </div>
               <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
                 {isUrdu ? "ابھی کوئی اعلان نہیں" : "No announcements yet"}
@@ -1310,7 +1310,7 @@ function NazimDashboard({
                         {ann.content}
                       </p>
                     )}
-                    <p className="text-[10px] text-muted-foreground/60">
+                    <p className="text-[10px] text-muted-foreground/80">
                       {new Date(ann.createdAt).toLocaleDateString(isUrdu ? 'ur-PK' : 'en-US', { month: 'short', day: 'numeric' })}
                     </p>
                   </div>
@@ -1661,7 +1661,7 @@ function UstadDashboard({
             <p className="text-xs text-muted-foreground/70 mt-0.5 font-medium" style={isUrdu ? urdu : undefined}>
               {user.madrasaName}
               {(user.madrasaAddress || user.madrasaPhone) && (
-                <span className="text-muted-foreground/50">
+                <span className="text-muted-foreground/80">
                   {user.madrasaAddress && <span> · {user.madrasaAddress}</span>}
                   {user.madrasaPhone && <span> · <span dir="ltr">{user.madrasaPhone}</span></span>}
                 </span>

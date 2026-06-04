@@ -438,7 +438,7 @@ export default function TeachersManagement() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-16 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <UserCheck className="h-8 w-8 text-muted-foreground/40" />
+              <UserCheck className="h-8 w-8 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">
               {t("teachers.noTeachers")}
@@ -557,7 +557,7 @@ export default function TeachersManagement() {
                   </div>
                   {teacher.teacherClasses.length === 0 ? (
                     <p
-                      className="text-xs text-muted-foreground/60"
+                      className="text-xs text-muted-foreground/80"
                       style={isUrdu ? urdu : undefined}
                     >
                       {t("teachers.noClassAssigned")}

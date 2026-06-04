@@ -344,7 +344,7 @@ function StudentFormDialog({
                 className={`flex items-center justify-center h-8 px-3 rounded-lg text-xs font-bold transition-all duration-200 ${
                   formData.rollNumberMode === "auto"
                     ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"
-                    : "bg-muted/40 text-muted-foreground/60 hover:bg-muted/70 hover:text-muted-foreground"
+                    : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
                 }`}
                 style={isUrdu ? urdu : undefined}
               >
@@ -356,7 +356,7 @@ function StudentFormDialog({
                 className={`flex items-center justify-center h-8 px-3 rounded-lg text-xs font-bold transition-all duration-200 ${
                   formData.rollNumberMode === "manual"
                     ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"
-                    : "bg-muted/40 text-muted-foreground/60 hover:bg-muted/70 hover:text-muted-foreground"
+                    : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
                 }`}
                 style={isUrdu ? urdu : undefined}
               >
@@ -364,7 +364,7 @@ function StudentFormDialog({
               </button>
             </div>
             {formData.rollNumberMode === "auto" && (
-              <p className="text-[11px] text-muted-foreground/60 leading-relaxed" style={isUrdu ? urdu : undefined}>
+              <p className="text-[11px] text-muted-foreground/80 leading-relaxed" style={isUrdu ? urdu : undefined}>
                 {t("students.autoRollHint")}
               </p>
             )}
@@ -381,7 +381,7 @@ function StudentFormDialog({
                   dir="ltr"
                   maxLength={7}
                 />
-                <p className="text-[11px] text-muted-foreground/60 leading-relaxed" style={isUrdu ? urdu : undefined}>
+                <p className="text-[11px] text-muted-foreground/80 leading-relaxed" style={isUrdu ? urdu : undefined}>
                   {t("students.manualRollHint")}
                 </p>
               </div>
@@ -1054,12 +1054,12 @@ export default function StudentManagement() {
               <CardContent className="p-0">
                 <div className="py-16 text-center" style={isUrdu ? urdu : undefined}>
                   <div className="empty-state-icon mb-4">
-                    <GraduationCap className="h-8 w-8 text-muted-foreground/40" />
+                    <GraduationCap className="h-8 w-8 text-muted-foreground/70" />
                   </div>
                   <p className="text-lg font-semibold text-foreground/70">
                     {t("students.noStudents")}
                   </p>
-                  <p className="text-sm text-muted-foreground/60 mt-1.5 max-w-xs mx-auto">
+                  <p className="text-sm text-muted-foreground/80 mt-1.5 max-w-xs mx-auto">
                     {searchQuery || filterClassId !== "all"
                       ? t("students.searchPlaceholder")
                       : t("students.addStudentHint")}
@@ -1528,7 +1528,7 @@ export default function StudentManagement() {
               <div className="px-6 py-5 space-y-5">
                 {/* ── Personal Info ── */}
                 <section>
-                  <h3 className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
+                  <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
                     <User className="h-3.5 w-3.5" />
                     {t("students.personalInfo")}
                   </h3>
@@ -1598,7 +1598,7 @@ export default function StudentManagement() {
                             </a>
                           </div>
                         ) : (
-                          <p className="text-sm text-muted-foreground/50">—</p>
+                          <p className="text-sm text-muted-foreground/80">—</p>
                         )}
                       </div>
                     </div>
@@ -1716,7 +1716,7 @@ export default function StudentManagement() {
                           </div>
                         )}
                         {/* Archive Date */}
-                        <p className="text-[10px] text-muted-foreground/50" style={isUrdu ? urdu : undefined} dir="ltr">
+                        <p className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined} dir="ltr">
                           {t("lifecycle.archiveDate")}: {new Date(studentDetail.summary.archiveDate).toLocaleDateString("ur-PK")}
                         </p>
                       </div>
@@ -1727,7 +1727,7 @@ export default function StudentManagement() {
 
                 {/* ── Teachers Section ── */}
                 <section>
-                  <h3 className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
+                  <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
                     <BookOpen className="h-3.5 w-3.5" />
                     {t("students.teacherName")}
                   </h3>
@@ -1748,7 +1748,7 @@ export default function StudentManagement() {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-muted-foreground/50 py-2" style={isUrdu ? urdu : undefined}>
+                    <p className="text-sm text-muted-foreground/80 py-2" style={isUrdu ? urdu : undefined}>
                       {t("students.noRecord")}
                     </p>
                   )}
@@ -1772,7 +1772,7 @@ export default function StudentManagement() {
 
                 {/* ── Class History Timeline ── */}
                 <section>
-                  <h3 className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
+                  <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
                     <ArrowLeftRight className="h-3.5 w-3.5" />
                     {t("students.classHistory")}
                   </h3>

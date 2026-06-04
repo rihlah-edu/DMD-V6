@@ -504,7 +504,7 @@ export default function HolidaysManagement() {
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+              <p className="text-sm text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                 {t("holidays.noUpcoming")}
               </p>
             )}
@@ -589,7 +589,7 @@ export default function HolidaysManagement() {
               {dayLabels.map((label, i) => (
                 <div
                   key={i}
-                  className="flex items-center justify-center h-6 text-[10px] font-medium text-muted-foreground/60"
+                  className="flex items-center justify-center h-6 text-[10px] font-medium text-muted-foreground/80"
                   style={isUrdu ? urdu : undefined}
                 >
                   {label}
@@ -624,7 +624,7 @@ export default function HolidaysManagement() {
                         : isHoliday
                           ? isActive
                             ? "bg-emerald-100 text-emerald-700 font-medium dark:bg-emerald-900/30 dark:text-emerald-400"
-                            : "bg-muted/40 text-muted-foreground/50 dark:bg-muted/20"
+                            : "bg-muted/40 text-muted-foreground/80 dark:bg-muted/20"
                           : "text-foreground/70 hover:bg-muted/40"
                     }`}
                   >
@@ -647,13 +647,13 @@ export default function HolidaysManagement() {
             <div className={`flex items-center gap-3 mt-3 pt-2 border-t border-border/30 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
               <div className={`flex items-center gap-1 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                   {t("holidays.active")}
                 </span>
               </div>
               <div className={`flex items-center gap-1 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
                 <span className="h-2 w-2 rounded-full bg-muted-foreground/30" />
-                <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                   {t("holidays.days")}
                 </span>
               </div>
@@ -676,7 +676,7 @@ export default function HolidaysManagement() {
           {holidays.length === 0 ? (
             <div className="py-12 text-center" style={isUrdu ? urdu : undefined}>
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-                <Sun className="h-7 w-7 text-muted-foreground/40" />
+                <Sun className="h-7 w-7 text-muted-foreground/70" />
               </div>
               <p className="text-muted-foreground font-medium">{t("holidays.noHolidays")}</p>
               <p className="text-sm text-muted-foreground/70 mt-1">

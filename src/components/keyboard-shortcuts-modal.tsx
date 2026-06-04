@@ -266,7 +266,7 @@ export default function KeyboardShortcutsModal() {
                         {key === "Ctrl" ? modKey : key === "Esc" ? "⎋" : key === "?" ? "?" : key}
                       </kbd>
                       {i < shortcut.keys.length - 1 && (
-                        <span className="text-[9px] text-muted-foreground/50 mx-0.5">+</span>
+                        <span className="text-[9px] text-muted-foreground/80 mx-0.5">+</span>
                       )}
                     </span>
                   ))}
@@ -276,7 +276,7 @@ export default function KeyboardShortcutsModal() {
           </div>
 
           <div className="pt-2 border-t border-border/50">
-            <p className="text-[11px] text-muted-foreground/60 text-center" style={isUrdu ? urdu : undefined}>
+            <p className="text-[11px] text-muted-foreground/80 text-center" style={isUrdu ? urdu : undefined}>
               {isUrdu
                 ? `? دبائیں — شارٹ کٹس مدد`
                 : `Press ? to toggle this help`}

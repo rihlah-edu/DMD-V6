@@ -670,13 +670,13 @@ export default function FeeManagement() {
             <div className="py-16 text-center">
               <div className="flex justify-center mb-4">
                 <div className="flex items-center justify-center h-16 w-16 rounded-2xl bg-muted/30">
-                  <Wallet className="h-8 w-8 text-muted-foreground/30" />
+                  <Wallet className="h-8 w-8 text-muted-foreground/80" />
                 </div>
               </div>
               <p className="text-lg font-semibold text-foreground/70" style={isUrdu ? urdu : undefined}>
                 {isUrdu ? "کوئی فیس ریکارڈ نہیں ملا" : "No fee records found"}
               </p>
-              <p className="text-sm text-muted-foreground/60 mt-1.5 max-w-xs mx-auto" style={isUrdu ? urdu : undefined}>
+              <p className="text-sm text-muted-foreground/80 mt-1.5 max-w-xs mx-auto" style={isUrdu ? urdu : undefined}>
                 {isUrdu ? "فیس ریکارڈ بنانے کے لیے اوپر بٹن دبائیں" : "Generate fee records to see data here"}
               </p>
             </div>
@@ -749,7 +749,7 @@ export default function FeeManagement() {
                                 }
                               </Button>
                             ) : (
-                              <span className="text-[10px] text-muted-foreground/40" style={isUrdu ? urdu : undefined}>
+                              <span className="text-[10px] text-muted-foreground/70" style={isUrdu ? urdu : undefined}>
                                 {isUrdu ? "نمبر نہیں" : "No number"}
                               </span>
                             )}

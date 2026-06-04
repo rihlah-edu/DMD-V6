@@ -92,12 +92,12 @@
   --secondary: oklch(0.23 0.015 160);
   --secondary-foreground: oklch(0.98 0.005 160);
   --muted: oklch(0.23 0.015 160);
-  --muted-foreground: oklch(0.62 0.025 160);
-  --accent: oklch(0.23 0.015 160);
+  --muted-foreground: oklch(0.66 0.025 160);
+  --accent: oklch(0.25 0.018 160);
   --accent-foreground: oklch(0.98 0.005 160);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 20%);
   --ring: oklch(0.58 0.15 160);
   --chart-1: oklch(0.58 0.15 160);
   --chart-2: oklch(0.63 0.17 80);
@@ -108,9 +108,9 @@
   --sidebar-foreground: oklch(0.98 0.005 160);
   --sidebar-primary: oklch(0.58 0.15 160);
   --sidebar-primary-foreground: oklch(0.12 0.005 160);
-  --sidebar-accent: oklch(0.23 0.015 160);
+  --sidebar-accent: oklch(0.25 0.018 160);
   --sidebar-accent-foreground: oklch(0.98 0.005 160);
-  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-border: oklch(1 0 0 / 14%);
   --sidebar-ring: oklch(0.58 0.15 160);
 }
 
@@ -145,11 +145,11 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: oklch(0.3 0.015 160);
+  background: oklch(0.38 0.02 160);
 }
 
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.45 0.05 160);
+  background: oklch(0.50 0.05 160);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -301,6 +301,21 @@
   color: oklch(0.4 0.1 25);
 }
 
+.dark .quality-aala {
+  background-color: oklch(0.25 0.04 160);
+  color: oklch(0.75 0.12 160);
+}
+
+.dark .quality-behtar {
+  background-color: oklch(0.25 0.04 75);
+  color: oklch(0.75 0.12 75);
+}
+
+.dark .quality-kamzor {
+  background-color: oklch(0.25 0.04 25);
+  color: oklch(0.75 0.12 25);
+}
+
 /* ═══════════════════════════════════════════════════════════════
    GLASS EFFECT — Frosted glass morphism
    ═══════════════════════════════════════════════════════════════ */
@@ -311,7 +326,7 @@
 }
 
 .dark .glass {
-  background: oklch(0.15 0.01 160 / 0.75);
+  background: oklch(0.18 0.01 160 / 0.80);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
 }
@@ -479,6 +494,10 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 2px oklch(0.42 0.13 160 / 15%);
 }
 
+.dark input:focus, .dark textarea:focus, .dark select:focus {
+  box-shadow: 0 0 0 2px oklch(0.58 0.15 160 / 22%);
+}
+
 /* ═══════════════════════════════════════════════════════════════
    SECTION HEADER — Reusable section header style
    ═══════════════════════════════════════════════════════════════ */
@@ -500,7 +519,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .dark .section-header-icon {
-  background: oklch(0.58 0.15 160 / 15%);
+  background: oklch(0.58 0.15 160 / 18%);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -524,11 +543,11 @@ input:focus, textarea:focus, select:focus {
 }
 
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: oklch(0.35 0.015 160);
+  background: oklch(0.40 0.02 160);
 }
 
 .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.5 0.05 160);
+  background: oklch(0.55 0.05 160);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -669,14 +688,14 @@ input:focus, textarea:focus, select:focus {
 }
 
 .dark .search-input {
-  background: oklch(0.16 0.006 160);
-  border-color: oklch(1 0 0 / 8%);
+  background: oklch(0.18 0.008 160);
+  border-color: oklch(1 0 0 / 14%);
 }
 
 .dark .search-input:focus {
   border-color: oklch(0.58 0.15 160 / 0.5);
   box-shadow: 0 0 0 3px oklch(0.58 0.15 160 / 0.15);
-  background: oklch(0.18 0.006 160);
+  background: oklch(0.20 0.008 160);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -791,6 +810,10 @@ input:focus, textarea:focus, select:focus {
   border-radius: 0 4px 4px 0;
 }
 
+.dark .sidebar-active-item::after {
+  background: linear-gradient(180deg, oklch(0.58 0.15 160), oklch(0.55 0.13 155));
+}
+
 /* ═══════════════════════════════════════════════════════════════
    EMPTY STATE ILLUSTRATION
    ═══════════════════════════════════════════════════════════════ */
@@ -838,10 +861,10 @@ input:focus, textarea:focus, select:focus {
 }
 
 .dark .glass-strong {
-  background: oklch(0.15 0.01 160 / 0.88);
+  background: oklch(0.18 0.01 160 / 0.90);
   backdrop-filter: blur(24px) saturate(200%);
   -webkit-backdrop-filter: blur(24px) saturate(200%);
-  border: 1px solid oklch(1 0 0 / 0.12);
+  border: 1px solid oklch(1 0 0 / 0.18);
 }
 
 /* Add border accent to existing .glass */
@@ -850,7 +873,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .dark .glass {
-  border: 1px solid oklch(1 0 0 / 0.08);
+  border: 1px solid oklch(1 0 0 / 0.14);
 }
 
 /* ═══════════════════════════════════════════════════════════════

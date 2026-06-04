@@ -432,7 +432,7 @@ export default function Accounts() {
                 <UserCheck className="h-10 w-10 text-emerald-300 dark:text-emerald-700" />
               </div>
               <p className="text-base font-semibold text-muted-foreground/80">{t("accounts.noTeachers")}</p>
-              <p className="text-sm mt-1.5 text-muted-foreground/50">{t("accounts.addTeacherHint")}</p>
+              <p className="text-sm mt-1.5 text-muted-foreground/80">{t("accounts.addTeacherHint")}</p>
             </div>
           ) : filteredTeachers.length === 0 ? (
             <div className="py-12 text-center" style={isUrdu ? urdu : undefined}>
@@ -488,7 +488,7 @@ export default function Accounts() {
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-xs text-muted-foreground/50" style={isUrdu ? urdu : undefined}>{t("accounts.noClass")}</span>
+                          <span className="text-xs text-muted-foreground/80" style={isUrdu ? urdu : undefined}>{t("accounts.noClass")}</span>
                         )}
                       </div>
                     </div>
@@ -503,7 +503,7 @@ export default function Accounts() {
                           <span className="text-xs text-muted-foreground font-medium">{teacher.phone}</span>
                         </>
                       ) : (
-                        <span className="text-xs text-muted-foreground/40">—</span>
+                        <span className="text-xs text-muted-foreground/70">—</span>
                       )}
                     </div>
 
@@ -657,7 +657,7 @@ export default function Accounts() {
                   <GraduationCap className="h-10 w-10 text-amber-300 dark:text-amber-700" />
                 </div>
                 <p className="text-base font-semibold text-muted-foreground/80">{t("accounts.noStudents")}</p>
-                <p className="text-sm mt-1.5 text-muted-foreground/50">{t("accounts.addStudentHint")}</p>
+                <p className="text-sm mt-1.5 text-muted-foreground/80">{t("accounts.addStudentHint")}</p>
               </div>
             ) : filteredStudents.length === 0 ? (
               <div className="py-12 text-center" style={isUrdu ? urdu : undefined}>
@@ -840,7 +840,7 @@ export default function Accounts() {
               <Crown className="h-4 w-4 text-amber-500 dark:text-amber-400" />
               <p className="text-base font-bold text-muted-foreground/80">{t("accounts.parentAccountsPremium")}</p>
             </div>
-            <p className="text-sm text-muted-foreground/50 max-w-xs mx-auto">{t("accounts.parentAccountsPremiumDesc")}</p>
+            <p className="text-sm text-muted-foreground/80 max-w-xs mx-auto">{t("accounts.parentAccountsPremiumDesc")}</p>
             <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50/60 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/30">
               <Lock className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
               <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">{t("accounts.premiumOnlyBadge")}</span>

@@ -495,7 +495,7 @@ export default function ClassManagement() {
                     className="py-8 text-center text-muted-foreground"
                     style={isUrdu ? urdu : undefined}
                   >
-                    <UserCheck className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
+                    <UserCheck className="h-10 w-10 mx-auto text-muted-foreground/80 mb-3" />
                     <p className="text-sm">{t("teachers.noClassAssigned")}</p>
                   </div>
                 ) : (
@@ -552,7 +552,7 @@ export default function ClassManagement() {
                     className="py-10 text-center text-muted-foreground"
                     style={isUrdu ? urdu : undefined}
                   >
-                    <Users className="h-10 w-10 mx-auto text-muted-foreground/30 mb-3" />
+                    <Users className="h-10 w-10 mx-auto text-muted-foreground/80 mb-3" />
                     <p className="text-sm">{t("students.noStudents")}</p>
                   </div>
                 ) : (
@@ -800,7 +800,7 @@ export default function ClassManagement() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-16 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <BookOpen className="h-8 w-8 text-muted-foreground/40" />
+              <BookOpen className="h-8 w-8 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">
               {t("classes.noClasses")}
@@ -873,7 +873,7 @@ export default function ClassManagement() {
                   </p>
                   {cls.teachers.length === 0 ? (
                     <p
-                      className="text-xs text-muted-foreground/60"
+                      className="text-xs text-muted-foreground/80"
                       style={isUrdu ? urdu : undefined}
                     >
                       {t("teachers.noClassAssigned")}

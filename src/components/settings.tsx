@@ -620,7 +620,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <Lock className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <Lock className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -641,7 +641,7 @@ export default function Settings() {
               {t("settings.currentPassword")}
             </Label>
             <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/50">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/80">
                 <KeyRound className="h-3.5 w-3.5" />
               </div>
               <Input
@@ -741,7 +741,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <School className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <School className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -841,7 +841,7 @@ export default function Settings() {
                 dir="ltr"
               />
             </div>
-            <p className="text-[11px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+            <p className="text-[11px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
               {isUrdu ? "تمام طلباء کی ماہانہ فیس کی رقم" : "Monthly fee amount for all students"}
             </p>
           </div>
@@ -853,7 +853,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <Type className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <Type className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -981,7 +981,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <Moon className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <Moon className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -1011,7 +1011,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <CalendarClock className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <CalendarClock className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -1054,7 +1054,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <Database className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -1103,7 +1103,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <FlaskConical className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <FlaskConical className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -1162,7 +1162,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <Info className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <Info className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 
@@ -1202,7 +1202,7 @@ export default function Settings() {
       {/* ── Section Divider ── */}
       <div className="flex items-center gap-3 px-2">
         <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
-        <MessageCircle className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <MessageCircle className="h-3.5 w-3.5 text-muted-foreground/70" />
         <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
       </div>
 

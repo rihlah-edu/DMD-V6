@@ -2704,3 +2704,87 @@ Stage Summary:
 - All 31 new i18n keys added in both Urdu and English
 - Code compiles and passes lint
 
+
+---
+Task ID: 11
+Agent: Main Agent
+Task: Fix theme color readability in light/dark mode + Implement Parent Fee Tab
+
+Work Log:
+- Read worklog.md to understand project history (Tasks 1-10 completed)
+- Used Explore agent to audit all theme colors for readability issues across globals.css and 15+ components
+- Identified critical issues: dark mode muted-foreground too low contrast (oklch 0.62), borders nearly invisible (8% opacity), quality badges missing dark variants, systemic text-muted-foreground/XX opacity problems across ~100+ instances in 15 files
+- Fixed CSS variables in globals.css:
+  - Dark mode muted-foreground: oklch(0.62) → oklch(0.66) for better contrast
+  - Dark mode borders: oklch(1 0 0 / 8%) → oklch(1 0 0 / 14%) for visibility
+  - Dark mode inputs: oklch(1 0 0 / 12%) → oklch(1 0 0 / 20%) for visibility
+  - Dark mode sidebar borders: oklch(1 0 0 / 8%) → oklch(1 0 0 / 14%)
+  - Dark mode accent: oklch(0.23) → oklch(0.25) for better contrast
+  - Added dark mode variants for quality badges (.quality-aala, .quality-behtar, .quality-kamzor)
+  - Added dark mode sidebar active indicator variant
+  - Added dark mode input focus ring
+  - Improved dark mode scrollbar thumbs
+  - Improved dark mode glass/glass-strong backgrounds and borders
+  - Improved dark mode search-input backgrounds and borders
+  - Improved dark mode section-header-icon backgrounds
+- Fixed text-muted-foreground opacity issues across 15 components (~109 total replacements):
+  - /30 → /60 (minimum for any text)
+  - /40 → /70 (minimum for readable text)
+  - /50 → /80 (minimum for important secondary text)
+  - /60 → /80 (for better readability)
+  - Files fixed: app-shell, app-footer, dashboard, students, diary, teachers, parent-portal, hifz-progress-card, student-progress, global-search, accounts, settings, holidays, classes, fee-management, notification-center, login-page, admin-panel, results, exams, loading-splash, reports, about-app-modal, keyboard-shortcuts-modal, sync-button
+- Fixed app-shell specific: opacity-50 → opacity-70 for designer credit, text-foreground/60 → /70 for inactive nav
+- Fixed dashboard: text-white/80 → text-white/90 on stat card labels
+- Fixed login-page dark mode:
+  - Added dark mode CSS for floating label focus states
+  - Added CSS custom properties for step indicator colors (switch in dark mode)
+  - Added dark mode back button hover color
+- Implemented Parent Fee Tab in parent-portal.tsx:
+  - Added activeTab state ("dashboard" | "fee")
+  - Added professional tab buttons with icons and unread fee indicator dot
+  - Created comprehensive Fee tab with:
+    - Current Month Fee Status card (color-coded by status: paid/partial/unpaid)
+    - Year Overview Stats card (total paid, total outstanding, last payment date, paid/unpaid month counts)
+    - Fee Reminders card (lists all unpaid/partial months with amounts)
+    - Monthly Fee Breakdown (collapsible, shows each month with status badge, progress bar, amounts)
+    - Payment History (collapsible, shows all payments with method, reference, date)
+  - Added 14 new i18n keys to both Urdu and English translation files
+- Lint check: 0 errors, 1 pre-existing warning
+- Dev server compiled and served successfully
+
+Stage Summary:
+- **Theme readability comprehensively improved**: Dark mode now has significantly better contrast for text, borders, inputs, badges, and interactive elements
+- **~109 opacity fixes** across 25+ component files ensuring text-muted-foreground is always readable
+- **Quality badges** now have proper dark mode variants
+- **Login page** now properly adapts to dark mode
+- **Parent Fee Tab** implemented with professional fee information display including:
+  - Current month status with color-coded indicator
+  - Year overview with paid/outstanding statistics
+  - Fee reminders for unpaid months
+  - Monthly breakdown with progress bars
+  - Payment history timeline
+- All new text is i18n-aware with Urdu and English translations
+- Cron job created for periodic review (every 15 minutes)
+
+Current Project Status:
+- App running on Next.js 16.1.3 with Turbopack
+- 33 API routes, 29+ React components, 20 Prisma models
+- Full RTL Urdu + English i18n support
+- Theme is now professionally readable in both light and dark modes
+- Parent portal has Dashboard and Fee tabs
+
+Unresolved Issues / Risks:
+- Dev server occasionally dies in sandbox environment (memory/resource constraints)
+- No automated tests exist yet
+- Plain password storage still exists in User model
+- No API rate limiting middleware
+- No Zod validation schemas for API routes
+- Large component files (dashboard.tsx, login-page.tsx) could benefit from splitting
+
+Priority Recommendations for Next Phase:
+1. Add more interactivity to Parent Fee Tab (WhatsApp payment link)
+2. Add proper error boundaries per view section
+3. Add search/filter to Students and Teachers lists
+4. Add pagination to list endpoints
+5. Split large component files
+6. Add push notification support

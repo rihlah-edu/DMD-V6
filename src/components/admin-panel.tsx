@@ -339,7 +339,7 @@ export default function AdminPanel() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-12 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <ShieldCheck className="h-7 w-7 text-muted-foreground/40" />
+              <ShieldCheck className="h-7 w-7 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">{t("adminPanel.accessRestricted")}</p>
             <p className="text-sm text-muted-foreground mt-1">{t("adminPanel.accessRestrictedDesc")}</p>
@@ -461,7 +461,7 @@ export default function AdminPanel() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-12 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <School className="h-7 w-7 text-muted-foreground/40" />
+              <School className="h-7 w-7 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">{t("dashboard.noMadrasa")}</p>
           </CardContent>
@@ -470,7 +470,7 @@ export default function AdminPanel() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-12 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <Search className="h-7 w-7 text-muted-foreground/40" />
+              <Search className="h-7 w-7 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">{t("adminPanel.noMadrasaFound")}</p>
           </CardContent>

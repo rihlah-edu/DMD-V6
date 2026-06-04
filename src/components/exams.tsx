@@ -737,7 +737,7 @@ export default function ExamManagement() {
                     style={isUrdu ? urdu : undefined}
                   >
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-3">
-                      <UserPlus className="h-6 w-6 text-muted-foreground/40" />
+                      <UserPlus className="h-6 w-6 text-muted-foreground/70" />
                     </div>
                     {t("exams.noExams")}
                   </div>
@@ -1372,7 +1372,7 @@ export default function ExamManagement() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-12 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <FileCheck className="h-7 w-7 text-muted-foreground/40" />
+              <FileCheck className="h-7 w-7 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">
               {t("exams.noExams")}

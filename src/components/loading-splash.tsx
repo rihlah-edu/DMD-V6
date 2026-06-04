@@ -41,7 +41,7 @@ export default function LoadingSplash() {
 
       {/* Loading text */}
       <p
-        className="mt-3 text-xs text-muted-foreground/50"
+        className="mt-3 text-xs text-muted-foreground/80"
         style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
       >
         {t("loading.splash")}

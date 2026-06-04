@@ -142,7 +142,7 @@ export default function NotificationCenter() {
           ) : activities.length === 0 ? (
             <div className="p-8 text-center">
               <div className="empty-state-icon mb-3">
-                <Bell className="h-6 w-6 text-muted-foreground/40" />
+                <Bell className="h-6 w-6 text-muted-foreground/70" />
               </div>
               <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
                 {isUrdu ? "ابھی کوئی اطلاع نہیں" : "No notifications yet"}
@@ -165,7 +165,7 @@ export default function NotificationCenter() {
                           {activity.description}
                         </p>
                       )}
-                      <p className="text-[10px] text-muted-foreground/60" dir="ltr">
+                      <p className="text-[10px] text-muted-foreground/80" dir="ltr">
                         {formatTime(activity.timestamp)}
                       </p>
                     </div>
@@ -180,7 +180,7 @@ export default function NotificationCenter() {
         {/* Footer */}
         {activities.length > 0 && (
           <div className="px-4 py-2.5 border-t bg-muted/20">
-            <p className="text-[10px] text-muted-foreground/50 text-center" style={isUrdu ? urdu : undefined}>
+            <p className="text-[10px] text-muted-foreground/80 text-center" style={isUrdu ? urdu : undefined}>
               {isUrdu ? "حالیہ سرگرمیاں" : "Recent activities"}
             </p>
           </div>

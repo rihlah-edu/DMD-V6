@@ -34,7 +34,7 @@ export default function AppFooter() {
               >
                 {t("app.name")}
               </span>
-              <span className="text-[10px] text-muted-foreground/50 font-mono">
+              <span className="text-[10px] text-muted-foreground/80 font-mono">
                 v1.0.0
               </span>
             </div>
@@ -45,31 +45,31 @@ export default function AppFooter() {
             className={`flex items-center gap-3 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}
           >
             <span
-              className="text-[11px] text-muted-foreground/60"
+              className="text-[11px] text-muted-foreground/80"
               style={isUrdu ? urdu : undefined}
             >
               {t("footer.tagline")}
             </span>
-            <span className="text-muted-foreground/30">•</span>
+            <span className="text-muted-foreground/80">•</span>
             <span
-              className="text-[11px] text-muted-foreground/50"
+              className="text-[11px] text-muted-foreground/80"
               style={isUrdu ? urdu : undefined}
             >
               © 2024 {t("footer.copyright")}
             </span>
-            <span className="text-muted-foreground/30 hidden sm:inline">•</span>
+            <span className="text-muted-foreground/80 hidden sm:inline">•</span>
             <div
               className={`hidden sm:flex items-center gap-2 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}
             >
               <button
-                className="text-[11px] text-muted-foreground/50 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                className="text-[11px] text-muted-foreground/80 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
                 style={isUrdu ? urdu : undefined}
               >
                 {t("footer.about")}
               </button>
-              <span className="text-muted-foreground/30">|</span>
+              <span className="text-muted-foreground/80">|</span>
               <button
-                className="text-[11px] text-muted-foreground/50 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                className="text-[11px] text-muted-foreground/80 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
                 style={isUrdu ? urdu : undefined}
               >
                 {t("footer.privacy")}

@@ -732,6 +732,12 @@ export default function LoginPage() {
           color: oklch(0.42 0.13 160);
         }
 
+        .dark .floating-label-group input:focus ~ .floating-label,
+        .dark .floating-label-group input:not(:placeholder-shown) ~ .floating-label {
+          background: oklch(0.18 0.008 160);
+          color: oklch(0.58 0.15 160);
+        }
+
         /* Tab animated underline */
         .tab-enhanced {
           position: relative;
@@ -768,6 +774,9 @@ export default function LoginPage() {
         .back-btn:hover {
           color: oklch(0.42 0.13 160) !important;
         }
+        .dark .back-btn:hover {
+          color: oklch(0.65 0.15 160) !important;
+        }
 
         /* Dashed button hover */
         .dashed-btn {
@@ -775,6 +784,20 @@ export default function LoginPage() {
         }
         .dashed-btn:hover {
           transform: translateY(-1px);
+        }
+
+        /* Step indicator CSS custom properties for dark mode */
+        :root {
+          --step-inactive-bg: oklch(0.93 0.01 160);
+          --step-inactive-text: oklch(0.55 0.02 160);
+          --step-inactive-label: oklch(0.65 0.02 160);
+          --step-connector-bg: oklch(0.90 0.01 160);
+        }
+        .dark {
+          --step-inactive-bg: oklch(0.30 0.02 160);
+          --step-inactive-text: oklch(0.55 0.05 160);
+          --step-inactive-label: oklch(0.60 0.05 160);
+          --step-connector-bg: oklch(0.25 0.02 160);
         }
       `}</style>
 
@@ -963,8 +986,8 @@ export default function LoginPage() {
                         height: getStepNumber() >= 1 ? "30px" : "24px",
                         background: getStepNumber() >= 1
                           ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                          : "oklch(0.93 0.01 160)",
-                        color: getStepNumber() >= 1 ? "white" : "oklch(0.55 0.02 160)",
+                          : "var(--step-inactive-bg)",
+                        color: getStepNumber() >= 1 ? "white" : "var(--step-inactive-text)",
                         boxShadow: getStepNumber() >= 1 ? "0 3px 12px oklch(0.42 0.13 160 / 0.35)" : "none",
                         transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
                       }}
@@ -981,7 +1004,7 @@ export default function LoginPage() {
                       className="text-[10px] font-semibold transition-colors duration-500"
                       style={{
                         ...(isUrdu ? urdu : undefined),
-                        color: getStepNumber() >= 1 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
+                        color: getStepNumber() >= 1 ? "oklch(0.42 0.13 160)" : "var(--step-inactive-label)",
                       }}
                     >
                       {t("login.step1")}
@@ -992,7 +1015,7 @@ export default function LoginPage() {
                   <div className="mx-1 relative" style={{ width: "40px", height: "3px" }}>
                     <div
                       className="absolute inset-0 rounded-full"
-                      style={{ background: "oklch(0.90 0.01 160)" }}
+                      style={{ background: "var(--step-connector-bg)" }}
                     />
                     <div
                       className="absolute inset-y-0 rounded-full transition-all duration-700 ease-out"
@@ -1013,8 +1036,8 @@ export default function LoginPage() {
                         height: getStepNumber() >= 2 ? "30px" : "24px",
                         background: getStepNumber() >= 2
                           ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                          : "oklch(0.93 0.01 160)",
-                        color: getStepNumber() >= 2 ? "white" : "oklch(0.55 0.02 160)",
+                          : "var(--step-inactive-bg)",
+                        color: getStepNumber() >= 2 ? "white" : "var(--step-inactive-text)",
                         boxShadow: getStepNumber() >= 2 ? "0 3px 12px oklch(0.42 0.13 160 / 0.35)" : "none",
                         transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
                       }}
@@ -1031,7 +1054,7 @@ export default function LoginPage() {
                       className="text-[10px] font-semibold transition-colors duration-500"
                       style={{
                         ...(isUrdu ? urdu : undefined),
-                        color: getStepNumber() >= 2 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
+                        color: getStepNumber() >= 2 ? "oklch(0.42 0.13 160)" : "var(--step-inactive-label)",
                       }}
                     >
                       {t("login.step2")}
@@ -1042,7 +1065,7 @@ export default function LoginPage() {
                   <div className="mx-1 relative" style={{ width: "40px", height: "3px" }}>
                     <div
                       className="absolute inset-0 rounded-full"
-                      style={{ background: "oklch(0.90 0.01 160)" }}
+                      style={{ background: "var(--step-connector-bg)" }}
                     />
                     <div
                       className="absolute inset-y-0 rounded-full transition-all duration-700 ease-out"
@@ -1063,8 +1086,8 @@ export default function LoginPage() {
                         height: getStepNumber() >= 3 ? "30px" : "24px",
                         background: getStepNumber() >= 3
                           ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                          : "oklch(0.93 0.01 160)",
-                        color: getStepNumber() >= 3 ? "white" : "oklch(0.55 0.02 160)",
+                          : "var(--step-inactive-bg)",
+                        color: getStepNumber() >= 3 ? "white" : "var(--step-inactive-text)",
                         boxShadow: getStepNumber() >= 3 ? "0 3px 12px oklch(0.42 0.13 160 / 0.35)" : "none",
                         transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
                       }}
@@ -1075,7 +1098,7 @@ export default function LoginPage() {
                       className="text-[10px] font-semibold transition-colors duration-500"
                       style={{
                         ...(isUrdu ? urdu : undefined),
-                        color: getStepNumber() >= 3 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
+                        color: getStepNumber() >= 3 ? "oklch(0.42 0.13 160)" : "var(--step-inactive-label)",
                       }}
                     >
                       {t("login.step3")}
@@ -1278,7 +1301,7 @@ export default function LoginPage() {
                               <button
                                 type="button"
                                 onClick={() => setShowInstPassword(!showInstPassword)}
-                                className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                                className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/80 hover:text-muted-foreground transition-colors"
                               >
                                 {showInstPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                               </button>
@@ -1339,7 +1362,7 @@ export default function LoginPage() {
                               <span className="w-full" style={{ borderTop: "1px solid oklch(0.92 0.01 160)" }} />
                             </div>
                             <div className="relative flex justify-center text-xs uppercase">
-                              <span className="bg-white px-3 text-muted-foreground/60" dir={dir} style={isUrdu ? urdu : undefined}>
+                              <span className="bg-white px-3 text-muted-foreground/80" dir={dir} style={isUrdu ? urdu : undefined}>
                                 {t("common.or")}
                               </span>
                             </div>
@@ -1510,7 +1533,7 @@ export default function LoginPage() {
                                 <button
                                   type="button"
                                   onClick={() => setShowRegMadrasaPassword(!showRegMadrasaPassword)}
-                                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/80 hover:text-muted-foreground transition-colors"
                                 >
                                   {showRegMadrasaPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                                 </button>
@@ -1654,7 +1677,7 @@ export default function LoginPage() {
                                   <button
                                     type="button"
                                     onClick={() => setShowRegPassword(!showRegPassword)}
-                                    className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/80 hover:text-muted-foreground transition-colors"
                                   >
                                     {showRegPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                                   </button>
@@ -1787,7 +1810,7 @@ export default function LoginPage() {
                           <button
                             type="button"
                             onClick={() => setShowAdminPassword(!showAdminPassword)}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/80 hover:text-muted-foreground transition-colors"
                           >
                             {showAdminPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>
@@ -1951,7 +1974,7 @@ export default function LoginPage() {
                           <button
                             type="button"
                             onClick={() => setShowMumtahinPassword(!showMumtahinPassword)}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/80 hover:text-muted-foreground transition-colors"
                           >
                             {showMumtahinPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>
@@ -2437,7 +2460,7 @@ export default function LoginPage() {
                           <button
                             type="button"
                             onClick={() => setShowLoginPassword(!showLoginPassword)}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                            className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/80 hover:text-muted-foreground transition-colors"
                           >
                             {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>

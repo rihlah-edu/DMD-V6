@@ -2875,7 +2875,7 @@ export default function Reports() {
           <Card className="rounded-2xl border-0 shadow-sm no-print">
             <CardContent className="py-12 text-center" style={isUrdu ? urdu : undefined}>
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-                <FileText className="h-7 w-7 text-muted-foreground/40" />
+                <FileText className="h-7 w-7 text-muted-foreground/70" />
               </div>
               <p className="text-lg font-medium text-muted-foreground">{t("reports.classReport")}</p>
               <p className="text-sm text-muted-foreground mt-1">

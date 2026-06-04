@@ -186,7 +186,7 @@ export default function SyncButton() {
       {/* Last synced indicator — small text below (desktop) */}
       {lastSyncLabel && !isOffline && !hasPending && (
         <span
-          className="hidden lg:block absolute -bottom-3 left-1/2 -translate-x-1/2 text-[8px] text-muted-foreground/40 whitespace-nowrap"
+          className="hidden lg:block absolute -bottom-3 left-1/2 -translate-x-1/2 text-[8px] text-muted-foreground/70 whitespace-nowrap"
           style={isUrdu ? { fontFamily: "var(--urdu-font-family)" } : {}}
         >
           <Clock className="h-2 w-2 inline-block mr-0.5" />

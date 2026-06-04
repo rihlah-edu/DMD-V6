@@ -111,12 +111,12 @@ export function HifzProgressCard({
         dir={dir}
       >
         <div className="flex items-center gap-2 mb-2">
-          <BookOpen className="h-4 w-4 text-muted-foreground/40" />
-          <span className="text-sm font-semibold text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+          <BookOpen className="h-4 w-4 text-muted-foreground/70" />
+          <span className="text-sm font-semibold text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
             {t("progress.hifzProgress")}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground/40" style={isUrdu ? urdu : undefined}>
+        <p className="text-xs text-muted-foreground/70" style={isUrdu ? urdu : undefined}>
           {t("progress.noSabaqYet")}
         </p>
       </div>
@@ -160,7 +160,7 @@ export function HifzProgressCard({
               <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 block leading-tight" style={isUrdu ? urdu : undefined}>
                 {currentSabaq.paraName}
               </span>
-              <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+              <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                 {currentSabaq.surahNameUrdu} {isUrdu ? "آیت" : "Ayat"} {currentSabaq.ayatFrom}-{currentSabaq.ayatTo}
               </span>
             </div>
@@ -172,7 +172,7 @@ export function HifzProgressCard({
             >
               {completedParas}/30
             </Badge>
-            <Maximize2 className="h-3.5 w-3.5 text-muted-foreground/30" />
+            <Maximize2 className="h-3.5 w-3.5 text-muted-foreground/80" />
           </div>
         </div>
 
@@ -185,7 +185,7 @@ export function HifzProgressCard({
             />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+            <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
               {t("progress.paraProgress")}
             </span>
             <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
@@ -229,7 +229,7 @@ export function HifzProgressDetail({
   const getParaBg = (status: ParaInfo["status"]) => {
     if (status === "completed") return "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30";
     if (status === "inProgress") return "bg-amber-400 text-amber-900 shadow-sm shadow-amber-400/20";
-    return "bg-muted/50 text-muted-foreground/40";
+    return "bg-muted/50 text-muted-foreground/70";
   };
 
   const getParaHover = (status: ParaInfo["status"]) => {
@@ -319,7 +319,7 @@ export function HifzProgressDetail({
                 {t("progress.remaining")}
               </span>
             </div>
-            <span className="text-xl font-bold text-muted-foreground/50" dir="ltr">
+            <span className="text-xl font-bold text-muted-foreground/80" dir="ltr">
               {30 - completedParas - inProgressParas}
             </span>
           </div>
@@ -354,7 +354,7 @@ export function HifzProgressDetail({
                   />
                 </div>
                 <div className="flex items-center justify-between mt-1">
-                  <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                  <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                     {t("progress.paraProgress")}
                   </span>
                   <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
@@ -370,7 +370,7 @@ export function HifzProgressDetail({
 
         {/* 30 Para Grid */}
         <div className="px-5 py-4">
-          <h3 className="text-xs font-bold text-muted-foreground/60 uppercase tracking-wider mb-3" style={isUrdu ? urdu : undefined}>
+          <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3" style={isUrdu ? urdu : undefined}>
             {t("progress.allParas")}
           </h3>
           <div className="grid grid-cols-6 gap-1.5">

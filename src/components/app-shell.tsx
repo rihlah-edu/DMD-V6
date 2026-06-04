@@ -228,7 +228,7 @@ function QuickControls() {
           className={`flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
             language === "ur"
               ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"
-              : "bg-muted/40 text-muted-foreground/60 hover:bg-muted/70 hover:text-muted-foreground"
+              : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
           }`}
           style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
         >
@@ -239,7 +239,7 @@ function QuickControls() {
           className={`flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
             language === "en"
               ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"
-              : "bg-muted/40 text-muted-foreground/60 hover:bg-muted/70 hover:text-muted-foreground"
+              : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
           }`}
         >
           EN
@@ -362,17 +362,17 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
                 >
                   {!isAlwaysOpen && (
                     <ChevronDown
-                      className={`h-3 w-3 ${isUrdu ? 'ml-1.5' : 'mr-1.5'} text-muted-foreground/50 transition-transform duration-200 ${
+                      className={`h-3 w-3 ${isUrdu ? 'ml-1.5' : 'mr-1.5'} text-muted-foreground/80 transition-transform duration-200 ${
                         isOpen ? "rotate-0" : "-rotate-90"
                       }`}
                     />
                   )}
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
                     {t(group.labelKey)}
                   </span>
                   <div className={`flex-1 ${isUrdu ? 'mr-2' : 'ml-2'} h-px bg-border/40`} />
                   {!isAlwaysOpen && (
-                    <span className="text-[9px] text-muted-foreground/40 mr-1">
+                    <span className="text-[9px] text-muted-foreground/70 mr-1">
                       {group.items.length}
                     </span>
                   )}
@@ -393,8 +393,8 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
                             isActive && !isLocked
                               ? "sidebar-active-item bg-emerald-500 text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-500/90 hover:text-white"
                               : isLocked
-                              ? "text-muted-foreground/40 hover:bg-amber-50/50 hover:text-muted-foreground/60 dark:hover:bg-amber-900/10"
-                              : "text-foreground/60 hover:bg-emerald-50/60 hover:text-foreground/90 dark:hover:bg-emerald-900/10"
+                              ? "text-muted-foreground/70 hover:bg-amber-50/50 hover:text-muted-foreground/80 dark:hover:bg-amber-900/10"
+                              : "text-foreground/70 hover:bg-emerald-50/60 hover:text-foreground/90 dark:hover:bg-emerald-900/10"
                           }`}
                           onClick={() => handleNavClick(item)}
                           style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
@@ -468,7 +468,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
         </div>
         <Button
           variant="ghost"
-          className="w-full gap-2 h-9 text-[13px] rounded-xl text-muted-foreground/60 hover:bg-red-50/70 hover:text-red-600 hover:border-red-200/50 transition-all duration-200 dark:hover:bg-red-900/10 dark:hover:text-red-400"
+          className="w-full gap-2 h-9 text-[13px] rounded-xl text-muted-foreground/80 hover:bg-red-50/70 hover:text-red-600 hover:border-red-200/50 transition-all duration-200 dark:hover:bg-red-900/10 dark:hover:text-red-400"
           onClick={async () => {
             await signOut({ redirect: false });
             window.location.href = "/";
@@ -480,7 +480,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
         </Button>
         {/* Designer credit — 50% transparent */}
         <p
-          className="text-center text-[9px] opacity-50 text-muted-foreground select-none"
+          className="text-center text-[9px] opacity-70 text-muted-foreground select-none"
           style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif", letterSpacing: "0.5px" } : { letterSpacing: "0.5px" }}
         >
           {t("common.designerCredit")}
@@ -649,7 +649,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
                 <span className="hidden md:inline" style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}>
                   {t("search.title") || "Search"}
                 </span>
-                <kbd className="hidden md:inline-flex h-5 items-center rounded border border-border bg-muted/50 px-1 text-[9px] font-mono text-muted-foreground/50">
+                <kbd className="hidden md:inline-flex h-5 items-center rounded border border-border bg-muted/50 px-1 text-[9px] font-mono text-muted-foreground/80">
                   {typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl"}K
                 </kbd>
               </Button>

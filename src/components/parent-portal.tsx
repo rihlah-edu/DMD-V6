@@ -271,7 +271,7 @@ function AttendanceDayCell({ date, status }: { date: number; status: string | nu
   return (
     <div
       className={`flex items-center justify-center h-8 w-8 rounded-lg text-[11px] font-bold ${
-        status ? bgMap[status] || "bg-muted/50" : "bg-muted/30 text-muted-foreground/40"
+        status ? bgMap[status] || "bg-muted/50" : "bg-muted/30 text-muted-foreground/70"
       }`}
       style={isUrdu ? urdu : undefined}
     >
@@ -332,7 +332,7 @@ function AttendanceMonthGrid({
 
       <div className="grid grid-cols-7 gap-1">
         {dayNames.map((name, i) => (
-          <div key={i} className="text-center text-[10px] text-muted-foreground/60 font-medium" style={isUrdu ? urdu : undefined}>
+          <div key={i} className="text-center text-[10px] text-muted-foreground/80 font-medium" style={isUrdu ? urdu : undefined}>
             {name}
           </div>
         ))}
@@ -348,7 +348,7 @@ function AttendanceMonthGrid({
           const status = statusMap[key] || null;
           return (
             <div key={day} className="flex flex-col items-center gap-0.5">
-              <span className="text-[9px] text-muted-foreground/40">{day}</span>
+              <span className="text-[9px] text-muted-foreground/70">{day}</span>
               <AttendanceDayCell date={day} status={status} />
             </div>
           );
@@ -549,6 +549,9 @@ export default function ParentPortal() {
 
   // ── Accordion: which section is open ──
   const [openSection, setOpenSection] = useState<string | null>(null);
+
+  // ── Active Tab: "dashboard" or "fee" ──
+  const [activeTab, setActiveTab] = useState<"dashboard" | "fee">("dashboard");
 
   // ── Announcements ──
   const [announcements, setAnnouncements] = useState<any[]>([]);
@@ -1032,7 +1035,7 @@ export default function ParentPortal() {
               <Crown className="h-5 w-5 text-amber-500 dark:text-amber-400" />
               <p className="text-lg font-bold text-muted-foreground/80">{t("accounts.parentAccountsPremium")}</p>
             </div>
-            <p className="text-sm text-muted-foreground/50 max-w-xs mx-auto mb-4">{t("accounts.parentAccountsPremiumDesc")}</p>
+            <p className="text-sm text-muted-foreground/80 max-w-xs mx-auto mb-4">{t("accounts.parentAccountsPremiumDesc")}</p>
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50/60 dark:bg-amber-900/10 border border-amber-200/60 dark:border-amber-800/30 mb-6">
               <Lock className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
               <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">{t("accounts.premiumOnlyBadge")}</span>
@@ -1065,7 +1068,7 @@ export default function ParentPortal() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-16 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
-              <User className="h-8 w-8 text-muted-foreground/40" />
+              <User className="h-8 w-8 text-muted-foreground/70" />
             </div>
             <p className="text-lg font-medium text-muted-foreground">
               {t("parentPortal.noChildData")}
@@ -1097,7 +1100,7 @@ export default function ParentPortal() {
             <p className="text-xs text-muted-foreground/70 mt-0.5 font-medium" style={isUrdu ? urdu : undefined}>
               {user.madrasaName}
               {(user.madrasaAddress || user.madrasaPhone) && (
-                <span className="text-muted-foreground/50">
+                <span className="text-muted-foreground/80">
                   {user.madrasaAddress && <span> · {user.madrasaAddress}</span>}
                   {user.madrasaPhone && <span> · <span dir="ltr">{user.madrasaPhone}</span></span>}
                 </span>
@@ -1110,6 +1113,37 @@ export default function ParentPortal() {
             </p>
           )}
         </div>
+      </div>
+
+      {/* ── Tab Buttons ── */}
+      <div className="flex gap-1 p-1 rounded-xl bg-muted/40 dark:bg-muted/20">
+        <button
+          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${
+            activeTab === "dashboard"
+              ? "bg-card text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+          }`}
+          onClick={() => setActiveTab("dashboard")}
+          style={isUrdu ? urdu : undefined}
+        >
+          <ClipboardCheck className="h-4 w-4" />
+          {t("parentPortal.dashboardTab")}
+        </button>
+        <button
+          className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-semibold transition-all duration-200 ${
+            activeTab === "fee"
+              ? "bg-card text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+          }`}
+          onClick={() => setActiveTab("fee")}
+          style={isUrdu ? urdu : undefined}
+        >
+          <Wallet className="h-4 w-4" />
+          {t("parentPortal.feeTab")}
+          {feeRecords.some((r) => r.status === "UNPAID" || r.status === "PARTIAL") && (
+            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+          )}
+        </button>
       </div>
 
       {/* ── Children Selector ── */}
@@ -1140,7 +1174,7 @@ export default function ParentPortal() {
         <>
           {dataLoading ? (
             <ParentSkeleton dir={dir} />
-          ) : (
+          ) : activeTab === "dashboard" ? (
             <div className="space-y-4">
 
               {/* ════════════════════════════════════════════════
@@ -1403,7 +1437,7 @@ export default function ParentPortal() {
                   </div>
 
                   {/* Swipe hint */}
-                  <p className="text-center text-[10px] text-muted-foreground/50" style={isUrdu ? urdu : undefined}>
+                  <p className="text-center text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>
                     ← {t("parentPortal.swipeHint")} →
                   </p>
                 </div>
@@ -1645,7 +1679,7 @@ export default function ParentPortal() {
                         )}
 
                         {currentMonthFee.dueDate && currentMonthFee.status !== "PAID" && (
-                          <p className="text-[10px] text-muted-foreground/60 mt-2 text-center" style={isUrdu ? urdu : undefined}>
+                          <p className="text-[10px] text-muted-foreground/80 mt-2 text-center" style={isUrdu ? urdu : undefined}>
                             {t("parentPortal.dueDate")}: {new Date(currentMonthFee.dueDate).toLocaleDateString(isUrdu ? "ur-PK" : "en-PK", { day: "numeric", month: "long", year: "numeric" })}
                           </p>
                         )}
@@ -1735,7 +1769,7 @@ export default function ParentPortal() {
                                   <p className="font-medium" dir="ltr">Rs {payment.amount.toLocaleString()}/-</p>
                                   <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{methodLabel}</p>
                                 </div>
-                                <p className="text-[10px] text-muted-foreground/60" dir="ltr">
+                                <p className="text-[10px] text-muted-foreground/80" dir="ltr">
                                   {new Date(payment.createdAt).toLocaleDateString(isUrdu ? "ur-PK" : "en-PK", { day: "numeric", month: "short" })}
                                 </p>
                               </div>
@@ -1907,7 +1941,7 @@ export default function ParentPortal() {
                                   <CheckCheck className="h-3.5 w-3.5 text-emerald-500" />
                                   <span>{t("parentPortal.alreadyRead")}</span>
                                   {entry.noteSeenAt && (
-                                    <span className="text-[10px] text-muted-foreground/50" dir="ltr">
+                                    <span className="text-[10px] text-muted-foreground/80" dir="ltr">
                                       · {getExpiryLabel(new Date(entry.noteSeenAt), 3, t)}
                                     </span>
                                   )}
@@ -1924,7 +1958,364 @@ export default function ParentPortal() {
               </SectionCard>
 
             </div>
-          )}
+          ) : activeTab === "fee" ? (
+            <div className="space-y-4">
+              {/* ════════════════════════════════════════════════
+                  FEE TAB — Professional Fee Information
+                  ════════════════════════════════════════════════ */}
+
+              {feeLoading ? (
+                <div className="space-y-4">
+                  <Skeleton className="h-28 w-full rounded-2xl" />
+                  <Skeleton className="h-20 w-full rounded-2xl" />
+                  <Skeleton className="h-48 w-full rounded-2xl" />
+                </div>
+              ) : feeRecords.length === 0 ? (
+                <Card className="rounded-2xl border-0 shadow-sm">
+                  <CardContent className="py-14 text-center" style={isUrdu ? urdu : undefined}>
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-900/10">
+                      <Wallet className="h-8 w-8 text-amber-500 dark:text-amber-400" />
+                    </div>
+                    <p className="text-lg font-medium text-foreground">{t("parentPortal.noFeeRecords")}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{t("parentPortal.noFeeRecordsDesc")}</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <>
+                  {/* ── Current Month Fee Status ── */}
+                  <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
+                    <div className={`h-1.5 ${
+                      currentMonthFee?.status === "PAID"
+                        ? "bg-gradient-to-l from-emerald-400 to-emerald-600"
+                        : currentMonthFee?.status === "PARTIAL"
+                        ? "bg-gradient-to-l from-amber-400 to-amber-600"
+                        : "bg-gradient-to-l from-red-400 to-red-600"
+                    }`} />
+                    <CardContent className="p-5" style={isUrdu ? urdu : undefined}>
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
+                            <Wallet className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
+                          </div>
+                          <h3 className="font-bold text-base">{t("parentPortal.currentMonthFee")}</h3>
+                        </div>
+                        {currentMonthFee && (
+                          <Badge
+                            className={`text-xs font-bold px-3 py-1 rounded-lg ${
+                              currentMonthFee.status === "PAID"
+                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
+                                : currentMonthFee.status === "PARTIAL"
+                                ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800"
+                                : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800"
+                            }`}
+                          >
+                            {currentMonthFee.status === "PAID"
+                              ? t("parentPortal.paid")
+                              : currentMonthFee.status === "PARTIAL"
+                              ? t("parentPortal.partial")
+                              : t("parentPortal.unpaid")}
+                          </Badge>
+                        )}
+                      </div>
+
+                      {currentMonthFee ? (
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="p-3 rounded-xl bg-muted/30">
+                              <p className="text-[11px] text-muted-foreground mb-0.5">{t("parentPortal.baseFee")}</p>
+                              <p className="text-lg font-bold text-foreground" dir="ltr">
+                                {t("parentPortal.rs")} {currentMonthFee.baseAmount.toLocaleString()}
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-xl bg-muted/30">
+                              <p className="text-[11px] text-muted-foreground mb-0.5">{t("parentPortal.discount")}</p>
+                              <p className="text-lg font-bold text-foreground" dir="ltr">
+                                {currentMonthFee.discountPercent}%
+                              </p>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-900/10">
+                              <p className="text-[11px] text-muted-foreground mb-0.5">{t("parentPortal.paidAmount")}</p>
+                              <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                                {t("parentPortal.rs")} {currentMonthFee.paidAmount.toLocaleString()}
+                              </p>
+                            </div>
+                            <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-900/10">
+                              <p className="text-[11px] text-muted-foreground mb-0.5">{t("parentPortal.remainingAmount")}</p>
+                              <p className="text-lg font-bold text-amber-600 dark:text-amber-400" dir="ltr">
+                                {t("parentPortal.rs")} {(currentMonthFee.payableAmount - currentMonthFee.paidAmount).toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          {currentMonthFee.dueDate && (
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1">
+                              <Clock className="h-3.5 w-3.5" />
+                              <span>{t("parentPortal.dueDate")}: {formatUrduDate(currentMonthFee.dueDate)}</span>
+                            </div>
+                          )}
+                          {currentMonthFee.paidAt && (
+                            <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 pt-1">
+                              <CheckCircle className="h-3.5 w-3.5" />
+                              <span>{t("parentPortal.paidOn")}: {formatUrduDate(currentMonthFee.paidAt)}</span>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="text-center py-6">
+                          <p className="text-sm text-muted-foreground">{t("parentPortal.noFeeRecordsDesc")}</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* ── Year Overview Stats ── */}
+                  <Card className="rounded-2xl border-0 shadow-sm">
+                    <CardHeader className="pb-2 pt-4 px-5">
+                      <CardTitle className="flex items-center gap-2 text-[15px]" style={isUrdu ? urdu : undefined}>
+                        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                          <TrendingUp className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <span className="font-bold text-blue-700 dark:text-blue-300">{t("parentPortal.yearOverview")}</span>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="px-5 pb-5" style={isUrdu ? urdu : undefined}>
+                      <div className="grid grid-cols-3 gap-3">
+                        <div className="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-900/10 text-center">
+                          <p className="text-[10px] text-muted-foreground mb-1">{t("parentPortal.totalPaidThisYear")}</p>
+                          <p className="text-base font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">
+                            {t("parentPortal.rs")} {totalPaidThisYear.toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-900/10 text-center">
+                          <p className="text-[10px] text-muted-foreground mb-1">{t("parentPortal.totalOutstanding")}</p>
+                          <p className="text-base font-bold text-amber-600 dark:text-amber-400" dir="ltr">
+                            {t("parentPortal.rs")} {totalOutstanding.toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-blue-50/60 dark:bg-blue-900/10 text-center">
+                          <p className="text-[10px] text-muted-foreground mb-1">{t("parentPortal.lastPayment")}</p>
+                          <p className="text-xs font-bold text-blue-600 dark:text-blue-400">
+                            {lastPayment
+                              ? formatUrduDate(lastPayment.createdAt)
+                              : t("parentPortal.noPaymentsYet")}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Paid/Unpaid month count */}
+                      <div className="flex items-center justify-center gap-6 mt-4 pt-3 border-t border-border/50">
+                        <div className="flex items-center gap-2 text-sm">
+                          <div className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
+                          <span className="text-muted-foreground">{t("parentPortal.monthsPaid")}:</span>
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                            {yearFeeRecords.filter((r) => r.status === "PAID").length}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm">
+                          <div className="w-2.5 h-2.5 rounded-sm bg-amber-500" />
+                          <span className="text-muted-foreground">{t("parentPortal.monthsUnpaid")}:</span>
+                          <span className="font-bold text-amber-600 dark:text-amber-400">
+                            {yearFeeRecords.filter((r) => r.status !== "PAID").length}
+                          </span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* ── Fee Reminders (Unpaid Months) ── */}
+                  {yearFeeRecords.filter((r) => r.status === "UNPAID" || r.status === "PARTIAL").length > 0 && (
+                    <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
+                      <div className="h-1 bg-gradient-to-l from-amber-400 to-amber-600" />
+                      <CardHeader className="pb-2 pt-4 px-5">
+                        <CardTitle className="flex items-center gap-2 text-[15px]" style={isUrdu ? urdu : undefined}>
+                          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
+                            <AlertCircle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                          </div>
+                          <span className="font-bold text-amber-700 dark:text-amber-300">{t("parentPortal.feeReminders")}</span>
+                          <Badge className="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800 text-[10px] px-2 py-0.5 rounded-md">
+                            {yearFeeRecords.filter((r) => r.status === "UNPAID" || r.status === "PARTIAL").length}
+                          </Badge>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="px-5 pb-4" style={isUrdu ? urdu : undefined}>
+                        <div className="space-y-2">
+                          {yearFeeRecords
+                            .filter((r) => r.status === "UNPAID" || r.status === "PARTIAL")
+                            .sort((a, b) => (a.month !== b.month ? a.month - b.month : a.year - b.year))
+                            .map((record) => {
+                              const monthNames = isUrdu
+                                ? ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+                                : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                              const remaining = record.payableAmount - record.paidAmount;
+                              return (
+                                <div
+                                  key={record.id}
+                                  className="flex items-center justify-between p-3 rounded-xl bg-amber-50/40 dark:bg-amber-900/5"
+                                >
+                                  <div className="flex items-center gap-3">
+                                    <div className={`w-2 h-8 rounded-full ${
+                                      record.status === "PARTIAL" ? "bg-amber-400" : "bg-red-400"
+                                    }`} />
+                                    <div>
+                                      <p className="text-sm font-semibold">
+                                        {monthNames[record.month - 1]} {record.year}
+                                      </p>
+                                      <p className="text-[11px] text-muted-foreground">
+                                        {t("parentPortal.rs")} {record.payableAmount.toLocaleString()} {t("parentPortal.payableAmount")}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <div className="text-end">
+                                    <p className="text-sm font-bold text-amber-600 dark:text-amber-400" dir="ltr">
+                                      {t("parentPortal.rs")} {remaining.toLocaleString()}
+                                    </p>
+                                    <p className="text-[10px] text-muted-foreground">
+                                      {record.status === "PARTIAL" ? t("parentPortal.partial") : t("parentPortal.unpaid")}
+                                    </p>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* ── Monthly Fee Breakdown ── */}
+                  <SectionCard
+                    id="fee-monthly-breakdown"
+                    title={t("parentPortal.monthlyBreakdown")}
+                    icon={<FileText className="h-4 w-4 text-teal-600 dark:text-teal-400" />}
+                    colorClass="text-teal-700 dark:text-teal-300"
+                    bgIconClass="bg-teal-100 dark:bg-teal-900/30"
+                    isOpen={openSection === "fee-monthly-breakdown"}
+                    onToggle={() => setOpenSection(openSection === "fee-monthly-breakdown" ? null : "fee-monthly-breakdown")}
+                  >
+                    <div className="space-y-2">
+                      {yearFeeRecords
+                        .sort((a, b) => b.month - a.month)
+                        .map((record) => {
+                          const monthNames = isUrdu
+                            ? ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+                            : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                          const remaining = record.payableAmount - record.paidAmount;
+                          const paidPercent = record.payableAmount > 0 ? Math.round((record.paidAmount / record.payableAmount) * 100) : 0;
+                          return (
+                            <div
+                              key={record.id}
+                              className="p-3 rounded-xl border border-border/40 hover:border-border transition-colors"
+                            >
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-semibold" style={isUrdu ? urdu : undefined}>
+                                    {monthNames[record.month - 1]}
+                                  </span>
+                                  <Badge
+                                    className={`text-[10px] px-2 py-0.5 rounded-md font-bold ${
+                                      record.status === "PAID"
+                                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800"
+                                        : record.status === "PARTIAL"
+                                        ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800"
+                                        : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 border-red-200 dark:border-red-800"
+                                    }`}
+                                  >
+                                    {record.status === "PAID"
+                                      ? t("parentPortal.paid")
+                                      : record.status === "PARTIAL"
+                                      ? t("parentPortal.partial")
+                                      : t("parentPortal.unpaid")}
+                                  </Badge>
+                                </div>
+                                <span className="text-sm font-bold" dir="ltr" style={isUrdu ? urdu : undefined}>
+                                  {t("parentPortal.rs")} {record.payableAmount.toLocaleString()}
+                                </span>
+                              </div>
+                              {/* Payment progress bar */}
+                              <div className="w-full h-1.5 rounded-full bg-muted/50 mb-2">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-500 ${
+                                    record.status === "PAID"
+                                      ? "bg-emerald-500"
+                                      : record.status === "PARTIAL"
+                                      ? "bg-amber-500"
+                                      : "bg-red-400"
+                                  }`}
+                                  style={{ width: `${paidPercent}%` }}
+                                />
+                              </div>
+                              <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                                <span>{t("parentPortal.paidAmount")}: {t("parentPortal.rs")} {record.paidAmount.toLocaleString()}</span>
+                                {remaining > 0 && (
+                                  <span className="text-amber-600 dark:text-amber-400">
+                                    {t("parentPortal.remainingAmount")}: {t("parentPortal.rs")} {remaining.toLocaleString()}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  </SectionCard>
+
+                  {/* ── Payment History ── */}
+                  <SectionCard
+                    id="fee-payment-history"
+                    title={t("parentPortal.paymentHistory")}
+                    icon={<CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
+                    colorClass="text-emerald-700 dark:text-emerald-300"
+                    bgIconClass="bg-emerald-100 dark:bg-emerald-900/30"
+                    isOpen={openSection === "fee-payment-history"}
+                    onToggle={() => setOpenSection(openSection === "fee-payment-history" ? null : "fee-payment-history")}
+                  >
+                    {allPayments.length === 0 ? (
+                      <div className="py-6 text-center" style={isUrdu ? urdu : undefined}>
+                        <p className="text-sm text-muted-foreground">{t("parentPortal.noPaymentsYet")}</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {allPayments.map((payment: any) => {
+                          const methodLabels: Record<string, string> = {
+                            CASH: t("parentPortal.cash"),
+                            BANK: t("parentPortal.bankTransfer"),
+                            JAZZCASH: t("parentPortal.jazzCash"),
+                            EASYPAISA: t("parentPortal.easyPaisa"),
+                            OTHER: t("parentPortal.other"),
+                          };
+                          return (
+                            <div
+                              key={payment.id}
+                              className="flex items-center justify-between p-3 rounded-xl bg-emerald-50/30 dark:bg-emerald-900/5"
+                            >
+                              <div className="flex items-center gap-3">
+                                <div className="w-2 h-8 rounded-full bg-emerald-400" />
+                                <div>
+                                  <p className="text-sm font-semibold" dir="ltr">
+                                    {t("parentPortal.rs")} {payment.amount.toLocaleString()}
+                                  </p>
+                                  <p className="text-[11px] text-muted-foreground" style={isUrdu ? urdu : undefined}>
+                                    {methodLabels[payment.paymentMethod] || payment.paymentMethod}
+                                    {payment.paymentRef && (
+                                      <span className="text-muted-foreground/80" dir="ltr"> · {payment.paymentRef}</span>
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="text-end">
+                                <p className="text-[11px] text-muted-foreground" style={isUrdu ? urdu : undefined}>
+                                  {formatUrduDate(payment.createdAt)}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </SectionCard>
+                </>
+              )}
+            </div>
+          ) : null}
         </>
       )}
     </div>
