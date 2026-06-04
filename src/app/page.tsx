@@ -3,8 +3,6 @@
 import { useSession } from "next-auth/react";
 import LoginPage from "@/components/login-page";
 import AppShell from "@/components/app-shell";
-import Dashboard from "@/components/dashboard";
-import ParentPortal from "@/components/parent-portal";
 import ViewErrorBoundary from "@/components/view-error-boundary";
 import { useAppStore } from "@/lib/store";
 import { useTranslation } from "@/lib/i18n";
@@ -12,6 +10,8 @@ import { setCacheUserContext } from "@/lib/data-cache";
 import React, { useEffect, useRef, useState, Suspense, lazy } from "react";
 
 // ── Lazy-loaded view components (not shown on initial load) ──
+const Dashboard = lazy(() => import("@/components/dashboard"));
+const ParentPortal = lazy(() => import("@/components/parent-portal"));
 const ClassManagement = lazy(() => import("@/components/classes"));
 const StudentManagement = lazy(() => import("@/components/students"));
 const TeachersManagement = lazy(() => import("@/components/teachers"));
@@ -165,7 +165,9 @@ export default function Home() {
         const userRole = (session.user as any)?.role || "";
         return (
           <ViewErrorBoundary viewKey="dashboard">
-            {userRole === "PARENT" ? <ParentPortal /> : <Dashboard />}
+            <Suspense fallback={<LazyFallback />}>
+              {userRole === "PARENT" ? <ParentPortal /> : <Dashboard />}
+            </Suspense>
           </ViewErrorBoundary>
         );
       }
@@ -294,7 +296,9 @@ export default function Home() {
       case "parent":
         return (
           <ViewErrorBoundary viewKey="parent">
-            <ParentPortal />
+            <Suspense fallback={<LazyFallback />}>
+              <ParentPortal />
+            </Suspense>
           </ViewErrorBoundary>
         );
       default:

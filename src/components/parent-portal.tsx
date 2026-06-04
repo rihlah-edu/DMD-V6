@@ -1284,7 +1284,7 @@ export default function ParentPortal() {
                 isOpen={openSection === "total-sabak-manzil"}
                 onToggle={() => setOpenSection(openSection === "total-sabak-manzil" ? null : "total-sabak-manzil")}
               >
-                <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                   <div className="p-4 rounded-xl bg-teal-50/60 dark:bg-teal-900/10 text-center">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-900/30 mx-auto mb-2">
                       <BookOpen className="h-5 w-5 text-teal-600 dark:text-teal-400" />
@@ -1411,7 +1411,7 @@ export default function ParentPortal() {
                   </div>
 
                   {/* Summary Row */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className="grid grid-cols-3 gap-1 sm:gap-2 pt-1">
                     {(() => {
                       const present = calendarMonthAttendance.filter((r) => r.status === "PRESENT").length;
                       const absent = calendarMonthAttendance.filter((r) => r.status === "ABSENT").length;
@@ -1545,7 +1545,7 @@ export default function ParentPortal() {
                     )}
 
                     {/* Grade & Position Row */}
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                       {(() => {
                         const pct = latestExam.exam.totalMarks > 0
                           ? Math.round((latestExam.totalObtained / latestExam.exam.totalMarks) * 100)
@@ -1616,7 +1616,7 @@ export default function ParentPortal() {
               >
                 {feeLoading ? (
                   <div className="space-y-3">
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-1 sm:gap-2">
                       {[1,2,3].map(i => (
                         <div key={i} className="h-16 bg-muted/30 animate-pulse rounded-xl" />
                       ))}
@@ -1659,7 +1659,7 @@ export default function ParentPortal() {
                           )}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                           <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-gray-800/50">
                             <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.payableAmount")}</p>
                             <p className="font-bold text-sm" dir="ltr">Rs {currentMonthFee.payableAmount.toLocaleString()}/-</p>
@@ -1686,7 +1686,7 @@ export default function ParentPortal() {
                     )}
 
                     {/* ── Fee Overview Stats ── */}
-                    <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                       <div className="p-3 rounded-xl bg-emerald-50/50 dark:bg-emerald-900/10 text-center">
                         <p className="text-[10px] text-muted-foreground mb-1" style={isUrdu ? urdu : undefined}>{t("parentPortal.totalPaidThisYear")}</p>
                         <p className="font-bold text-sm text-emerald-600 dark:text-emerald-400" dir="ltr">Rs {totalPaidThisYear.toLocaleString()}/-</p>
@@ -2019,7 +2019,7 @@ export default function ParentPortal() {
 
                       {currentMonthFee ? (
                         <div className="space-y-3">
-                          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <div className="p-3 rounded-xl bg-muted/30">
                               <p className="text-[11px] text-muted-foreground mb-0.5">{t("parentPortal.baseFee")}</p>
                               <p className="text-lg font-bold text-foreground" dir="ltr">
@@ -2033,7 +2033,7 @@ export default function ParentPortal() {
                               </p>
                             </div>
                           </div>
-                          <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                             <div className="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-900/10">
                               <p className="text-[11px] text-muted-foreground mb-0.5">{t("parentPortal.paidAmount")}</p>
                               <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400" dir="ltr">

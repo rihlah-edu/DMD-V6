@@ -339,7 +339,7 @@ function DashboardSkeleton() {
           <Skeleton className="h-4 w-32" />
         </div>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i} className="rounded-2xl border-0 shadow-sm">
             <CardContent className="p-4 md:p-6">
@@ -459,7 +459,7 @@ function AdminDashboard() {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
         <StatCard
           title={t("dashboard.totalMadrasas")}
           value={stats.totalMadrasas}
@@ -970,16 +970,16 @@ function NazimDashboard({
       {/* ── Quick Actions ── */}
       <Card className="rounded-2xl border border-border/40 shadow-sm overflow-hidden">
         <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-emerald-400 to-emerald-300 dark:from-emerald-600 dark:via-emerald-500 dark:to-emerald-400" />
-        <CardContent className="px-6 py-5">
+        <CardContent className="px-3 sm:px-6 py-4 sm:py-5">
           {/* Section Header */}
           <div className="flex items-center gap-3 mb-4">
             <div className="h-8 w-1 rounded-full bg-gradient-to-b from-emerald-500 to-teal-500" />
-            <h3 className="text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
+            <h3 className="text-base sm:text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
               {t("dashboard.quickAction")}
             </h3>
           </div>
           {/* Card-based action items */}
-          <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
             <button
               className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-3 sm:p-4 transition-all duration-300 hover:shadow-lg hover:border-emerald-200/50 dark:hover:border-emerald-800/50"
               style={isUrdu ? urdu : undefined}
@@ -1023,11 +1023,11 @@ function NazimDashboard({
       {/* ── Today's Attendance by Class ── */}
       <Card className="rounded-2xl border border-border/40 shadow-sm overflow-hidden">
         <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-emerald-400 to-teal-300 dark:from-emerald-600 dark:via-emerald-500 dark:to-teal-400" />
-        <CardContent className="px-6 py-5">
+        <CardContent className="px-3 sm:px-6 py-4 sm:py-5">
           {/* Section Header */}
           <div className="flex items-center gap-3 mb-4">
             <div className="h-8 w-1 rounded-full bg-gradient-to-b from-emerald-500 to-teal-500" />
-            <h3 className="text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
+            <h3 className="text-base sm:text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
               {t("dashboard.todayAttendanceTitle")}
             </h3>
             <Button
@@ -1194,13 +1194,13 @@ function NazimDashboard({
       {/* ── Weekly Attendance Trend ── */}
       <Card className="rounded-2xl border border-border/40 shadow-sm overflow-hidden">
         <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-teal-400 to-cyan-300 dark:from-emerald-600 dark:via-teal-500 dark:to-cyan-400" />
-        <CardContent className="px-6 py-5">
+        <CardContent className="px-3 sm:px-6 py-4 sm:py-5">
           {/* Section Header */}
           <div className="flex items-center gap-3 mb-5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 shadow-sm">
               <TrendingUp className="h-4.5 w-4.5" />
             </div>
-            <h3 className="text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
+            <h3 className="text-base sm:text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
               {t("dashboard.weeklyTrend") || (isUrdu ? "ہفتہ وار حاضری رجحان" : "Weekly Attendance Trend")}
             </h3>
           </div>
@@ -1277,11 +1277,11 @@ function NazimDashboard({
       {/* ── Recent Announcements ── */}
       <Card className="rounded-2xl border border-border/40 shadow-sm overflow-hidden">
         <div className="h-1.5 bg-gradient-to-l from-purple-500 via-purple-400 to-pink-300 dark:from-purple-600 dark:via-purple-500 dark:to-pink-400" />
-        <CardContent className="px-6 py-5">
+        <CardContent className="px-3 sm:px-6 py-4 sm:py-5">
           {/* Section Header */}
           <div className="flex items-center gap-3 mb-4">
             <div className="h-8 w-1 rounded-full bg-gradient-to-b from-purple-500 to-pink-500" />
-            <h3 className="text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
+            <h3 className="text-base sm:text-lg font-bold text-foreground" style={isUrdu ? urdu : undefined}>
               {t("dashboard.recentAnnouncements") || (isUrdu ? "حالیہ اعلانات" : "Recent Announcements")}
             </h3>
           </div>
@@ -1416,11 +1416,11 @@ function MonthlyProgress({ madrasaId, isUrdu: isUrduProp }: { madrasaId: string;
             {t("dashboard.monthlyProgress") || (isUrdu ? "ماہانہ پیش رفت" : "Monthly Progress")}
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-6 py-5 pt-0">
+        <CardContent className="px-4 sm:px-6 py-4 sm:py-5 pt-0">
           {!loaded ? (
-            <div className="grid grid-cols-3 gap-3 md:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="space-y-3 p-3 rounded-xl">
+                <div key={i} className="space-y-2 sm:space-y-3 p-2 sm:p-3 rounded-xl">
                   <Skeleton className="h-8 w-8 rounded-lg" />
                   <Skeleton className="h-6 w-12 rounded-lg" />
                   <Skeleton className="h-1.5 w-full rounded-full" />
@@ -1428,19 +1428,19 @@ function MonthlyProgress({ madrasaId, isUrdu: isUrduProp }: { madrasaId: string;
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-3 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3 md:gap-6">
               {metrics.map((m) => (
                 <div
                   key={m.key}
-                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-white/60 dark:bg-white/5 backdrop-blur-sm border border-white/40 dark:border-white/5 shadow-sm hover:shadow-md transition-all duration-300"
+                  className="flex flex-col items-center gap-1.5 sm:gap-2 p-2 sm:p-3 md:p-4 rounded-xl bg-white/60 dark:bg-white/5 backdrop-blur-sm border border-white/40 dark:border-white/5 shadow-sm hover:shadow-md transition-all duration-300"
                 >
                   <div className={`flex h-9 w-9 items-center justify-center rounded-lg shadow-sm ${m.iconBg}`}>
                     {m.icon}
                   </div>
-                  <span className={`text-2xl font-bold tabular-nums leading-none ${m.valueColor}`} style={isUrdu ? urdu : undefined}>
+                  <span className={`text-lg sm:text-2xl font-bold tabular-nums leading-none ${m.valueColor}`} style={isUrdu ? urdu : undefined}>
                     {m.value}
                   </span>
-                  <span className="text-[11px] text-muted-foreground font-medium text-center" style={isUrdu ? urdu : undefined}>
+                  <span className="text-[10px] sm:text-[11px] text-muted-foreground font-medium text-center leading-tight" style={isUrdu ? urdu : undefined}>
                     {m.label}
                   </span>
                   {/* Mini progress bar */}
@@ -1783,8 +1783,8 @@ function UstadDashboard({
             {t("dashboard.quickAction")}
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-6 py-5">
-          <div className="flex flex-wrap gap-3">
+        <CardContent className="px-3 sm:px-6 py-4 sm:py-5">
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             <Button
               variant="outline"
               className="group/action gap-2 h-10 rounded-xl border-emerald-200 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 hover:border-emerald-300 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-900/20 dark:hover:border-emerald-700 font-medium transition-all hover:shadow-md hover:-translate-y-0.5"

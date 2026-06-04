@@ -618,7 +618,7 @@ export default function ExamManagement() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-5 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 text-sm">
                   <div className="p-3 rounded-xl bg-muted/30">
                     <span className="text-muted-foreground text-xs" style={isUrdu ? urdu : undefined}>
                       {t("exams.examTitle")}
@@ -991,7 +991,7 @@ export default function ExamManagement() {
             if (!open) setNewCredentials(null);
           }}
         >
-          <DialogContent dir={dir} className="sm:max-w-lg rounded-2xl">
+          <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-lg rounded-2xl">
             <DialogHeader>
               <DialogTitle style={isUrdu ? urdu : undefined}>{t("exams.assignExaminer")}</DialogTitle>
               <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -1229,7 +1229,7 @@ export default function ExamManagement() {
 
         {/* ═══ Delete Confirmation Dialog ═══ */}
         <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <AlertDialogContent dir={dir} className="rounded-2xl">
+          <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md">
             <AlertDialogHeader>
               <AlertDialogTitle style={isUrdu ? urdu : undefined}>
                 {t("exams.examDeleteError")}
@@ -1259,7 +1259,7 @@ export default function ExamManagement() {
 
         {/* ═══ Delete Examiner Confirmation Dialog ═══ */}
         <AlertDialog open={showDeleteExaminerDialog} onOpenChange={setShowDeleteExaminerDialog}>
-          <AlertDialogContent dir={dir} className="rounded-2xl">
+          <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md">
             <AlertDialogHeader>
               <AlertDialogTitle style={isUrdu ? urdu : undefined}>
                 {t("exams.deleteExaminer")}
@@ -1329,7 +1329,7 @@ export default function ExamManagement() {
       </div>
 
       {/* ── Quick Stats ── */}
-      <div className="grid gap-4 grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
         <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
@@ -1493,7 +1493,7 @@ export default function ExamManagement() {
 
       {/* ═══ New Exam Dialog ═══ */}
       <Dialog open={showNewExamDialog} onOpenChange={setShowNewExamDialog}>
-        <DialogContent dir={dir} className="sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>{t("exams.newExam")}</DialogTitle>
             <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -1518,7 +1518,7 @@ export default function ExamManagement() {
             </div>
 
             {/* ── Date & Total Marks ── */}
-            <div className="grid grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
               <div className="space-y-2">
                 <Label htmlFor="exam-date" style={isUrdu ? urdu : undefined}>
                   {t("exams.examDate")}
@@ -1681,7 +1681,7 @@ export default function ExamManagement() {
 
       {/* ═══ Delete Confirmation Dialog ═══ */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent dir={dir} className="rounded-2xl">
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle style={isUrdu ? urdu : undefined}>
               {t("exams.examDeleteError")}

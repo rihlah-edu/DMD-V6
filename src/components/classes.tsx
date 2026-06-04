@@ -606,7 +606,7 @@ export default function ClassManagement() {
           open={showAddTeacherDialog}
           onOpenChange={setShowAddTeacherDialog}
         >
-          <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+          <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
             <DialogHeader>
               <DialogTitle style={isUrdu ? urdu : undefined}>{t("common.teacher")} {t("common.add")}</DialogTitle>
               <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -666,7 +666,7 @@ export default function ClassManagement() {
 
         {/* ── Edit Class Dialog ── */}
         <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-          <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+          <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
             <DialogHeader>
               <DialogTitle style={isUrdu ? urdu : undefined}>{t("classes.editClass")}</DialogTitle>
               <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -761,7 +761,7 @@ export default function ClassManagement() {
       </div>
 
       {/* ── Quick Stats ── */}
-      <div className="grid gap-4 grid-cols-3">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
         <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
@@ -1001,7 +1001,7 @@ export default function ClassManagement() {
 
       {/* ═══ Delete Confirmation Dialog ═══ */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent dir={dir} className="rounded-2xl">
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle style={isUrdu ? urdu : undefined}>
               {t("classes.deleteConfirm")}

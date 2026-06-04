@@ -266,7 +266,7 @@ function StudentFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir={dir} className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
+      <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
         <DialogHeader>
           <DialogTitle style={isUrdu ? urdu : undefined}>{title}</DialogTitle>
           <DialogDescription style={isUrdu ? urdu : undefined}>{description}</DialogDescription>
@@ -1332,7 +1332,7 @@ export default function StudentManagement() {
 
       {/* ═══ Deactivation Confirmation Dialog (ADMIN) ═══ */}
       <AlertDialog open={showDeactivateDialog} onOpenChange={setShowDeactivateDialog}>
-        <AlertDialogContent dir={dir} className="rounded-2xl max-w-lg">
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2" style={isUrdu ? urdu : undefined}>
               <Archive className="h-5 w-5 text-amber-600 dark:text-amber-400" />
@@ -1380,7 +1380,7 @@ export default function StudentManagement() {
 
       {/* ═══ Permanent Delete Confirmation Dialog (ADMIN) ═══ */}
       <AlertDialog open={showPermanentDeleteDialog} onOpenChange={setShowPermanentDeleteDialog}>
-        <AlertDialogContent dir={dir} className="rounded-2xl max-w-lg">
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-destructive" style={isUrdu ? urdu : undefined}>
               <AlertTriangle className="h-5 w-5" />
@@ -1469,7 +1469,7 @@ export default function StudentManagement() {
 
       {/* ═══ Student Profile Dialog ═══ */}
       <Dialog open={!!selectedStudentId} onOpenChange={(open) => { if (!open) setSelectedStudentId(null); }}>
-        <DialogContent dir={dir} className="sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl p-0 gap-0">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl p-0 gap-0">
           {/* Accessible title - visually hidden but required for a11y */}
           <DialogTitle className="sr-only" style={isUrdu ? urdu : undefined}>
             {studentDetail ? studentDetail.name : t("students.studentName")}
@@ -1966,7 +1966,7 @@ export default function StudentManagement() {
 
       {/* ── Transfer Class Dialog ── */}
       <Dialog open={showTransferDialog} onOpenChange={setShowTransferDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>{t("students.transferClass")}</DialogTitle>
             <DialogDescription style={isUrdu ? urdu : undefined}>

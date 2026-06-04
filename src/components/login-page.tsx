@@ -469,329 +469,7 @@ export default function LoginPage() {
 
   return (
     <>
-      {/* ══════ CSS Animations & Islamic Pattern ══════ */}
-      <style>{`
-        /* === Animated Gradient Background === */
-        /* gradientShift removed — uses global @keyframes gradient-shift from globals.css */
-
-        /* === Card Entrance === */
-        @keyframes cardEntrance {
-          from { opacity: 0; transform: translateY(20px) scale(0.98); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        /* === Fade In === */
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-
-        /* === Shimmer === */
-        /* shimmer removed — uses global @keyframes shimmer from globals.css */
-
-        /* === Logo Glow Pulse === */
-        @keyframes logoGlow {
-          0%, 100% {
-            filter: drop-shadow(0 0 6px oklch(0.75 0.15 160 / 0.3));
-            transform: scale(1);
-          }
-          50% {
-            filter: drop-shadow(0 0 20px oklch(0.75 0.15 160 / 0.6));
-            transform: scale(1.03);
-          }
-        }
-
-        /* === Floating Geometric Shapes === */
-        @keyframes float1 {
-          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.06; }
-          50% { transform: translateY(-30px) rotate(45deg); opacity: 0.12; }
-        }
-        @keyframes float2 {
-          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.05; }
-          50% { transform: translateY(-25px) rotate(-30deg); opacity: 0.10; }
-        }
-        @keyframes float3 {
-          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.04; }
-          50% { transform: translateY(-35px) rotate(60deg); opacity: 0.09; }
-        }
-
-        /* === Star Twinkle === */
-        @keyframes twinkle {
-          0%, 100% { opacity: 0.03; transform: scale(1); }
-          50% { opacity: 0.12; transform: scale(1.5); }
-        }
-
-        /* === Slide In from Right (errors) === */
-        @keyframes slideInRight {
-          from { opacity: 0; transform: translateX(20px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes slideInLeft {
-          from { opacity: 0; transform: translateX(-20px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-
-        /* === Section Entrance === */
-        @keyframes sectionEntrance {
-          from { opacity: 0; transform: translateY(12px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* === Step Line Fill === */
-        @keyframes lineFill {
-          from { width: 0; }
-          to { width: 100%; }
-        }
-
-        /* === Ripple Effect === */
-        @keyframes ripple {
-          0% { transform: scale(0); opacity: 0.35; }
-          100% { transform: scale(4); opacity: 0; }
-        }
-
-        /* === Spin Slow === */
-        @keyframes spinSlow {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-
-        /* === Input Micro-bounce === */
-        @keyframes inputBounce {
-          0% { transform: scale(1); }
-          50% { transform: scale(1.01); }
-          100% { transform: scale(1); }
-        }
-
-        /* === Tab Underline Slide === */
-        @keyframes tabUnderline {
-          from { transform: scaleX(0); }
-          to { transform: scaleX(1); }
-        }
-
-        .card-animate {
-          animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .fade-animate {
-          animation: fadeIn 0.35s ease-out forwards;
-        }
-        .section-animate {
-          animation: sectionEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .logo-glow {
-          animation: logoGlow 3s ease-in-out infinite;
-        }
-
-        /* Error slide animation */
-        .error-slide-rtl {
-          animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .error-slide-ltr {
-          animation: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* Floating shapes */
-        .geo-float-1 { animation: float1 8s ease-in-out infinite; }
-        .geo-float-2 { animation: float2 10s ease-in-out infinite 1s; }
-        .geo-float-3 { animation: float3 12s ease-in-out infinite 2s; }
-        .geo-float-4 { animation: float1 9s ease-in-out infinite 3s; }
-        .geo-float-5 { animation: float2 11s ease-in-out infinite 4s; }
-
-        /* Stars */
-        .star-1 { animation: twinkle 3s ease-in-out infinite; }
-        .star-2 { animation: twinkle 4s ease-in-out infinite 0.5s; }
-        .star-3 { animation: twinkle 3.5s ease-in-out infinite 1s; }
-        .star-4 { animation: twinkle 5s ease-in-out infinite 1.5s; }
-        .star-5 { animation: twinkle 4.5s ease-in-out infinite 2s; }
-        .star-6 { animation: twinkle 3.8s ease-in-out infinite 2.5s; }
-        .star-7 { animation: twinkle 4.2s ease-in-out infinite 3s; }
-        .star-8 { animation: twinkle 5.5s ease-in-out infinite 0.8s; }
-
-        /* Islamic pattern */
-        .islamic-pattern {
-          background-image:
-            linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
-            linear-gradient(150deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
-            linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
-            linear-gradient(150deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
-            linear-gradient(60deg, oklch(0.55 0.15 160 / 0.04) 25%, transparent 25.5%, transparent 75%, oklch(0.55 0.15 160 / 0.04) 75%, oklch(0.55 0.15 160 / 0.04)),
-            linear-gradient(60deg, oklch(0.55 0.15 160 / 0.04) 25%, transparent 25.5%, transparent 75%, oklch(0.55 0.15 160 / 0.04) 75%, oklch(0.55 0.15 160 / 0.04));
-          background-size: 80px 140px;
-          background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
-        }
-
-        /* Input focus with emerald glow */
-        .input-glow {
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .input-glow:focus {
-          box-shadow: 0 0 0 3px oklch(0.42 0.13 160 / 0.15), 0 0 20px oklch(0.42 0.13 160 / 0.08);
-          border-color: oklch(0.42 0.13 160 / 0.6);
-          animation: inputBounce 0.2s ease-out;
-        }
-
-        /* Role card with gradient border */
-        .role-card-enhanced {
-          transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-          position: relative;
-          overflow: hidden;
-        }
-        .role-card-enhanced::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          border-radius: inherit;
-          padding: 2px;
-          background: linear-gradient(135deg, oklch(0.42 0.13 160 / 0.2), oklch(0.55 0.15 240 / 0.2));
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          pointer-events: none;
-          transition: opacity 0.3s;
-          opacity: 0;
-        }
-        .role-card-enhanced:hover::before {
-          opacity: 1;
-        }
-        .role-card-enhanced:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 12px 30px oklch(0.42 0.13 160 / 0.12);
-        }
-
-        /* Button gradient hover */
-        .btn-gradient {
-          position: relative;
-          overflow: hidden;
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .btn-gradient::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(135deg, oklch(0.48 0.14 155), oklch(0.55 0.15 150));
-          opacity: 0;
-          transition: opacity 0.3s;
-        }
-        .btn-gradient:hover:not(:disabled)::before {
-          opacity: 1;
-        }
-        .btn-gradient:hover:not(:disabled) {
-          transform: translateY(-1px);
-          box-shadow: 0 8px 25px oklch(0.42 0.13 160 / 0.35);
-        }
-        .btn-gradient:active:not(:disabled) {
-          transform: translateY(0);
-        }
-        .btn-gradient > * {
-          position: relative;
-          z-index: 1;
-        }
-
-        /* Ripple */
-        .ripple-container {
-          position: absolute;
-          inset: 0;
-          overflow: hidden;
-          border-radius: inherit;
-          pointer-events: none;
-        }
-        .ripple-circle {
-          position: absolute;
-          width: 20px;
-          height: 20px;
-          border-radius: 50%;
-          background: oklch(1 0 0 / 0.3);
-          animation: ripple 0.6s ease-out forwards;
-          transform: translate(-50%, -50%);
-        }
-
-        /* Spinner elegant */
-        .spinner-elegant {
-          animation: shimmer 1.5s infinite;
-          background: linear-gradient(90deg, transparent 0%, oklch(0.42 0.13 160 / 0.08) 50%, transparent 100%);
-          background-size: 200% 100%;
-        }
-
-        /* Floating label */
-        .floating-label-group {
-          position: relative;
-        }
-        .floating-label-group input:focus ~ .floating-label,
-        .floating-label-group input:not(:placeholder-shown) ~ .floating-label {
-          transform: translateY(-50%) scale(0.85);
-          top: 0;
-          background: oklch(1 0 0);
-          padding: 0 6px;
-          color: oklch(0.42 0.13 160);
-        }
-
-        .dark .floating-label-group input:focus ~ .floating-label,
-        .dark .floating-label-group input:not(:placeholder-shown) ~ .floating-label {
-          background: oklch(0.18 0.008 160);
-          color: oklch(0.58 0.15 160);
-        }
-
-        /* Tab animated underline */
-        .tab-enhanced {
-          position: relative;
-          transition: all 0.3s;
-        }
-        .tab-enhanced[data-state="active"]::after {
-          content: '';
-          position: absolute;
-          bottom: -1px;
-          left: 10%;
-          right: 10%;
-          height: 3px;
-          background: linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155));
-          border-radius: 3px;
-          animation: tabUnderline 0.3s ease-out forwards;
-        }
-
-        /* Custom scrollbar */
-        .custom-scroll::-webkit-scrollbar {
-          width: 4px;
-        }
-        .custom-scroll::-webkit-scrollbar-track {
-          background: transparent;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-          background: oklch(0.80 0.05 160);
-          border-radius: 4px;
-        }
-
-        /* Back button hover */
-        .back-btn {
-          transition: all 0.2s;
-        }
-        .back-btn:hover {
-          color: oklch(0.42 0.13 160) !important;
-        }
-        .dark .back-btn:hover {
-          color: oklch(0.65 0.15 160) !important;
-        }
-
-        /* Dashed button hover */
-        .dashed-btn {
-          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .dashed-btn:hover {
-          transform: translateY(-1px);
-        }
-
-        /* Step indicator CSS custom properties for dark mode */
-        :root {
-          --step-inactive-bg: oklch(0.93 0.01 160);
-          --step-inactive-text: oklch(0.55 0.02 160);
-          --step-inactive-label: oklch(0.65 0.02 160);
-          --step-connector-bg: oklch(0.90 0.01 160);
-        }
-        .dark {
-          --step-inactive-bg: oklch(0.30 0.02 160);
-          --step-inactive-text: oklch(0.55 0.05 160);
-          --step-inactive-label: oklch(0.60 0.05 160);
-          --step-connector-bg: oklch(0.25 0.02 160);
-        }
-      `}</style>
+      {/* Login page CSS animations and styles moved to globals.css for caching & bundle size reduction */}
 
       <div
         className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
@@ -893,14 +571,14 @@ export default function LoginPage() {
           <div className="star-8 absolute" style={{ top: "20%", left: "50%", width: "2px", height: "2px", borderRadius: "50%", background: "oklch(0.80 0.12 155 / 0.3)" }} />
         </div>
 
-        <div className="w-full max-w-md relative z-10">
+        <div className="w-full max-w-[95vw] sm:max-w-md relative z-10">
           {/* ══════ HEADER WITH ANIMATED LOGO ══════ */}
           <div className="text-center mb-8 fade-animate">
             {/* App Logo with glow */}
             <div className="flex justify-center mb-4">
               <div className="logo-glow relative">
                 <div
-                  className="w-20 h-20 rounded-2xl flex items-center justify-center p-1"
+                  className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl flex items-center justify-center p-1.5"
                   style={{
                     background: "linear-gradient(135deg, oklch(0.42 0.13 160 / 0.15), oklch(0.55 0.15 155 / 0.10))",
                     border: "1.5px solid oklch(0.75 0.12 160 / 0.25)",
@@ -970,7 +648,7 @@ export default function LoginPage() {
 
             {/* ═══ STEP INDICATOR ═══ */}
             {!registrationSuccess && step !== "admin" && step !== "mumtahin" && (
-              <div className="px-6 pt-5 pb-1 section-animate">
+              <div className="px-3 sm:px-6 pt-3 sm:pt-5 pb-1 section-animate">
                 <div className="flex items-center justify-center gap-0">
                   {/* Step 1 */}
                   <div className="flex items-center gap-1.5">
@@ -1007,7 +685,7 @@ export default function LoginPage() {
                   </div>
 
                   {/* Connector 1→2 */}
-                  <div className="mx-1 relative" style={{ width: "40px", height: "3px" }}>
+                  <div className="mx-0.5 sm:mx-1 relative" style={{ width: "28px", height: "3px" }}>
                     <div
                       className="absolute inset-0 rounded-full"
                       style={{ background: "var(--step-connector-bg)" }}
@@ -1057,7 +735,7 @@ export default function LoginPage() {
                   </div>
 
                   {/* Connector 2→3 */}
-                  <div className="mx-1 relative" style={{ width: "40px", height: "3px" }}>
+                  <div className="mx-0.5 sm:mx-1 relative" style={{ width: "28px", height: "3px" }}>
                     <div
                       className="absolute inset-0 rounded-full"
                       style={{ background: "var(--step-connector-bg)" }}
@@ -1105,7 +783,7 @@ export default function LoginPage() {
 
             {registrationSuccess ? (
               /* ═══ REGISTRATION SUCCESS ═══ */
-              <CardContent className="pt-8 pb-8 text-center space-y-6 section-animate">
+              <CardContent className="px-3 sm:px-6 pt-8 pb-8 text-center space-y-6 section-animate">
                 <div className="flex justify-center">
                   <div
                     className="rounded-2xl flex items-center justify-center logo-glow"
@@ -1156,7 +834,7 @@ export default function LoginPage() {
                   href="https://wa.me/923394115114"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] text-white font-medium text-sm hover:bg-[#20BD5A] transition-all shadow-md shadow-[#25D366]/20 hover:shadow-lg hover:shadow-[#25D366]/30 hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-4 sm:px-6 py-3 rounded-xl bg-[#25D366] text-white font-medium text-sm hover:bg-[#20BD5A] transition-all shadow-md shadow-[#25D366]/20 hover:shadow-lg hover:shadow-[#25D366]/30 hover:-translate-y-0.5"
                   dir={dir}
                   style={isUrdu ? urdu : undefined}
                 >
@@ -1191,7 +869,7 @@ export default function LoginPage() {
                 {/* ═══ STEP 1: INSTITUTION LOGIN ═══ */}
                 {step === "institution" && (
                   <Tabs value={regTab} onValueChange={setRegTab} className="w-full">
-                    <div className="px-6 pt-3">
+                    <div className="px-3 sm:px-6 pt-3">
                       <TabsList
                         className="w-full h-12 rounded-xl p-1 relative"
                         style={{ background: "oklch(0.96 0.01 160)" }}
@@ -1222,7 +900,7 @@ export default function LoginPage() {
                     {/* Institution Login Tab */}
                     <TabsContent value="login">
                       <form onSubmit={handleInstitutionLogin}>
-                        <CardContent className="space-y-4 pt-4 section-animate">
+                        <CardContent className="space-y-4 px-3 sm:px-6 pt-4 section-animate">
                           <CardDescription className="text-center text-sm" dir={dir} style={isUrdu ? urdu : undefined}>
                             {t("login.enterInstitutionCredentials")}
                           </CardDescription>
@@ -1425,7 +1103,7 @@ export default function LoginPage() {
                     {/* Registration Tab */}
                     <TabsContent value="register">
                       <form onSubmit={handleRegister}>
-                        <CardContent className="space-y-5 pt-4 section-animate">
+                        <CardContent className="space-y-5 px-3 sm:px-6 pt-4 section-animate">
                           <CardDescription className="text-center text-sm" dir={dir} style={isUrdu ? urdu : undefined}>
                             {t("login.registerTitle")}
                           </CardDescription>
@@ -1718,7 +1396,7 @@ export default function LoginPage() {
                 {/* ═══ ADMIN LOGIN ═══ */}
                 {step === "admin" && (
                   <form onSubmit={handleAdminLogin}>
-                    <CardContent className="space-y-5 pt-6 section-animate">
+                    <CardContent className="space-y-5 px-3 sm:px-6 pt-6 section-animate">
                       {/* Back button */}
                       <button
                         type="button"
@@ -1863,7 +1541,7 @@ export default function LoginPage() {
                 {/* ═══ MUMTAHIN (EXAMINER) LOGIN ═══ */}
                 {step === "mumtahin" && (
                   <form onSubmit={handleMumtahinLogin}>
-                    <CardContent className="space-y-5 pt-6 section-animate">
+                    <CardContent className="space-y-5 px-3 sm:px-6 pt-6 section-animate">
                       {/* Back button */}
                       <button
                         type="button"
@@ -2026,7 +1704,7 @@ export default function LoginPage() {
 
                 {/* ═══ STEP 2: ROLE SELECTION ═══ */}
                 {step === "role" && (
-                  <CardContent className="pt-5 pb-6 space-y-5 section-animate">
+                  <CardContent className="px-3 sm:px-6 pt-5 pb-6 space-y-5 section-animate">
                     {/* Back button */}
                     <button
                       type="button"
@@ -2231,7 +1909,7 @@ export default function LoginPage() {
                 {/* ═══ STEP 3: INDIVIDUAL LOGIN ═══ */}
                 {step === "individual" && (
                   <form onSubmit={handleIndividualLogin}>
-                    <CardContent className="space-y-4 pt-5 section-animate">
+                    <CardContent className="space-y-4 px-3 sm:px-6 pt-5 section-animate">
                       {/* Back button */}
                       <button
                         type="button"

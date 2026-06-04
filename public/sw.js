@@ -5,10 +5,8 @@ const STATIC_ASSETS = [
   '/',
   '/manifest.json',
   '/logo.png',
-  '/logo.svg',
   '/icon-192x192.png',
   '/icon-512x512.png',
-  '/apple-touch-icon.png',
 ];
 
 // Install event — cache static assets

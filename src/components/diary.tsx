@@ -120,14 +120,14 @@ function QualityToggle({
     { key: "KAMZOR", label: t("diary.kamzor"), activeClass: "bg-red-500 text-white shadow-md shadow-red-500/30 scale-105", inactiveClass: "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-800/30" },
   ];
   return (
-    <div className="flex gap-2" style={isUrdu ? urdu : undefined}>
+    <div className="flex flex-wrap gap-2" style={isUrdu ? urdu : undefined}>
       {options.map((opt) => (
         <button
           key={opt.key}
           type="button"
           disabled={disabled}
           onClick={() => onChange(opt.key)}
-          className={`px-4 py-2.5 text-sm rounded-xl font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
+          className={`px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm rounded-xl font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${
             value === opt.key ? opt.activeClass : opt.inactiveClass
           }`}
         >
@@ -603,7 +603,7 @@ export default function DailyDiary() {
       <Card className="border-0 shadow-md shadow-black/[0.04] dark:shadow-black/20 bg-card rounded-2xl overflow-hidden">
         <CardContent className="p-4">
           <div className="flex flex-wrap gap-4 items-end">
-            <div className="space-y-1.5 min-w-[180px]">
+            <div className="space-y-1.5 min-w-0 sm:min-w-[180px]">
               <Label style={isUrdu ? urdu : undefined} className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5">
                 <CalendarDays className="h-3.5 w-3.5 text-primary" />{t("diary.date")}
               </Label>
@@ -613,7 +613,7 @@ export default function DailyDiary() {
                 <span className="text-xs text-muted-foreground whitespace-nowrap" style={isUrdu ? urdu : undefined}>{formatDate(selectedDate, t, locale)}</span>
               </div>
             </div>
-            <div className="space-y-1.5 min-w-[180px]">
+            <div className="space-y-1.5 min-w-0 sm:min-w-[180px]">
               <Label style={isUrdu ? urdu : undefined} className="text-xs font-semibold text-foreground/80">{t("diary.class")}</Label>
               <Select value={selectedClassId} onValueChange={setSelectedClassId}>
                 <SelectTrigger className="h-10 rounded-xl" style={isUrdu ? urdu : undefined}><SelectValue placeholder={t("diary.class")} /></SelectTrigger>
@@ -705,7 +705,7 @@ export default function DailyDiary() {
           </div>
 
           {/* ── Student Name Boxes ── */}
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-2 sm:gap-2.5">
             {presentEntries.map((entry, idx) => {
               const status = getBoxStatus(entry);
               const style = BOX_STYLES[status];
@@ -757,9 +757,9 @@ export default function DailyDiary() {
             <Card className="border-2 border-primary/20 shadow-lg shadow-primary/5 dark:shadow-primary/10 bg-card rounded-2xl overflow-hidden">
               {/* Emerald Accent Bar (RTL-aware) */}
               <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-emerald-400 to-emerald-300 dark:from-emerald-600 dark:via-emerald-500 dark:to-emerald-400" />
-              <CardContent className="p-5 space-y-5">
+              <CardContent className="p-3 sm:p-5 space-y-4 sm:space-y-5">
                 {/* ── Student Name + Navigation ── */}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
                       <BookMarked className="h-4 w-4 text-primary" />
@@ -774,12 +774,12 @@ export default function DailyDiary() {
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold text-primary" dir="ltr">{selectedIndex + 1}/{presentEntries.length}</span>
                     <button type="button" disabled={selectedIndex <= 0} onClick={goPrev}
-                      className="flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-30 transition-all"
+                      className="flex items-center justify-center h-9 min-w-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-30 transition-all"
                       style={isUrdu ? urdu : undefined}>
                       {t("diary.previousStudent")}
                     </button>
                     <button type="button" disabled={selectedIndex >= presentEntries.length - 1} onClick={goNext}
-                      className="flex items-center justify-center px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-30 transition-all"
+                      className="flex items-center justify-center h-9 min-w-[44px] px-3 py-1.5 rounded-lg text-xs font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-30 transition-all"
                       style={isUrdu ? urdu : undefined}>
                       {t("diary.nextStudent")}
                     </button>
@@ -1103,7 +1103,7 @@ export default function DailyDiary() {
 
       {/* ── Save Confirmation ── */}
       <AlertDialog open={showSaveConfirm} onOpenChange={setShowSaveConfirm}>
-        <AlertDialogContent dir={dir}>
+        <AlertDialogContent dir={dir} className="max-w-[95vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle style={isUrdu ? urdu : undefined}>{t("common.save")}</AlertDialogTitle>
             <AlertDialogDescription style={isUrdu ? urdu : undefined}>

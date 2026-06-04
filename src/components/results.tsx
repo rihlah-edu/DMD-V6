@@ -1226,7 +1226,7 @@ export default function Results() {
         ];
 
         return (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {stats.map((stat) => (
               <Card key={stat.label} className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-all duration-200">
                 <CardContent className="p-4 flex items-center gap-3">

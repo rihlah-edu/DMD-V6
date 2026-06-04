@@ -247,7 +247,7 @@ export function HifzProgressDetail({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl p-0" dir={dir}>
+      <DialogContent className="max-w-[95vw] sm:max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl p-0" dir={dir}>
         <DialogHeader className="sr-only">
           <DialogTitle>{t("progress.hifzProgress")}</DialogTitle>
           <DialogDescription>{t("progress.detailDescription")}</DialogDescription>
@@ -289,7 +289,7 @@ export function HifzProgressDetail({
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 px-4 sm:px-5 py-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 px-4 sm:px-5 py-4">
           <div className="text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
               <div className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />

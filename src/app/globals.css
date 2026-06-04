@@ -218,29 +218,6 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   MODERN CARD STYLES — Soft shadows, clean borders
-   ═══════════════════════════════════════════════════════════════ */
-.modern-card {
-  border: 1px solid oklch(0.92 0.005 160);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px oklch(0 0 0 / 0.03), 0 1px 2px oklch(0 0 0 / 0.04);
-  transition: box-shadow 0.25s ease, transform 0.25s ease;
-}
-
-.modern-card:hover {
-  box-shadow: 0 4px 16px oklch(0 0 0 / 0.06), 0 2px 6px oklch(0 0 0 / 0.03);
-}
-
-.dark .modern-card {
-  border-color: oklch(1 0 0 / 6%);
-  box-shadow: 0 1px 3px oklch(0 0 0 / 0.2), 0 1px 2px oklch(0 0 0 / 0.15);
-}
-
-.dark .modern-card:hover {
-  box-shadow: 0 4px 16px oklch(0 0 0 / 0.3), 0 2px 6px oklch(0 0 0 / 0.2);
-}
-
-/* ═══════════════════════════════════════════════════════════════
    STAT CARD GRADIENTS — Subtle, sophisticated
    ═══════════════════════════════════════════════════════════════ */
 .stat-card-emerald {
@@ -317,18 +294,20 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   GLASS EFFECT — Frosted glass morphism
+   GLASS EFFECT — Frosted glass morphism (consolidated with border)
    ═══════════════════════════════════════════════════════════════ */
 .glass {
   background: oklch(1 0 0 / 0.75);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid oklch(1 0 0 / 0.18);
 }
 
 .dark .glass {
   background: oklch(0.20 0.01 160 / 0.82);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid oklch(1 0 0 / 0.14);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -344,13 +323,6 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   SMOOTH TRANSITIONS
-   ═══════════════════════════════════════════════════════════════ */
-.transition-smooth {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* ═══════════════════════════════════════════════════════════════
    SHIMMER ANIMATION — Premium loading effect
    ═══════════════════════════════════════════════════════════════ */
 @keyframes shimmer {
@@ -362,30 +334,6 @@
   background: linear-gradient(90deg, oklch(0.78 0.14 55) 0%, oklch(0.88 0.18 50) 50%, oklch(0.78 0.14 55) 100%);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   PULSE DOT — Live indicator
-   ═══════════════════════════════════════════════════════════════ */
-@keyframes pulse-dot {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.3); opacity: 0.6; }
-}
-
-.pulse-dot {
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   FLOAT ANIMATION — Subtle floating effect
-   ═══════════════════════════════════════════════════════════════ */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-.float-animation {
-  animation: float 3s ease-in-out infinite;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -417,19 +365,6 @@ table tbody tr {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   RESPONSIVE SIDEBAR — Mobile overlay
-   ═══════════════════════════════════════════════════════════════ */
-@media (max-width: 768px) {
-  .sidebar-mobile-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    z-index: 40;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
    PRINT STYLES
    ═══════════════════════════════════════════════════════════════ */
 @media print {
@@ -451,18 +386,6 @@ table tbody tr {
 @keyframes rotate-slow {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   SHIMMER SLIDE — Premium banner overlay
-   ═══════════════════════════════════════════════════════════════ */
-@keyframes shimmer-slide {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.shimmer-slide {
-  animation: shimmer-slide 3s ease-in-out infinite;
 }
 
 .rotate-slow {
@@ -507,21 +430,6 @@ input:focus, textarea:focus, select:focus {
   gap: 0.75rem;
 }
 
-.section-header-icon {
-  display: flex;
-  height: 2.5rem;
-  width: 2.5rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.75rem;
-  background: oklch(0.42 0.13 160 / 8%);
-  flex-shrink: 0;
-}
-
-.dark .section-header-icon {
-  background: oklch(0.60 0.16 160 / 20%);
-}
-
 /* ═══════════════════════════════════════════════════════════════
    CUSTOM SCROLLBAR — For modals and about sections
    ═══════════════════════════════════════════════════════════════ */
@@ -560,51 +468,6 @@ input:focus, textarea:focus, select:focus {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
-}
-
-@supports (padding: max(0px)) {
-  .standalone-safe {
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   ENHANCED MICRO-INTERACTIONS
-   ═══════════════════════════════════════════════════════════════ */
-
-/* Card hover lift effect */
-.card-hover-lift {
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.card-hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px -5px oklch(0 0 0 / 0.1),
-              0 4px 10px -4px oklch(0 0 0 / 0.06);
-}
-
-.dark .card-hover-lift:hover {
-  box-shadow: 0 8px 25px -5px oklch(0 0 0 / 0.3),
-              0 4px 10px -4px oklch(0 0 0 / 0.2);
-}
-
-/* Icon scale on hover */
-.icon-scale-hover {
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.icon-scale-hover:hover {
-  transform: scale(1.15);
-}
-
-/* Press effect for buttons */
-.press-effect {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.press-effect:active {
-  transform: scale(0.97);
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -867,15 +730,6 @@ input:focus, textarea:focus, select:focus {
   border: 1px solid oklch(1 0 0 / 0.20);
 }
 
-/* Add border accent to existing .glass */
-.glass {
-  border: 1px solid oklch(1 0 0 / 0.18);
-}
-
-.dark .glass {
-  border: 1px solid oklch(1 0 0 / 0.14);
-}
-
 /* ═══════════════════════════════════════════════════════════════
    GRADIENT TEXT — Emerald & Amber variants
    ═══════════════════════════════════════════════════════════════ */
@@ -908,99 +762,6 @@ input:focus, textarea:focus, select:focus {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   SMOOTH SCROLL — Custom scrollbar for scrollable areas
-   ═══════════════════════════════════════════════════════════════ */
-.smooth-scroll {
-  scroll-behavior: smooth;
-}
-
-.smooth-scroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-.smooth-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.smooth-scroll::-webkit-scrollbar-thumb {
-  background: oklch(0.78 0.02 160);
-  border-radius: 100px;
-}
-
-.smooth-scroll::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.55 0.05 160);
-}
-
-.dark .smooth-scroll::-webkit-scrollbar-thumb {
-  background: oklch(0.35 0.02 160);
-}
-
-.dark .smooth-scroll::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.5 0.05 160);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   MICRO-INTERACTION UTILITIES — Bounce & Lift
-   ═══════════════════════════════════════════════════════════════ */
-.micro-bounce {
-  transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.micro-bounce:active {
-  transform: scale(0.97);
-}
-
-.micro-lift {
-  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.micro-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px oklch(0 0 0 / 0.08);
-}
-
-.dark .micro-lift:hover {
-  box-shadow: 0 4px 12px oklch(0 0 0 / 0.3);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   SECTION DIVIDER — Gradient line separator
-   ═══════════════════════════════════════════════════════════════ */
-.section-divider {
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(to left, transparent, oklch(0.42 0.13 160 / 0.3), transparent);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   FOCUS RING — Emerald accent for interactive elements
-   ═══════════════════════════════════════════════════════════════ */
-.focus-ring-emerald:focus-visible {
-  outline: 2px solid oklch(0.42 0.13 160 / 0.5);
-  outline-offset: 2px;
-}
-
-.dark .focus-ring-emerald:focus-visible {
-  outline-color: oklch(0.60 0.16 160 / 0.5);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   SKELETON SHIMMER — Loading skeleton with emerald tint
-   ═══════════════════════════════════════════════════════════════ */
-/* Note: @keyframes shimmer already defined above — reused here */
-.skeleton-shimmer {
-  background: linear-gradient(90deg, transparent 25%, oklch(0.42 0.13 160 / 0.06) 50%, transparent 75%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-.dark .skeleton-shimmer {
-  background: linear-gradient(90deg, transparent 25%, oklch(0.60 0.16 160 / 0.10) 50%, transparent 75%);
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-/* ═══════════════════════════════════════════════════════════════
    STAT CARD TEAL & CYAN — Dashboard color harmony
    ═══════════════════════════════════════════════════════════════ */
 .stat-card-teal {
@@ -1017,23 +778,6 @@ input:focus, textarea:focus, select:focus {
 
 .dark .stat-card-cyan {
   background: linear-gradient(145deg, oklch(0.21 0.018 195) 0%, oklch(0.175 0.028 195) 100%);
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   BAR GROW ANIMATION — Weekly trend chart bars
-   ═══════════════════════════════════════════════════════════════ */
-@keyframes barGrow {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-.trend-bar-grow {
-  transform-origin: bottom;
-  animation: barGrow 0.8s ease-out forwards;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1065,79 +809,6 @@ input:focus, textarea:focus, select:focus {
   border-radius: inherit;
 }
 
-/* ═══════════════════════════════════════════════════════════════
-   PARAH GRID — Quran memorization tracker
-   ═══════════════════════════════════════════════════════════════ */
-.parah-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
-  gap: 6px;
-}
-
-.parah-cell {
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  transition: all 0.2s ease;
-  cursor: default;
-  border: 1.5px solid transparent;
-}
-
-.parah-cell:hover {
-  transform: scale(1.15);
-  z-index: 1;
-}
-
-.parah-completed {
-  background: linear-gradient(135deg, #059669, #10b981);
-  color: white;
-  border-color: #047857;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
-}
-
-.parah-in-progress {
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  color: white;
-  border-color: #d97706;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-}
-
-.parah-not-started {
-  background: var(--muted);
-  color: var(--muted-foreground);
-  border-color: var(--border);
-  opacity: 0.6;
-}
-
-.dark .parah-completed {
-  background: linear-gradient(135deg, #047857, #059669);
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);
-}
-
-.dark .parah-in-progress {
-  background: linear-gradient(135deg, #d97706, #f59e0b);
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
-}
-
-.dark .parah-not-started {
-  opacity: 0.4;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   STREAK FIRE — Streak fire animation
-   ═══════════════════════════════════════════════════════════════ */
-@keyframes fireGlow {
-  0%, 100% { filter: drop-shadow(0 0 4px rgba(251, 146, 60, 0.6)); }
-  50% { filter: drop-shadow(0 0 12px rgba(251, 146, 60, 0.9)); }
-}
-
-.streak-fire {
-  animation: fireGlow 1.5s ease-in-out infinite;
-}
 
 /* ═══════════════════════════════════════════════════════════════
    SECTION REVEAL — Section reveal animation
@@ -1149,23 +820,6 @@ input:focus, textarea:focus, select:focus {
 
 .section-reveal {
   animation: sectionReveal 0.4s ease-out forwards;
-}
-
-/* ═══════════════════════════════════════════════════════════════
-   GRADIENT TEXT — Emerald & Amber text utilities
-   ═══════════════════════════════════════════════════════════════ */
-.gradient-text-emerald {
-  background: linear-gradient(135deg, #059669, #10b981);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-amber {
-  background: linear-gradient(135deg, #d97706, #f59e0b);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1331,4 +985,326 @@ input:focus, textarea:focus, select:focus {
 
 .dark .report-school-badge {
   background: oklch(0.58 0.15 160 / 15%);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOGIN PAGE ANIMATIONS & STYLES — Moved from inline <style>
+   These were previously embedded as a JS string in login-page.tsx,
+   adding ~8KB to every render. Now they're cached by the browser.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* === Card Entrance === */
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* === Fade In === */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* === Logo Glow Pulse === */
+@keyframes logoGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px oklch(0.75 0.15 160 / 0.3));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px oklch(0.75 0.15 160 / 0.6));
+    transform: scale(1.03);
+  }
+}
+
+/* === Floating Geometric Shapes === */
+@keyframes float1 {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.06; }
+  50% { transform: translateY(-30px) rotate(45deg); opacity: 0.12; }
+}
+@keyframes float2 {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.05; }
+  50% { transform: translateY(-25px) rotate(-30deg); opacity: 0.10; }
+}
+@keyframes float3 {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.04; }
+  50% { transform: translateY(-35px) rotate(60deg); opacity: 0.09; }
+}
+
+/* === Star Twinkle === */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.03; transform: scale(1); }
+  50% { opacity: 0.12; transform: scale(1.5); }
+}
+
+/* === Slide In (errors) === */
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* === Section Entrance === */
+@keyframes sectionEntrance {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === Step Line Fill === */
+@keyframes lineFill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* === Ripple Effect === */
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.35; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* === Spin Slow === */
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* === Input Micro-bounce === */
+@keyframes inputBounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.01); }
+  100% { transform: scale(1); }
+}
+
+/* === Tab Underline Slide === */
+@keyframes tabUnderline {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* === Login animation classes === */
+.card-animate {
+  animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.fade-animate {
+  animation: fadeIn 0.35s ease-out forwards;
+}
+.section-animate {
+  animation: sectionEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.logo-glow {
+  animation: logoGlow 3s ease-in-out infinite;
+}
+
+/* Error slide animation */
+.error-slide-rtl {
+  animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.error-slide-ltr {
+  animation: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Floating shapes */
+.geo-float-1 { animation: float1 8s ease-in-out infinite; }
+.geo-float-2 { animation: float2 10s ease-in-out infinite 1s; }
+.geo-float-3 { animation: float3 12s ease-in-out infinite 2s; }
+.geo-float-4 { animation: float1 9s ease-in-out infinite 3s; }
+.geo-float-5 { animation: float2 11s ease-in-out infinite 4s; }
+
+/* Stars */
+.star-1 { animation: twinkle 3s ease-in-out infinite; }
+.star-2 { animation: twinkle 4s ease-in-out infinite 0.5s; }
+.star-3 { animation: twinkle 3.5s ease-in-out infinite 1s; }
+.star-4 { animation: twinkle 5s ease-in-out infinite 1.5s; }
+.star-5 { animation: twinkle 4.5s ease-in-out infinite 2s; }
+.star-6 { animation: twinkle 3.8s ease-in-out infinite 2.5s; }
+.star-7 { animation: twinkle 4.2s ease-in-out infinite 3s; }
+.star-8 { animation: twinkle 5.5s ease-in-out infinite 0.8s; }
+
+/* Islamic pattern */
+.islamic-pattern {
+  background-image:
+    linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+    linear-gradient(150deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+    linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+    linear-gradient(150deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
+    linear-gradient(60deg, oklch(0.55 0.15 160 / 0.04) 25%, transparent 25.5%, transparent 75%, oklch(0.55 0.15 160 / 0.04) 75%, oklch(0.55 0.15 160 / 0.04)),
+    linear-gradient(60deg, oklch(0.55 0.15 160 / 0.04) 25%, transparent 25.5%, transparent 75%, oklch(0.55 0.15 160 / 0.04) 75%, oklch(0.55 0.15 160 / 0.04));
+  background-size: 80px 140px;
+  background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
+}
+
+/* Input focus with emerald glow */
+.input-glow {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.input-glow:focus {
+  box-shadow: 0 0 0 3px oklch(0.42 0.13 160 / 0.15), 0 0 20px oklch(0.42 0.13 160 / 0.08);
+  border-color: oklch(0.42 0.13 160 / 0.6);
+  animation: inputBounce 0.2s ease-out;
+}
+
+/* Role card with gradient border */
+.role-card-enhanced {
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.role-card-enhanced::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, oklch(0.42 0.13 160 / 0.2), oklch(0.55 0.15 240 / 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  opacity: 0;
+}
+.role-card-enhanced:hover::before {
+  opacity: 1;
+}
+.role-card-enhanced:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px oklch(0.42 0.13 160 / 0.12);
+}
+
+/* Button gradient hover */
+.btn-gradient {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, oklch(0.48 0.14 155), oklch(0.55 0.15 150));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.btn-gradient:hover:not(:disabled)::before {
+  opacity: 1;
+}
+.btn-gradient:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px oklch(0.42 0.13 160 / 0.35);
+}
+.btn-gradient:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-gradient > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ripple */
+.ripple-container {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ripple-circle {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: oklch(1 0 0 / 0.3);
+  animation: ripple 0.6s ease-out forwards;
+  transform: translate(-50%, -50%);
+}
+
+/* Spinner elegant */
+.spinner-elegant {
+  animation: shimmer 1.5s infinite;
+  background: linear-gradient(90deg, transparent 0%, oklch(0.42 0.13 160 / 0.08) 50%, transparent 100%);
+  background-size: 200% 100%;
+}
+
+/* Floating label */
+.floating-label-group {
+  position: relative;
+}
+.floating-label-group input:focus ~ .floating-label,
+.floating-label-group input:not(:placeholder-shown) ~ .floating-label {
+  transform: translateY(-50%) scale(0.85);
+  top: 0;
+  background: oklch(1 0 0);
+  padding: 0 6px;
+  color: oklch(0.42 0.13 160);
+}
+
+.dark .floating-label-group input:focus ~ .floating-label,
+.dark .floating-label-group input:not(:placeholder-shown) ~ .floating-label {
+  background: oklch(0.18 0.008 160);
+  color: oklch(0.58 0.15 160);
+}
+
+/* Tab animated underline */
+.tab-enhanced {
+  position: relative;
+  transition: all 0.3s;
+}
+.tab-enhanced[data-state="active"]::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 10%;
+  right: 10%;
+  height: 3px;
+  background: linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155));
+  border-radius: 3px;
+  animation: tabUnderline 0.3s ease-out forwards;
+}
+
+/* Back button hover */
+.back-btn {
+  transition: all 0.2s;
+}
+.back-btn:hover {
+  color: oklch(0.42 0.13 160) !important;
+}
+.dark .back-btn:hover {
+  color: oklch(0.65 0.15 160) !important;
+}
+
+/* Dashed button hover */
+.dashed-btn {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.dashed-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Custom scrollbar (thin variant for login) */
+.custom-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: oklch(0.80 0.05 160);
+  border-radius: 4px;
+}
+
+/* Step indicator CSS custom properties */
+:root {
+  --step-inactive-bg: oklch(0.93 0.01 160);
+  --step-inactive-text: oklch(0.55 0.02 160);
+  --step-inactive-label: oklch(0.65 0.02 160);
+  --step-connector-bg: oklch(0.90 0.01 160);
+}
+.dark {
+  --step-inactive-bg: oklch(0.30 0.02 160);
+  --step-inactive-text: oklch(0.55 0.05 160);
+  --step-inactive-label: oklch(0.60 0.05 160);
+  --step-connector-bg: oklch(0.25 0.02 160);
 }

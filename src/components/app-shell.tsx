@@ -211,7 +211,7 @@ function QuickControls() {
       {/* Dark Mode Toggle */}
       <button
         onClick={handleDarkModeToggle}
-        className="flex items-center justify-center h-8 w-8 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all duration-200 dark:bg-muted/30 dark:hover:bg-muted/60"
+        className="flex items-center justify-center h-9 w-9 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all duration-200 dark:bg-muted/30 dark:hover:bg-muted/60"
         aria-label={t("settings.darkMode")}
         title={darkMode ? t("settings.lightMode") || "Light Mode" : t("settings.darkMode")}
       >
@@ -225,7 +225,7 @@ function QuickControls() {
       <div className="flex items-center gap-0.5">
         <button
           onClick={() => setLanguage("ur")}
-          className={`flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
+          className={`flex items-center justify-center h-8 min-w-[36px] px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
             language === "ur"
               ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 dark:shadow-emerald-400/20"
               : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
@@ -236,7 +236,7 @@ function QuickControls() {
         </button>
         <button
           onClick={() => setLanguage("en")}
-          className={`flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
+          className={`flex items-center justify-center h-8 min-w-[36px] px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
             language === "en"
               ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 dark:shadow-emerald-400/20"
               : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
@@ -317,7 +317,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
       <div className="flex flex-col items-center gap-2 px-5 pt-6 pb-4">
         {/* Logo Image with white background */}
         <div
-          className="flex items-center justify-center h-11 w-11 rounded-xl bg-white/90 dark:bg-card/90 p-0.5 border border-[#D4A853] shadow-[0_0_10px_rgba(212,168,83,0.4)]"
+          className="flex items-center justify-center h-12 w-12 rounded-xl bg-white/90 dark:bg-card/90 p-0.5 border border-[#D4A853] shadow-[0_0_10px_rgba(212,168,83,0.4)]"
         >
           <img
             src="/logo.png"
@@ -607,7 +607,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="shrink-0 rounded-xl hover:bg-emerald-50/60 dark:hover:bg-emerald-900/10"
+                className="shrink-0 h-10 w-10 rounded-xl hover:bg-emerald-50/60 dark:hover:bg-emerald-900/10"
                 onClick={() => setSidebarOpen(true)}
                 aria-label={t("sidebar.openMenu")}
               >
@@ -624,7 +624,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="shrink-0 h-8 w-8 rounded-lg hover:bg-emerald-50/60 dark:hover:bg-emerald-900/10 text-muted-foreground/70"
+                className="shrink-0 h-10 w-10 rounded-lg hover:bg-emerald-50/60 dark:hover:bg-emerald-900/10 text-muted-foreground/70"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-global-search"))}
                 aria-label={t("search.title") || "Search"}
               >

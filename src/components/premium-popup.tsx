@@ -32,7 +32,7 @@ export default function PremiumPopup() {
 
   return (
     <Dialog open={premiumPopupOpen} onOpenChange={(open) => !open && closePremiumPopup()}>
-      <DialogContent className="sm:max-w-md rounded-2xl overflow-hidden" dir={dir}>
+      <DialogContent className="max-w-[95vw] sm:max-w-md rounded-2xl overflow-hidden" dir={dir}>
         {/* Gradient top accent */}
         <div className="h-1.5 bg-gradient-to-l from-amber-400 via-amber-500 to-yellow-400" />
         

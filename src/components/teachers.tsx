@@ -400,7 +400,7 @@ export default function TeachersManagement() {
       </div>
 
       {/* ── Teacher Statistics Cards ── */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
         <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
@@ -600,7 +600,7 @@ export default function TeachersManagement() {
         setShowNewDialog(open);
         if (!open) setCreatedPassword(null);
       }}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>{t("teachers.addNewTeacher")}</DialogTitle>
             <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -704,7 +704,7 @@ export default function TeachersManagement() {
 
       {/* ═══ Edit Teacher Dialog ═══ */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>{t("teachers.editTeacher")}</DialogTitle>
             <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -764,7 +764,7 @@ export default function TeachersManagement() {
 
       {/* ═══ Assign Class Dialog ═══ */}
       <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>{t("teachers.assignClass")}</DialogTitle>
             <DialogDescription style={isUrdu ? urdu : undefined}>
@@ -830,7 +830,7 @@ export default function TeachersManagement() {
 
       {/* ═══ Delete Teacher Confirmation Dialog ═══ */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>{t("teachers.deleteTeacher")}</DialogTitle>
             <DialogDescription style={isUrdu ? urdu : undefined}>

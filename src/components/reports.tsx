@@ -2470,7 +2470,7 @@ export default function Reports() {
                     <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("reports.selectPeriod")}</Label>
                     {isStep3Complete && <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />}
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {[
                       { key: "monthly" as const, label: t("reports.monthly"), icon: <CalendarDays className="h-4 w-4" />, desc: t("reports.monthly") },
                       { key: "yearly" as const, label: t("reports.yearly"), icon: <ClipboardCheck className="h-4 w-4" />, desc: t("reports.yearly") },
@@ -2569,7 +2569,7 @@ export default function Reports() {
               {/* Quality breakdown mini-bars */}
               <div className="space-y-1.5">
                 <span className="text-xs font-medium text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("reports.qualityDistribution")}</span>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   <div className="space-y-1">
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{t("reports.aala")}</span>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
@@ -2662,7 +2662,7 @@ export default function Reports() {
                   {t("reports.dataAvailable")}
                 </h3>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
                 {[
                   { label: t("reports.attendance"), icon: <ClipboardCheck className="h-3.5 w-3.5" />, available: !!fromDate && !!toDate },
                   { label: t("reports.sabaq"), icon: <BookOpen className="h-3.5 w-3.5" />, available: !!fromDate && !!toDate },

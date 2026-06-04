@@ -754,7 +754,7 @@ export default function HolidaysManagement() {
 
       {/* ═══ New Holiday Dialog ═══ */}
       <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
@@ -836,7 +836,7 @@ export default function HolidaysManagement() {
 
       {/* ═══ Delete Confirmation Dialog ═══ */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <AlertDialogContent dir={dir} className="rounded-2xl">
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle style={isUrdu ? urdu : undefined}>
               {t("holidays.deleteConfirmTitle")}

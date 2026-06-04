@@ -279,7 +279,7 @@ export default function GlobalSearch() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         dir={dir}
-        className="sm:max-w-lg p-0 gap-0 rounded-2xl overflow-hidden"
+        className="max-w-[95vw] sm:max-w-lg p-0 gap-0 rounded-2xl overflow-hidden"
       >
         <DialogHeader className="sr-only">
           <DialogTitle>{t("search.title")}</DialogTitle>

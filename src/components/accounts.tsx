@@ -106,7 +106,7 @@ function AccountsSkeleton({ dir }: { dir: "rtl" | "ltr" }) {
           <Skeleton className="h-4 w-56" />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
         <Skeleton className="h-24 rounded-2xl" />
         <Skeleton className="h-24 rounded-2xl" />
       </div>
@@ -363,7 +363,7 @@ export default function Accounts() {
       </div>
 
       {/* ═══ Quick Stats ═══ */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
         <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">

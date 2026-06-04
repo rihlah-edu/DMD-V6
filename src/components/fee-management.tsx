@@ -806,7 +806,7 @@ export default function FeeManagement() {
           GENERATE FEES DIALOG
       ═══════════════════════════════════════════════════════ */}
       <Dialog open={showGenerateDialog} onOpenChange={setShowGenerateDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>
               {isUrdu ? "فیس بنائیں" : "Generate Fees"}
@@ -817,7 +817,7 @@ export default function FeeManagement() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             {/* Month/Year display */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label style={isUrdu ? urdu : undefined}>{isUrdu ? "مہینہ" : "Month"}</Label>
                 <Select value={String(month)} onValueChange={(v) => setMonth(Number(v))}>
@@ -885,7 +885,7 @@ export default function FeeManagement() {
           COLLECT PAYMENT DIALOG
       ═══════════════════════════════════════════════════════ */}
       <Dialog open={showCollectDialog} onOpenChange={setShowCollectDialog}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>
               {isUrdu ? "ادائیگی وصول کریں" : "Collect Payment"}
@@ -976,7 +976,7 @@ export default function FeeManagement() {
           FEE DETAIL DIALOG
       ═══════════════════════════════════════════════════════ */}
       <Dialog open={showDetailDialog} onOpenChange={setShowDetailDialog}>
-        <DialogContent dir={dir} className="sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined}>
               {isUrdu ? "فیس کی تفصیلات" : "Fee Details"}
@@ -988,7 +988,7 @@ export default function FeeManagement() {
           {detailRecord && (
             <div className="space-y-4 py-2">
               {/* Fee Info */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{isUrdu ? "طالب علم" : "Student"}</span>
                   <p className="font-medium text-sm" style={isUrdu ? urdu : undefined}>{detailRecord.student.name}</p>
@@ -1010,7 +1010,7 @@ export default function FeeManagement() {
               <Separator />
 
               {/* Amounts */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <span className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{isUrdu ? "بنیاد رقم" : "Base Amount"}</span>
                   <p className="font-semibold text-sm" dir="ltr">{formatAmount(detailRecord.baseAmount)}</p>

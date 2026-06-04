@@ -380,7 +380,7 @@ export default function Attendance() {
       <Card className="border-0 shadow-md shadow-black/[0.04] dark:shadow-black/20 bg-card rounded-2xl overflow-hidden">
         <CardContent className="p-4 space-y-4">
           <div className="flex flex-wrap gap-4 items-end">
-            <div className="space-y-1.5 min-w-[180px]">
+            <div className="space-y-1.5 min-w-0 sm:min-w-[180px]">
               <Label style={isUrdu ? urdu : undefined} className="text-xs font-semibold text-foreground/80 flex items-center gap-1.5">
                 <CalendarDays className="h-3.5 w-3.5 text-primary" />{t("attendance.date")}
               </Label>
@@ -398,7 +398,7 @@ export default function Attendance() {
                 </span>
               </div>
             </div>
-            <div className="space-y-1.5 min-w-[180px]">
+            <div className="space-y-1.5 min-w-0 sm:min-w-[180px]">
               <Label style={isUrdu ? urdu : undefined} className="text-xs font-semibold text-foreground/80">{t("attendance.class")}</Label>
               <Select value={selectedClassId} onValueChange={setSelectedClassId}>
                 <SelectTrigger className="h-10 rounded-xl" style={isUrdu ? urdu : undefined}>

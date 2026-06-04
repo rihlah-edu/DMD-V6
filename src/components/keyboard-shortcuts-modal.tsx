@@ -230,7 +230,7 @@ export default function KeyboardShortcutsModal() {
 
       {/* ── Shortcuts Dialog ── */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+        <DialogContent dir={dir} className="max-w-[95vw] sm:max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">

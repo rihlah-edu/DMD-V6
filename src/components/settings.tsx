@@ -1251,7 +1251,7 @@ export default function Settings() {
 
       {/* ── Confirmation Dialogs ── */}
       <AlertDialog open={showDummyConfirm} onOpenChange={setShowDummyConfirm}>
-        <AlertDialogContent dir={dir} className="rounded-2xl" style={isUrdu ? urdu : undefined}>
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md" style={isUrdu ? urdu : undefined}>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-right flex items-center gap-2 justify-end">
               <Sparkles className="h-5 w-5 text-amber-500" />
@@ -1280,7 +1280,7 @@ export default function Settings() {
       </AlertDialog>
 
       <AlertDialog open={showClearConfirm} onOpenChange={setShowClearConfirm}>
-        <AlertDialogContent dir={dir} className="rounded-2xl" style={isUrdu ? urdu : undefined}>
+        <AlertDialogContent dir={dir} className="rounded-2xl max-w-[95vw] sm:max-w-md" style={isUrdu ? urdu : undefined}>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-right flex items-center gap-2 justify-end">
               <AlertTriangle className="h-5 w-5 text-destructive" />

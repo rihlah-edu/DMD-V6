@@ -694,7 +694,7 @@ export default function BackupRestoreUI({
           RESTORE CONFIRMATION DIALOG
       ═══════════════════════════════════════════════════════ */}
       <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>
-        <AlertDialogContent dir={dir}>
+        <AlertDialogContent dir={dir} className="max-w-[95vw] sm:max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle style={isUrdu ? urdu : undefined}>
               {t("backup.restoreBackup")}

@@ -138,7 +138,7 @@ function AdminSkeleton({ dir }: { dir: string }) {
   return (
     <div className="space-y-8" dir={dir}>
       <Skeleton className="h-32 w-full rounded-2xl" />
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} className="h-20 w-full rounded-2xl" />
         ))}
@@ -392,7 +392,7 @@ export default function AdminPanel() {
       </Card>
 
       {/* ── Quick Stats Summary Row ── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Total Madrasas */}
         <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-50/30 dark:from-emerald-900/20 dark:to-emerald-900/5 border border-emerald-100/50 dark:border-emerald-800/20">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 shrink-0">
@@ -717,7 +717,7 @@ export default function AdminPanel() {
 
       {/* ── Premium Subscription Dialog ── */}
       <Dialog open={premiumDialogOpen} onOpenChange={setPremiumDialogOpen}>
-        <DialogContent dir={dir} style={isUrdu ? urdu : undefined} className="sm:max-w-sm rounded-2xl">
+        <DialogContent dir={dir} style={isUrdu ? urdu : undefined} className="max-w-[95vw] sm:max-w-sm rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-right flex items-center gap-2" style={isUrdu ? urdu : undefined}>
               <Crown className="h-5 w-5 text-amber-500" />

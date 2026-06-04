@@ -96,7 +96,7 @@ export default function NotificationCenter() {
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <button
-          className="relative flex items-center justify-center h-8 w-8 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all duration-200 dark:bg-muted/30 dark:hover:bg-muted/60"
+          className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-muted/50 hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-all duration-200 dark:bg-muted/30 dark:hover:bg-muted/60"
           aria-label={t("notifications.title") || "Notifications"}
         >
           {unreadCount > 0 ? (
@@ -113,7 +113,7 @@ export default function NotificationCenter() {
       </PopoverTrigger>
       <PopoverContent
         align={isUrdu ? "start" : "end"}
-        className="w-[340px] p-0 rounded-2xl shadow-xl border-0 overflow-hidden"
+        className="w-[calc(100vw-2rem)] sm:w-[340px] p-0 rounded-2xl shadow-xl border-0 overflow-hidden"
         dir={dir}
       >
         {/* Header */}
