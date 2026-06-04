@@ -44,6 +44,9 @@ import {
   Users,
   User,
   EyeOff,
+  Bell,
+  BellOff,
+  Search,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { cachedFetch, queuedFetch } from "@/lib/data-cache";
@@ -152,6 +155,9 @@ export default function Announcements() {
 
   // ── Filter ──
   const [filterRole, setFilterRole] = useState<string>("ALL");
+
+  // ── Search ──
+  const [searchQuery, setSearchQuery] = useState("");
 
   // ── Fetch announcements ──
   const fetchData = useCallback(async () => {
@@ -324,11 +330,25 @@ export default function Announcements() {
     setShowDeleteDialog(true);
   };
 
+  // ── Stats ──
+  const today = new Date();
+  const totalAnnouncements = announcements.length;
+  const activeAnnouncements = announcements.filter(
+    (a) => a.isActive && (!a.expiryDate || new Date(a.expiryDate) > today)
+  ).length;
+  const expiredAnnouncements = announcements.filter(
+    (a) => a.expiryDate && new Date(a.expiryDate) <= today
+  ).length;
+
   // ── Filtered announcements ──
-  const filteredAnnouncements =
-    filterRole === "ALL"
-      ? announcements
-      : announcements.filter((a) => a.targetRole === filterRole);
+  const filteredAnnouncements = announcements
+    .filter((a) => filterRole === "ALL" || a.targetRole === filterRole)
+    .filter(
+      (a) =>
+        !searchQuery.trim() ||
+        a.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        a.content.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
   // ── Target users for individual select ──
   const targetUsers = newTargetRole === "USTAD" ? teachers : parents;
@@ -344,7 +364,7 @@ export default function Announcements() {
       {/* ── Title ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-900/30">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-100/80 to-amber-50/40 dark:from-amber-900/30 dark:to-amber-800/10">
             <Megaphone className="h-5 w-5 text-amber-600 dark:text-amber-400" />
           </div>
           <div>
@@ -377,34 +397,87 @@ export default function Announcements() {
         )}
       </div>
 
-      {/* ── Filter ── */}
-      <div className="flex items-center gap-3 flex-wrap">
-        <span className="text-sm text-muted-foreground font-medium" style={isUrdu ? urdu : undefined}>
-          {t("announcements.filter")}:
-        </span>
-        {["ALL", "USTAD", "PARENT"].map((val) => {
-          const labelMap: Record<string, string> = {
-            ALL: t("announcements.all"),
-            USTAD: t("announcements.teachers"),
-            PARENT: t("announcements.parents"),
-          };
-          return (
-            <Button
-              key={val}
-              variant={filterRole === val ? "default" : "outline"}
-              size="sm"
-              className={`rounded-xl text-xs h-8 ${
-                filterRole === val
-                  ? "bg-amber-500 hover:bg-amber-600 text-white"
-                  : "border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-900/20"
-              }`}
-              onClick={() => setFilterRole(val)}
-              style={isUrdu ? urdu : undefined}
-            >
-              {labelMap[val]}
-            </Button>
-          );
-        })}
+      {/* ── Quick Stats Row ── */}
+      <div className="grid grid-cols-3 gap-3">
+        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated stat-card-emerald">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
+              <Megaphone className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">{totalAnnouncements}</p>
+              <p className="text-[11px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("announcements.totalAnnouncements")}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated" style={{background: "linear-gradient(145deg, oklch(0.98 0.015 175) 0%, oklch(0.955 0.03 175) 100%)"}}>
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-900/30">
+              <Bell className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-teal-700 dark:text-teal-400">{activeAnnouncements}</p>
+              <p className="text-[11px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("announcements.activeAnnouncements")}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated" style={{background: "linear-gradient(145deg, oklch(0.98 0.005 240) 0%, oklch(0.97 0.005 240) 100%)"}}>
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800/50">
+              <BellOff className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-gray-600 dark:text-gray-400">{expiredAnnouncements}</p>
+              <p className="text-[11px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("announcements.expiredAnnouncements")}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ── Search / Filter Bar ── */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        {/* Search input */}
+        <div className="relative flex-1 w-full">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t("announcements.searchPlaceholder")}
+            className="search-input w-full text-sm"
+            style={isUrdu ? urdu : undefined}
+            dir={dir}
+          />
+        </div>
+        {/* Role filter */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-sm text-muted-foreground font-medium" style={isUrdu ? urdu : undefined}>
+            {t("announcements.filter")}:
+          </span>
+          {["ALL", "USTAD", "PARENT"].map((val) => {
+            const labelMap: Record<string, string> = {
+              ALL: t("announcements.all"),
+              USTAD: t("announcements.teachers"),
+              PARENT: t("announcements.parents"),
+            };
+            return (
+              <Button
+                key={val}
+                variant={filterRole === val ? "default" : "outline"}
+                size="sm"
+                className={`rounded-xl text-xs h-8 ${
+                  filterRole === val
+                    ? "bg-amber-500 hover:bg-amber-600 text-white"
+                    : "border-amber-200 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-400 dark:hover:bg-amber-900/20"
+                }`}
+                onClick={() => setFilterRole(val)}
+                style={isUrdu ? urdu : undefined}
+              >
+                {labelMap[val]}
+              </Button>
+            );
+          })}
+        </div>
       </div>
 
       {/* ── Announcements List ── */}
@@ -425,6 +498,7 @@ export default function Announcements() {
           {filteredAnnouncements.map((ann) => {
             const isExpired =
               ann.expiryDate && new Date(ann.expiryDate) < new Date();
+            const isAnnActive = ann.isActive && !isExpired;
             const targetRoleLabel =
               ann.targetRole === "USTAD" ? t("announcements.teachers") : t("announcements.parents");
             const targetTypeLabel =
@@ -433,14 +507,26 @@ export default function Announcements() {
             return (
               <Card
                 key={ann.id}
-                className={`rounded-2xl border-0 shadow-sm overflow-hidden transition-all hover:shadow-md ${
+                className={`rounded-2xl border-0 shadow-sm overflow-hidden transition-all hover:shadow-md relative ${
                   !ann.isActive
                     ? "opacity-50"
                     : isExpired
                     ? "opacity-60"
-                    : "border-r-4 border-r-amber-400"
+                    : ""
                 }`}
               >
+                {/* Colored top border */}
+                <div className={`h-1 ${
+                  isAnnActive
+                    ? "bg-gradient-to-l from-emerald-500 via-emerald-400 to-emerald-300"
+                    : "bg-gradient-to-l from-gray-300 via-gray-200 to-gray-100 dark:from-gray-600 dark:via-gray-700 dark:to-gray-800"
+                }`} />
+                {/* Accent bar */}
+                <div className={`absolute inset-y-1 ${isUrdu ? "left-0" : "right-0"} w-0.5 ${
+                  isAnnActive
+                    ? "bg-emerald-400 dark:bg-emerald-500"
+                    : "bg-gray-300 dark:bg-gray-600"
+                }`} />
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0 space-y-2">

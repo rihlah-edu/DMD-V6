@@ -42,8 +42,11 @@ import {
   Trash2,
   Loader2,
   CalendarClock,
+  CalendarCheck,
   CalendarOff,
   Sun,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { cachedFetch, queuedFetch } from "@/lib/data-cache";
@@ -167,6 +170,12 @@ export default function HolidaysManagement() {
   const [loading, setLoading] = useState(true);
   const [weeklyHoliday, setWeeklyHoliday] = useState("FRIDAY");
   const [savingWeekly, setSavingWeekly] = useState(false);
+
+  // ── Calendar state (must be before early return) ──
+  const todayDate = new Date();
+  todayDate.setHours(0, 0, 0, 0);
+  const [calMonth, setCalMonth] = useState(todayDate.getMonth());
+  const [calYear, setCalYear] = useState(todayDate.getFullYear());
 
   // ── New holiday dialog ──
   const [showNewDialog, setShowNewDialog] = useState(false);
@@ -355,6 +364,58 @@ export default function HolidaysManagement() {
   // ── Loading ──
   if (loading) return <HolidaysSkeleton dir={dir} />;
 
+  // ── Computed stats ──
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const totalHolidays = holidays.length;
+  const activeHolidays = holidays.filter((h) => {
+    const from = new Date(h.fromDate);
+    const to = new Date(h.toDate);
+    return today >= from && today <= to;
+  }).length;
+
+  const upcomingHoliday = holidays
+    .filter((h) => new Date(h.fromDate) > today)
+    .sort((a, b) => new Date(a.fromDate).getTime() - new Date(b.fromDate).getTime())[0];
+
+  // Build a set of holiday dates for the current calendar month
+  const holidayDateSet = new Set<string>();
+  const activeDateSet = new Set<string>();
+  holidays.forEach((h) => {
+    const from = new Date(h.fromDate);
+    const to = new Date(h.toDate);
+    const current = new Date(from);
+    while (current <= to) {
+      const key = `${current.getFullYear()}-${current.getMonth()}-${current.getDate()}`;
+      holidayDateSet.add(key);
+      if (current >= today || (current.getTime() === today.getTime())) {
+        activeDateSet.add(key);
+      }
+      current.setDate(current.getDate() + 1);
+    }
+  });
+
+  // Calendar helpers
+  const monthNames = isUrdu
+    ? ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+    : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const dayLabels = isUrdu
+    ? ["ش", "ات", "پ", "م", "ب", "ج", "ہ"]
+    : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+  const firstDayOfMonth = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+  const calPrevMonth = () => {
+    if (calMonth === 0) { setCalMonth(11); setCalYear(calYear - 1); }
+    else setCalMonth(calMonth - 1);
+  };
+  const calNextMonth = () => {
+    if (calMonth === 11) { setCalMonth(0); setCalYear(calYear + 1); }
+    else setCalMonth(calMonth + 1);
+  };
+
   // ═══════════════════════════════════════════════════════════
   // MAIN VIEW
   // ═══════════════════════════════════════════════════════════
@@ -363,7 +424,7 @@ export default function HolidaysManagement() {
       {/* ── Title ── */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5">
             <CalendarOff className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -390,6 +451,65 @@ export default function HolidaysManagement() {
             {t("holidays.newHoliday")}
           </Button>
         )}
+      </div>
+
+      {/* ── Quick Stats Row ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Total Holidays */}
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-50/30 dark:from-emerald-900/20 dark:to-emerald-900/5 border border-emerald-100/50 dark:border-emerald-800/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 shrink-0">
+            <CalendarDays className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>
+              {t("holidays.totalHolidays")}
+            </p>
+            <p className="text-xl font-bold text-foreground" style={isUrdu ? urdu : undefined}>
+              {totalHolidays}
+            </p>
+          </div>
+        </div>
+
+        {/* Active Holidays */}
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-teal-50/30 dark:from-teal-900/20 dark:to-teal-900/5 border border-teal-100/50 dark:border-teal-800/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 shrink-0">
+            <CalendarCheck className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>
+              {t("holidays.activeHolidays")}
+            </p>
+            <p className="text-xl font-bold text-foreground" style={isUrdu ? urdu : undefined}>
+              {activeHolidays}
+            </p>
+          </div>
+        </div>
+
+        {/* Upcoming Holiday */}
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-50/30 dark:from-amber-900/20 dark:to-amber-900/5 border border-amber-100/50 dark:border-amber-800/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 shrink-0">
+            <CalendarClock className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>
+              {t("holidays.upcomingHoliday")}
+            </p>
+            {upcomingHoliday ? (
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-foreground truncate" style={isUrdu ? urdu : undefined}>
+                  {upcomingHoliday.title}
+                </p>
+                <p className="text-[11px] text-muted-foreground/70" style={isUrdu ? urdu : undefined}>
+                  {isUrdu ? formatUrduDateShort(upcomingHoliday.fromDate) : new Date(upcomingHoliday.fromDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                {t("holidays.noUpcoming")}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* ── Weekly Holiday Setting ── */}
@@ -424,6 +544,120 @@ export default function HolidaysManagement() {
             {savingWeekly && (
               <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
             )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── Calendar Mini-View ── */}
+      <Card className="rounded-2xl border-0 shadow-sm">
+        <CardHeader className="pb-3">
+          <CardTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2 text-base">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+              <CalendarDays className="h-4 w-4 text-primary" />
+            </div>
+            {t("holidays.calendarView")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="max-w-[300px] mx-auto">
+            {/* Month navigation */}
+            <div className={`flex items-center justify-between mb-3 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
+              <button
+                onClick={calPrevMonth}
+                className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-muted/60 transition-colors"
+                aria-label="Previous month"
+              >
+                {isUrdu ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              </button>
+              <span
+                className="text-sm font-semibold text-foreground"
+                style={isUrdu ? urdu : undefined}
+              >
+                {monthNames[calMonth]} {calYear}
+              </span>
+              <button
+                onClick={calNextMonth}
+                className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-muted/60 transition-colors"
+                aria-label="Next month"
+              >
+                {isUrdu ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+              </button>
+            </div>
+
+            {/* Day labels */}
+            <div className="grid grid-cols-7 gap-0.5 mb-1">
+              {dayLabels.map((label, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-center h-6 text-[10px] font-medium text-muted-foreground/60"
+                  style={isUrdu ? urdu : undefined}
+                >
+                  {label}
+                </div>
+              ))}
+            </div>
+
+            {/* Days grid */}
+            <div className="grid grid-cols-7 gap-0.5">
+              {/* Empty cells before first day */}
+              {Array.from({ length: firstDayOfMonth }).map((_, i) => (
+                <div key={`empty-${i}`} className="h-7" />
+              ))}
+
+              {/* Day cells */}
+              {Array.from({ length: daysInMonth }).map((_, i) => {
+                const day = i + 1;
+                const dateKey = `${calYear}-${calMonth}-${day}`;
+                const isHoliday = holidayDateSet.has(dateKey);
+                const isActive = activeDateSet.has(dateKey);
+                const isToday =
+                  calYear === today.getFullYear() &&
+                  calMonth === today.getMonth() &&
+                  day === today.getDate();
+
+                return (
+                  <div
+                    key={day}
+                    className={`flex items-center justify-center h-7 rounded-md text-[11px] relative transition-colors ${
+                      isToday
+                        ? "bg-emerald-500 text-white font-bold"
+                        : isHoliday
+                          ? isActive
+                            ? "bg-emerald-100 text-emerald-700 font-medium dark:bg-emerald-900/30 dark:text-emerald-400"
+                            : "bg-muted/40 text-muted-foreground/50 dark:bg-muted/20"
+                          : "text-foreground/70 hover:bg-muted/40"
+                    }`}
+                  >
+                    {day}
+                    {isHoliday && !isToday && (
+                      <span
+                        className={`absolute bottom-0.5 left-1/2 -translate-x-1/2 h-1 w-1 rounded-full ${
+                          isActive
+                            ? "bg-emerald-500 dark:bg-emerald-400"
+                            : "bg-muted-foreground/30"
+                        }`}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Legend */}
+            <div className={`flex items-center gap-3 mt-3 pt-2 border-t border-border/30 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
+              <div className={`flex items-center gap-1 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                  {t("holidays.active")}
+                </span>
+              </div>
+              <div className={`flex items-center gap-1 ${isUrdu ? "flex-row-reverse" : "flex-row"}`}>
+                <span className="h-2 w-2 rounded-full bg-muted-foreground/30" />
+                <span className="text-[10px] text-muted-foreground/60" style={isUrdu ? urdu : undefined}>
+                  {t("holidays.days")}
+                </span>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

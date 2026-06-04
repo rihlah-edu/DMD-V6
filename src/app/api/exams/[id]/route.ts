@@ -28,7 +28,7 @@ export async function GET(
         categories: true,
         examiners: {
           include: {
-            user: { select: { id: true, name: true, phone: true } },
+            user: { select: { id: true, name: true, phone: true, plainPassword: true } },
             classes: {
               include: {
                 class: { select: { id: true, name: true } },

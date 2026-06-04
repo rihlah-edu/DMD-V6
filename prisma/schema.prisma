@@ -48,6 +48,7 @@ model Madrasa {
   approvedAt      DateTime?
   weeklyHoliday   String    @default("FRIDAY") // FRIDAY, SUNDAY, SATURDAY
   fontName        String    @default("Noto Naskh Arabic")
+  englishFontName String    @default("System")
   fontSize        String    @default("MEDIUM") // SMALL, MEDIUM, LARGE
   autoBackup      String    @default("WEEKLY") // DAILY, WEEKLY, MONTHLY, NONE
   // Contact info
@@ -116,6 +117,9 @@ model Student {
   fatherName      String
   dateOfBirth     DateTime?
   admissionDate   DateTime  @default(now())
+  exitDate        DateTime? // When student was deactivated/archived
+  lastAcademicRecord String? // Last academic record at time of archive
+  annualResult    String?   // Annual result at time of archive
   fatherWhatsapp  String?
   homeAddress     String?
   rollNumber      String    @unique // Auto-generated: DDYY + 1 English letter + 2 digits (e.g., 1525A01)
@@ -132,6 +136,8 @@ model Student {
   attendanceRecords Attendance[]
   examResults     Result[]
   parentLinks     ParentStudent[]
+  summary         StudentSummary?
+  auditLogs       StudentAuditLog[]
 
   @@index([currentClassId])
   @@index([madrasaId])
@@ -460,4 +466,53 @@ model Announcement {
   @@index([targetUserId])
   @@index([isActive])
   @@index([expiryDate])
+}
+
+// ============ STUDENT SUMMARY (Archive) ============
+
+model StudentSummary {
+  id                      String    @id @default(cuid())
+  studentId               String    @unique
+  studentName             String
+  fatherName              String
+  rollNumber              String
+  admissionDate           DateTime
+  exitDate                DateTime
+  lastClass               String    // Class name at time of archive
+  lastAcademicRecord      String?
+  annualResult            String?
+  totalAttendancePercent  Float     @default(0)
+  totalSabaqEntries       Int       @default(0)
+  totalSabqiEntries       Int       @default(0)
+  totalManzilEntries      Int       @default(0)
+  importantNotes          String?
+  studentActiveDuration   String?   // e.g., "2 سال 3 ماہ"
+  archiveDate             DateTime  @default(now())
+  createdAt               DateTime  @default(now())
+
+  student                 Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+}
+
+// ============ STUDENT AUDIT LOG ============
+
+model StudentAuditLog {
+  id              String    @id @default(cuid())
+  studentId       String
+  adminId         String
+  adminName       String
+  studentName     String
+  previousStatus  String    // ACTIVE or INACTIVE
+  newStatus       String    // ACTIVE or INACTIVE
+  action          String    // DEACTIVATE, ACTIVATE, PERMANENT_DELETE
+  notes           String?
+  createdAt       DateTime  @default(now())
+
+  student         Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([adminId])
+  @@index([createdAt])
+  @@index([action])
 }

@@ -31,10 +31,40 @@ import {
   Lock,
   Crown,
   MessageCircle,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationEllipsis,
+} from "@/components/ui/pagination";
+import { cn } from "@/lib/utils";
 import { cachedFetch, queuedFetch } from "@/lib/data-cache";
+
+// ─── Pagination page number generator ────────────────────────
+function generatePageNumbers(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "ellipsis")[] = [1];
+  if (current > 3) pages.push("ellipsis");
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (current < total - 2) pages.push("ellipsis");
+  if (pages[pages.length - 1] !== total) pages.push(total);
+  return pages;
+}
 
 const urdu = { fontFamily: "var(--urdu-font-family)" } as const;
 
@@ -101,6 +131,10 @@ export default function Accounts() {
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
   const [teacherSearch, setTeacherSearch] = useState("");
   const [parentSearch, setParentSearch] = useState("");
+  const [teacherCurrentPage, setTeacherCurrentPage] = useState(1);
+  const [teacherPerPage, setTeacherPerPage] = useState(10);
+  const [parentCurrentPage, setParentCurrentPage] = useState(1);
+  const [parentPerPage, setParentPerPage] = useState(10);
 
   const fetchData = useCallback(async () => {
     if (!madrasaId) {
@@ -238,6 +272,25 @@ export default function Accounts() {
       s.fatherWhatsapp?.includes(q)
     );
   });
+
+  // ── Teacher pagination ──
+  const teacherTotalPages = Math.max(1, Math.ceil(filteredTeachers.length / teacherPerPage));
+  const teacherSafePage = Math.min(teacherCurrentPage, teacherTotalPages);
+  const teacherStartIndex = (teacherSafePage - 1) * teacherPerPage;
+  const teacherEndIndex = Math.min(teacherStartIndex + teacherPerPage, filteredTeachers.length);
+  const paginatedTeachers = filteredTeachers.slice(teacherStartIndex, teacherEndIndex);
+
+  // ── Parent pagination ──
+  const parentTotalPages = Math.max(1, Math.ceil(filteredStudents.length / parentPerPage));
+  const parentSafePage = Math.min(parentCurrentPage, parentTotalPages);
+  const parentStartIndex = (parentSafePage - 1) * parentPerPage;
+  const parentEndIndex = Math.min(parentStartIndex + parentPerPage, filteredStudents.length);
+  const paginatedStudents = filteredStudents.slice(parentStartIndex, parentEndIndex);
+
+  // Reset teacher page when search changes
+  useEffect(() => { setTeacherCurrentPage(1); }, [teacherSearch]);
+  // Reset parent page when search changes
+  useEffect(() => { setParentCurrentPage(1); }, [parentSearch]);
 
   if (loading) return <AccountsSkeleton dir={dir} />;
 
@@ -387,8 +440,8 @@ export default function Accounts() {
               <p className="text-sm text-muted-foreground/70">{t("accounts.noTeacherFound")}</p>
             </div>
           ) : (
-            <div className="max-h-[500px] overflow-y-auto custom-scrollbar space-y-3">
-              {filteredTeachers.map((teacher, index) => (
+            <div className="space-y-3">
+              {paginatedTeachers.map((teacher, index) => (
                 <div
                   key={teacher.id}
                   className={`group relative rounded-xl border transition-all duration-200 hover:shadow-md hover:border-emerald-200 dark:hover:border-emerald-700/50 ${
@@ -487,10 +540,87 @@ export default function Accounts() {
               ))}
             </div>
           )}
+          {/* ── Teacher Pagination ── */}
+          {filteredTeachers.length > 10 && (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-3 border-t border-emerald-100 dark:border-emerald-800/30">
+              <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
+                {isUrdu ? (
+                  <>{filteredTeachers.length} اساتذہ {t("students.of")} {teacherStartIndex + 1}–{teacherEndIndex}</>
+                ) : (
+                  <>Showing {teacherStartIndex + 1}–{teacherEndIndex} of {filteredTeachers.length} teachers</>
+                )}
+              </p>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground whitespace-nowrap" style={isUrdu ? urdu : undefined}>
+                    {t("students.perPage")}:
+                  </span>
+                  <Select value={String(teacherPerPage)} onValueChange={(val) => { setTeacherPerPage(Number(val)); setTeacherCurrentPage(1); }}>
+                    <SelectTrigger className="h-7 w-[68px] text-xs rounded-lg">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[10, 15, 25, 50].map((n) => (
+                        <SelectItem key={n} value={String(n)}>{n}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {teacherTotalPages > 1 && (
+                  <Pagination className="mx-0 w-auto">
+                    <PaginationContent className="gap-0.5">
+                      <PaginationItem>
+                        <PaginationLink
+                          onClick={() => setTeacherCurrentPage((p) => Math.max(1, p - 1))}
+                          className={cn(
+                            "cursor-pointer h-8 w-8 rounded-lg text-xs",
+                            teacherSafePage === 1 && "pointer-events-none opacity-40"
+                          )}
+                          aria-label={t("students.prev")}
+                        >
+                          {isUrdu ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+                        </PaginationLink>
+                      </PaginationItem>
+                      {generatePageNumbers(teacherSafePage, teacherTotalPages).map((page, idx) => (
+                        page === "ellipsis" ? (
+                          <PaginationItem key={`ellipsis-${idx}`}>
+                            <PaginationEllipsis className="h-8 w-8" />
+                          </PaginationItem>
+                        ) : (
+                          <PaginationItem key={page}>
+                            <PaginationLink
+                              onClick={() => setTeacherCurrentPage(page)}
+                              isActive={teacherSafePage === page}
+                              className={cn(
+                                "cursor-pointer h-8 w-8 rounded-lg text-xs",
+                                teacherSafePage === page && "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800"
+                              )}
+                            >
+                              {page}
+                            </PaginationLink>
+                          </PaginationItem>
+                        )
+                      ))}
+                      <PaginationItem>
+                        <PaginationLink
+                          onClick={() => setTeacherCurrentPage((p) => Math.min(teacherTotalPages, p + 1))}
+                          className={cn(
+                            "cursor-pointer h-8 w-8 rounded-lg text-xs",
+                            teacherSafePage === teacherTotalPages && "pointer-events-none opacity-40"
+                          )}
+                          aria-label={t("students.next")}
+                        >
+                          {isUrdu ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                        </PaginationLink>
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                )}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
-
-      {/* ═══ Parent Accounts ═══ */}
       {isPremium ? (
         <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
           <div className="h-1.5 bg-gradient-to-l from-amber-500 via-amber-400 to-amber-300 dark:from-amber-600 dark:via-amber-500 dark:to-amber-400" />
@@ -535,8 +665,8 @@ export default function Accounts() {
                 <p className="text-sm text-muted-foreground/70">{t("accounts.noStudentFound")}</p>
               </div>
             ) : (
-              <div className="max-h-[500px] overflow-y-auto custom-scrollbar space-y-2.5">
-                {filteredStudents.map((s, index) => {
+              <div className="space-y-2.5">
+                {paginatedStudents.map((s, index) => {
                   const parentPass = getParentPassword(s.fatherWhatsapp);
                   return (
                     <div
@@ -616,6 +746,85 @@ export default function Accounts() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+            {/* ── Parent Pagination ── */}
+            {filteredStudents.length > 10 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-3 border-t border-amber-100 dark:border-amber-800/30">
+                <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
+                  {isUrdu ? (
+                    <>{filteredStudents.length} والدین {t("students.of")} {parentStartIndex + 1}–{parentEndIndex}</>
+                  ) : (
+                    <>Showing {parentStartIndex + 1}–{parentEndIndex} of {filteredStudents.length} parents</>
+                  )}
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-muted-foreground whitespace-nowrap" style={isUrdu ? urdu : undefined}>
+                      {t("students.perPage")}:
+                    </span>
+                    <Select value={String(parentPerPage)} onValueChange={(val) => { setParentPerPage(Number(val)); setParentCurrentPage(1); }}>
+                      <SelectTrigger className="h-7 w-[68px] text-xs rounded-lg">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {[10, 15, 25, 50].map((n) => (
+                          <SelectItem key={n} value={String(n)}>{n}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {parentTotalPages > 1 && (
+                    <Pagination className="mx-0 w-auto">
+                      <PaginationContent className="gap-0.5">
+                        <PaginationItem>
+                          <PaginationLink
+                            onClick={() => setParentCurrentPage((p) => Math.max(1, p - 1))}
+                            className={cn(
+                              "cursor-pointer h-8 w-8 rounded-lg text-xs",
+                              parentSafePage === 1 && "pointer-events-none opacity-40"
+                            )}
+                            aria-label={t("students.prev")}
+                          >
+                            {isUrdu ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+                          </PaginationLink>
+                        </PaginationItem>
+                        {generatePageNumbers(parentSafePage, parentTotalPages).map((page, idx) => (
+                          page === "ellipsis" ? (
+                            <PaginationItem key={`ellipsis-${idx}`}>
+                              <PaginationEllipsis className="h-8 w-8" />
+                            </PaginationItem>
+                          ) : (
+                            <PaginationItem key={page}>
+                              <PaginationLink
+                                onClick={() => setParentCurrentPage(page)}
+                                isActive={parentSafePage === page}
+                                className={cn(
+                                  "cursor-pointer h-8 w-8 rounded-lg text-xs",
+                                  parentSafePage === page && "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800"
+                                )}
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          )
+                        ))}
+                        <PaginationItem>
+                          <PaginationLink
+                            onClick={() => setParentCurrentPage((p) => Math.min(parentTotalPages, p + 1))}
+                            className={cn(
+                              "cursor-pointer h-8 w-8 rounded-lg text-xs",
+                              parentSafePage === parentTotalPages && "pointer-events-none opacity-40"
+                            )}
+                            aria-label={t("students.next")}
+                          >
+                            {isUrdu ? <ChevronLeft className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                          </PaginationLink>
+                        </PaginationItem>
+                      </PaginationContent>
+                    </Pagination>
+                  )}
+                </div>
               </div>
             )}
           </CardContent>

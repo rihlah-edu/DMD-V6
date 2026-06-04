@@ -289,10 +289,22 @@ async function main() {
     }
     console.log(`   ✅ TEST NAZIM updated → username: "${TEST_NAZIM_USERNAME}" | password: "${TEST_NAZIM_PASSWORD}"`);
   } else {
-    // Create test nazim + madrasa
+    // Create test nazim first, then madrasa (nazimId is required)
+    const testNazimUser = await prisma.user.create({
+      data: {
+        name: TEST_NAZIM_NAME,
+        username: TEST_NAZIM_USERNAME,
+        password: testNazimHashedPw,
+        plainPassword: TEST_NAZIM_PASSWORD,
+        role: "NAZIM",
+        status: "APPROVED",
+        isPremium: true,
+      },
+    });
     const testMadrasa = await prisma.madrasa.create({
       data: {
         name: TEST_MADRASA_NAME,
+        nazimId: testNazimUser.id,
         madrasaUsername: TEST_MADRASA_USERNAME,
         madrasaPassword: testMadrasaHashedPw,
         isPremium: true,
@@ -308,16 +320,10 @@ async function main() {
         endDate: new Date("2030-12-31"),
       },
     });
-    await prisma.user.create({
+    // Update nazim to link with madrasa
+    await prisma.user.update({
+      where: { id: testNazimUser.id },
       data: {
-        name: TEST_NAZIM_NAME,
-        username: TEST_NAZIM_USERNAME,
-        password: testNazimHashedPw,
-        plainPassword: TEST_NAZIM_PASSWORD,
-        role: "NAZIM",
-        status: "APPROVED",
-        isPremium: true,
-        managedMadrasaId: testMadrasa.id,
         madrasaId: testMadrasa.id,
       },
     });

@@ -2,6 +2,9 @@ import { cacheStore } from "./cache-store";
 import { syncQueue } from "./sync-queue";
 import { onlineDetector } from "./online-detector";
 
+// ─── In-flight request deduplication ────────────────────────
+const inflightRequests = new Map<string, Promise<any>>();
+
 // ─── Current user context for cache scoping ─────────────────
 let currentUserId: string | null = null;
 
@@ -69,18 +72,34 @@ export async function cachedFetch<T>(
     return { data: cached.data, fromCache: true, isStale: cached.isStale };
   }
 
-  // 5. No cache → make network request
-  const response = await fetch(url, { signal: options?.signal });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const data = await response.json();
+  // 5. No cache → make network request (with deduplication)
+  const inflightKey = url;
+  if (inflightRequests.has(inflightKey)) {
+    const data = await inflightRequests.get(inflightKey)!;
+    return { data, fromCache: false, isStale: false };
+  }
 
-  // 6. Cache the result
-  await cacheStore.set(key, data, {
-    madrasaId: options?.madrasaId,
-    ttl: options?.ttl,
-  });
+  const fetchPromise = (async () => {
+    const response = await fetch(url, { signal: options?.signal });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
 
-  return { data, fromCache: false, isStale: false };
+    // Cache the result
+    await cacheStore.set(key, data, {
+      madrasaId: options?.madrasaId,
+      ttl: options?.ttl,
+    });
+
+    return data;
+  })();
+
+  inflightRequests.set(inflightKey, fetchPromise);
+  try {
+    const data = await fetchPromise;
+    return { data, fromCache: false, isStale: false };
+  } finally {
+    inflightRequests.delete(inflightKey);
+  }
 }
 
 // ─── Background revalidation ────────────────────────────────

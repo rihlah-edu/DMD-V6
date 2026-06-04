@@ -29,6 +29,7 @@ import {
   X,
   AlertCircle,
   Users,
+  Download,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/i18n";
@@ -327,6 +328,7 @@ export default function Attendance() {
   const presentCount = records.filter((r) => r.status === "PRESENT").length;
   const absentCount = records.filter((r) => r.status === "ABSENT").length;
   const leaveCount = records.filter((r) => r.status === "LEAVE").length;
+  const unmarkedCount = records.filter((r) => !r.status).length;
   const totalCount = records.length;
 
   // Show loading skeleton while session is loading
@@ -437,6 +439,31 @@ export default function Attendance() {
           )}
         </CardContent>
       </Card>
+
+      {/* ── Summary Stats Row ── */}
+      {selectedClassId && !loading && records.length > 0 && !isHoliday && !attendanceSaved && (
+        <div className="flex items-center gap-2 flex-wrap px-1">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800">
+            <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400" style={isUrdu ? urdu : undefined}>{presentCount} {t("attendance.presentCount")}</span>
+          </div>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-100 dark:bg-red-900/30 border border-red-200 dark:border-red-800">
+            <X className="h-3.5 w-3.5 text-red-500 dark:text-red-400" />
+            <span className="text-xs font-bold text-red-600 dark:text-red-400" style={isUrdu ? urdu : undefined}>{absentCount} {t("attendance.absentCount")}</span>
+          </div>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800">
+            <AlertCircle className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
+            <span className="text-xs font-bold text-amber-600 dark:text-amber-400" style={isUrdu ? urdu : undefined}>{leaveCount} {t("attendance.leaveCount")}</span>
+          </div>
+          {unmarkedCount > 0 && (
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700">
+              <Minus className="h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
+              <span className="text-xs font-bold text-gray-500 dark:text-gray-400" style={isUrdu ? urdu : undefined}>{unmarkedCount} {t("attendance.unmarkedCount")}</span>
+            </div>
+          )}
+          <span className="text-[11px] text-muted-foreground mr-auto" style={isUrdu ? urdu : undefined}>{t("attendance.total")}: {totalCount}</span>
+        </div>
+      )}
 
       {/* ── Holiday Banner ── */}
       {isHoliday && (
@@ -592,6 +619,17 @@ export default function Attendance() {
                 </div>
               );
             })}
+          </div>
+
+          {/* Export Attendance */}
+          <div className="flex justify-end">
+            <button
+              className="export-btn"
+              onClick={() => window.open(`/api/export?madrasaId=${madrasaId}&type=attendance&classId=${selectedClassId}&date=${selectedDate}`, '_blank')}
+            >
+              <Download className="h-3 w-3" />
+              {isUrdu ? "حاضری ایکسپورٹ" : "Export Attendance"}
+            </button>
           </div>
 
           {/* ── Save Button ── */}

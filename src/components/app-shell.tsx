@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+
 import {
   Sheet,
   SheetContent,
@@ -41,10 +41,15 @@ import {
   ChevronDown,
   Moon,
   Sun,
+  Search,
 } from "lucide-react";
 import PremiumPopup from "@/components/premium-popup";
+import NotificationCenter from "@/components/notification-center";
 import SyncButton from "@/components/sync-button";
 import LoadingSplash from "@/components/loading-splash";
+import AppFooter from "@/components/app-footer";
+import KeyboardShortcutsModal from "@/components/keyboard-shortcuts-modal";
+import GlobalSearch from "@/components/global-search";
 import { syncEngine } from "@/lib/sync-engine";
 import { syncQueue } from "@/lib/sync-queue";
 import { onlineDetector } from "@/lib/online-detector";
@@ -88,6 +93,7 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
     { label: "nav.reports", view: "reports", icon: <FileText className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.holidays", view: "holidays", icon: <CalendarOff className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.announcements", view: "announcements", icon: <Megaphone className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
+    { label: "nav.backup", view: "backup", icon: <HardDrive className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
     { label: "nav.settings", view: "settings", icon: <Settings className="h-[18px] w-[18px]" />, premiumOnly: true, group: "premium" },
   ],
   USTAD: [
@@ -132,6 +138,7 @@ const VIEW_LABEL_KEYS: Record<string, string> = {
   users: "viewLabels.users",
   accounts: "viewLabels.accounts",
   announcements: "viewLabels.announcements",
+  backup: "viewLabels.backup",
 };
 
 // ─── Group nav items by their group key ───────────────────────
@@ -287,7 +294,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
   const isNormalNazim = role === "NAZIM" && !isPremium;
 
   // Views that are free for all NAZIM (basic + premium)
-  const FREE_NAZIM_VIEWS = new Set(["exams", "results"]);
+  const FREE_NAZIM_VIEWS = new Set(["exams", "results", "reports"]);
 
   const handleNavClick = (item: NavItem) => {
     // NAZIM basic users: free views are accessible, premium views show popup
@@ -340,49 +347,36 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
           {groupedNav.map((group) => {
             // For USTAD role, "academic" group is always open (their primary nav items)
             const isAlwaysOpen = ALWAYS_OPEN_GROUPS.has(group.key) || (role === "USTAD" && group.key === "academic");
-            const isOpen = openGroups.has(group.key);
+            const isOpen = isAlwaysOpen || openGroups.has(group.key);
 
             return (
-              <Collapsible
-                key={group.key}
-                open={isAlwaysOpen ? true : isOpen}
-                onOpenChange={() => toggleGroup(group.key)}
-              >
-                {/* Section header — clickable for collapsible groups */}
-                <CollapsibleTrigger asChild={!isAlwaysOpen}>
-                  {isAlwaysOpen ? (
-                    <div
-                      className="flex items-center px-3 pt-4 pb-1.5"
-                      style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
-                    >
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">
-                        {t(group.labelKey)}
-                      </span>
-                      <div className={`flex-1 ${isUrdu ? 'mr-2' : 'ml-2'} h-px bg-border/40`} />
-                    </div>
-                  ) : (
-                    <button
-                      className="flex items-center w-full px-3 pt-4 pb-1.5 cursor-pointer hover:bg-muted/30 rounded-lg transition-colors"
-                      style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
-                    >
-                      <ChevronDown
-                        className={`h-3 w-3 ${isUrdu ? 'ml-1.5' : 'mr-1.5'} text-muted-foreground/50 transition-transform duration-200 ${
-                          isOpen ? "rotate-0" : "-rotate-90"
-                        }`}
-                      />
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">
-                        {t(group.labelKey)}
-                      </span>
-                      <div className={`flex-1 ${isUrdu ? 'mr-2' : 'ml-2'} h-px bg-border/40`} />
-                      <span className="text-[9px] text-muted-foreground/40 mr-1">
-                        {group.items.length}
-                      </span>
-                    </button>
+              <div key={group.key}>
+                {/* Section header — always a clickable div for simplicity */}
+                <div
+                  className={`flex items-center px-3 pt-4 pb-1.5 ${!isAlwaysOpen ? 'cursor-pointer hover:bg-muted/30 rounded-lg transition-colors' : ''}`}
+                  style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
+                  onClick={!isAlwaysOpen ? () => toggleGroup(group.key) : undefined}
+                >
+                  {!isAlwaysOpen && (
+                    <ChevronDown
+                      className={`h-3 w-3 ${isUrdu ? 'ml-1.5' : 'mr-1.5'} text-muted-foreground/50 transition-transform duration-200 ${
+                        isOpen ? "rotate-0" : "-rotate-90"
+                      }`}
+                    />
                   )}
-                </CollapsibleTrigger>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">
+                    {t(group.labelKey)}
+                  </span>
+                  <div className={`flex-1 ${isUrdu ? 'mr-2' : 'ml-2'} h-px bg-border/40`} />
+                  {!isAlwaysOpen && (
+                    <span className="text-[9px] text-muted-foreground/40 mr-1">
+                      {group.items.length}
+                    </span>
+                  )}
+                </div>
 
                 {/* Nav items in group */}
-                <CollapsibleContent>
+                {isOpen && (
                   <div className="flex flex-col gap-0.5">
                     {group.items.map((item) => {
                       const isActive = activeView === item.view;
@@ -394,7 +388,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
                           variant="ghost"
                           className={`w-full justify-start gap-3 h-10 px-3 ${isUrdu ? 'text-right' : 'text-left'} rounded-xl transition-all duration-200 group ${
                             isActive && !isLocked
-                              ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-500/90 hover:text-white"
+                              ? "sidebar-active-item bg-emerald-500 text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-500/90 hover:text-white"
                               : isLocked
                               ? "text-muted-foreground/40 hover:bg-amber-50/50 hover:text-muted-foreground/60 dark:hover:bg-amber-900/10"
                               : "text-foreground/60 hover:bg-emerald-50/60 hover:text-foreground/90 dark:hover:bg-emerald-900/10"
@@ -415,8 +409,8 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
                       );
                     })}
                   </div>
-                </CollapsibleContent>
-              </Collapsible>
+                )}
+              </div>
             );
           })}
         </nav>
@@ -426,7 +420,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
 
       {/* ── User Profile & Logout ── */}
       <div className="px-3 py-4 space-y-3">
-        <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-muted/30">
+        <div className="flex items-center gap-3 px-2 py-2 rounded-xl bg-gradient-to-br from-muted/40 to-muted/20">
           <Avatar className="h-9 w-9 ring-2 ring-emerald-500/15 shrink-0">
             <AvatarFallback className="bg-gradient-to-br from-emerald-50 to-emerald-100 text-emerald-700 text-xs font-bold dark:from-emerald-900/40 dark:to-emerald-800/40 dark:text-emerald-400">
               {user?.name?.charAt(0) || "?"}
@@ -533,12 +527,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
     touchStartY.current = y;
 
     // Determine if the touch started near the relevant edge
+    // Urdu (RTL): swipe left-to-right → starts from LEFT edge
+    // English (LTR): swipe right-to-left → starts from RIGHT edge
     if (isUrdu) {
-      // RTL: right edge
-      touchStartNearEdge.current = x >= window.innerWidth - EDGE_ZONE;
-    } else {
-      // LTR: left edge
+      // RTL: left edge (swipe goes towards the right side where panel lives)
       touchStartNearEdge.current = x <= EDGE_ZONE;
+    } else {
+      // LTR: right edge (swipe goes towards the left side where panel lives)
+      touchStartNearEdge.current = x >= window.innerWidth - EDGE_ZONE;
     }
   }, [isUrdu]);
 
@@ -551,17 +547,17 @@ export default function AppShell({ children }: { children: ReactNode }) {
     // Only trigger if horizontal swipe is dominant and significant
     if (Math.abs(diffX) > SWIPE_THRESHOLD && Math.abs(diffX) > diffY * 1.5) {
       if (isUrdu) {
-        // RTL layout: swipe LEFT (negative diffX) = OPEN sidebar from right, swipe RIGHT = CLOSE
-        if (diffX < 0 && !sidebarOpen && touchStartNearEdge.current) {
-          setSidebarOpen(true);
-        } else if (diffX > 0 && sidebarOpen) {
-          setSidebarOpen(false);
-        }
-      } else {
-        // LTR layout: swipe RIGHT (positive diffX) = OPEN sidebar from left, swipe LEFT = CLOSE
+        // RTL layout: swipe RIGHT (positive diffX) = OPEN sidebar from right, swipe LEFT = CLOSE
         if (diffX > 0 && !sidebarOpen && touchStartNearEdge.current) {
           setSidebarOpen(true);
         } else if (diffX < 0 && sidebarOpen) {
+          setSidebarOpen(false);
+        }
+      } else {
+        // LTR layout: swipe LEFT (negative diffX) = OPEN sidebar from left, swipe RIGHT = CLOSE
+        if (diffX < 0 && !sidebarOpen && touchStartNearEdge.current) {
+          setSidebarOpen(true);
+        } else if (diffX > 0 && sidebarOpen) {
           setSidebarOpen(false);
         }
       }
@@ -594,7 +590,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         {/* ── Desktop Sidebar ── */}
         {!isMobile && (
           <aside
-            className={`w-[280px] shrink-0 ${isUrdu ? "border-l" : "border-r"} border-border/50 shadow-sm bg-sidebar h-screen sticky top-0 overflow-hidden`}
+            className={`w-[280px] shrink-0 ${isUrdu ? "border-l" : "border-r"} border-border/50 shadow-sm glass-strong h-screen sticky top-0 overflow-hidden`}
           >
             <SidebarContent />
           </aside>
@@ -604,7 +600,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-1 flex-col min-w-0">
           {/* ── Mobile Header ── */}
           {isMobile && (
-            <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border/50 bg-background/70 backdrop-blur-xl px-4">
+            <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border/50 glass px-4">
               <Button
                 variant="ghost"
                 size="icon"
@@ -622,13 +618,39 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   {currentTitle}
                 </h1>
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0 h-8 w-8 rounded-lg hover:bg-emerald-50/60 dark:hover:bg-emerald-900/10 text-muted-foreground/70"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-global-search"))}
+                aria-label={t("search.title") || "Search"}
+              >
+                <Search className="h-4 w-4" />
+              </Button>
+              <NotificationCenter />
               <QuickControls />
             </header>
           )}
 
           {/* ── Desktop Header Bar ── */}
           {!isMobile && (
-            <header className="sticky top-0 z-40 flex h-12 items-center justify-end gap-3 border-b border-border/30 bg-background/50 backdrop-blur-xl px-5">
+            <header className="sticky top-0 z-40 flex h-12 items-center justify-end gap-3 border-b border-border/30 glass px-5">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 gap-2 text-muted-foreground/70 hover:text-foreground text-xs rounded-lg"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-global-search"))}
+                aria-label={t("search.title") || "Search"}
+              >
+                <Search className="h-4 w-4" />
+                <span className="hidden md:inline" style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}>
+                  {t("search.title") || "Search"}
+                </span>
+                <kbd className="hidden md:inline-flex h-5 items-center rounded border border-border bg-muted/50 px-1 text-[9px] font-mono text-muted-foreground/50">
+                  {typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl"}K
+                </kbd>
+              </Button>
+              <NotificationCenter />
               <QuickControls />
             </header>
           )}
@@ -637,6 +659,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 bg-background/40">
             {children}
           </main>
+
+          {/* ── Footer ── */}
+          <AppFooter />
         </div>
       </div>
 
@@ -654,6 +679,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
       {/* ── Premium Popup ── */}
       <PremiumPopup />
+
+      {/* ── Keyboard Shortcuts Modal ── */}
+      <KeyboardShortcutsModal />
+
+      {/* ── Global Search ── */}
+      <GlobalSearch />
     </div>
     </>
   );

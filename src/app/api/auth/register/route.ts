@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     // Validate required fields
     if (!name || !username || !phone || !password) {
       return NextResponse.json(
-        { error: "نام، یوزر نیم، فون نمبر اور پاسورڈ ضروری ہیں" },
+        { error: "REQUIRED_FIELDS_MISSING" },
         { status: 400 }
       );
     }
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     // Validate username format (alphanumeric, underscores, 3-30 chars)
     if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
       return NextResponse.json(
-        { error: "یوزر نیم صرف انگریزی حروف، نمبرز اور انڈر سکور پر مشتمل ہو (3-30 حروف)" },
+        { error: "USERNAME_FORMAT_INVALID" },
         { status: 400 }
       );
     }
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     // Validate password length
     if (password.length < 6) {
       return NextResponse.json(
-        { error: "پاسورڈ کم از کم 6 حروف کا ہونا چاہیے" },
+        { error: "PASSWORD_TOO_SHORT" },
         { status: 400 }
       );
     }
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     });
     if (existingUsername) {
       return NextResponse.json(
-        { error: "یہ یوزر نیم پہلے سے موجود ہے۔ کوئی دوسرا منتخب کریں" },
+        { error: "USERNAME_ALREADY_EXISTS" },
         { status: 400 }
       );
     }
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       });
       if (existingPhone) {
         return NextResponse.json(
-          { error: "یہ فون نمبر پہلے سے رجسٹرڈ ہے" },
+          { error: "PHONE_ALREADY_REGISTERED" },
           { status: 400 }
         );
       }
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       // Validate institution credentials
       if (!madrasaName || !madrasaUsername || !madrasaPassword) {
         return NextResponse.json(
-          { error: "ادارے کا نام، ادارے کا یوزر نیم اور 4 ہندسوں کا پاسورڈ ضروری ہیں" },
+          { error: "INSTITUTION_FIELDS_MISSING" },
           { status: 400 }
         );
       }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       // Validate madrasaUsername format
       if (!/^[a-zA-Z0-9_]{3,30}$/.test(madrasaUsername)) {
         return NextResponse.json(
-          { error: "ادارے کا یوزر نیم صرف انگریزی حروف، نمبرز اور انڈر سکور پر مشتمل ہو (3-30 حروف)" },
+          { error: "INSTITUTION_USERNAME_FORMAT_INVALID" },
           { status: 400 }
         );
       }
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
       // Validate madrasaPassword is 4 digits
       if (!/^\d{4}$/.test(madrasaPassword)) {
         return NextResponse.json(
-          { error: "ادارے کا پاسورڈ بالکل 4 ہندسوں پر مشتمل ہونا چاہیے" },
+          { error: "INSTITUTION_PASSWORD_FORMAT_INVALID" },
           { status: 400 }
         );
       }
@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
       });
       if (existingMadrasaUsername) {
         return NextResponse.json(
-          { error: "یہ ادارے کا یوزر نیم پہلے سے موجود ہے۔ کوئی دوسرا منتخب کریں" },
+          { error: "INSTITUTION_USERNAME_ALREADY_EXISTS" },
           { status: 400 }
         );
       }
@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "رجسٹریشن کامیاب۔ آپ کا اکاؤنٹ منظوری کے منتظر ہے۔",
+        message: "REGISTRATION_SUCCESS_PENDING",
         userId: user.id,
         username: user.username,
         madrasaUsername,
@@ -168,7 +168,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Registration error:", error);
     return NextResponse.json(
-      { error: "رجسٹریشن میں مسئلہ ہوا" },
+      { error: "REGISTRATION_ERROR" },
       { status: 500 }
     );
   }

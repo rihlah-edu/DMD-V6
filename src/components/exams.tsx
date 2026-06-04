@@ -52,6 +52,7 @@ import {
   CheckCircle,
   AlertTriangle,
   MessageCircle,
+  GraduationCap,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/i18n";
@@ -105,7 +106,7 @@ interface ExaminerInfo {
   isActive: boolean;
   expiresAt: string;
   classNote?: string;
-  user: { id: string; name: string; phone?: string };
+  user: { id: string; name: string; phone?: string; plainPassword?: string };
   classes: ExaminerClassInfo[];
 }
 
@@ -862,8 +863,21 @@ export default function ExamManagement() {
                                   className="text-sm font-mono font-bold"
                                   dir="ltr"
                                 >
-                                  ********
+                                  {ex.user?.plainPassword || "********"}
                                 </code>
+                                <button
+                                  onClick={() =>
+                                    copyToClipboard(ex.user?.plainPassword || "", "pw-" + ex.id)
+                                  }
+                                  className="p-0.5 hover:text-primary transition-colors"
+                                  aria-label={t("common.edit")}
+                                >
+                                  {copiedField === "pw-" + ex.id ? (
+                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                                  ) : (
+                                    <Copy className="h-3.5 w-3.5" />
+                                  )}
+                                </button>
                               </div>
                             </div>
                             <p
@@ -1310,6 +1324,47 @@ export default function ExamManagement() {
             {t("exams.newExam")}
           </Button>
         )}
+      </div>
+
+      {/* ── Quick Stats ── */}
+      <div className="grid gap-4 grid-cols-3">
+        <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
+              <FileCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-emerald-700/70 dark:text-emerald-400/70" style={isUrdu ? urdu : undefined}>{t("exams.totalExams")}</p>
+              <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{exams.length}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-teal-50 to-teal-100/50 dark:from-teal-950/30 dark:to-teal-900/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/15">
+              <GraduationCap className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-teal-700/70 dark:text-teal-400/70" style={isUrdu ? urdu : undefined}>{t("exams.activeExams")}</p>
+              <p className="text-xl font-bold text-teal-700 dark:text-teal-300">{exams.filter((e) => e.isActive).length}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/30 dark:to-amber-900/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15">
+              <Calendar className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-amber-700/70 dark:text-amber-400/70" style={isUrdu ? urdu : undefined}>{t("exams.latestExam")}</p>
+              <p className="text-sm font-bold text-amber-700 dark:text-amber-300" dir="ltr">
+                {exams.length > 0
+                  ? new Date(exams.reduce((latest, e) => new Date(e.date) > new Date(latest.date) ? e : latest).date).toLocaleDateString(isUrdu ? "ur-PK" : "en-US", { month: "short", day: "numeric" })
+                  : "—"}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* ── Exams Grid ── */}

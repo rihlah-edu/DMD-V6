@@ -1,4 +1,6 @@
-import { openDB, type IDBPDatabase } from "idb";
+"use client";
+
+import type { IDBPDatabase } from "idb";
 
 // ─── Cache entry type ────────────────────────────────────────
 interface CacheEntry {
@@ -17,8 +19,10 @@ const STORE_NAME = "responses";
 // ─── Singleton DB instance ───────────────────────────────────
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
-function getDB(): Promise<IDBPDatabase> {
+async function getDB(): Promise<IDBPDatabase> {
   if (!dbPromise) {
+    // Dynamic import to avoid SSR resolution issues
+    const { openDB } = await import("idb");
     dbPromise = openDB(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -32,7 +36,12 @@ function getDB(): Promise<IDBPDatabase> {
 }
 
 // ─── Default TTL ─────────────────────────────────────────────
-const DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
+const DEFAULT_TTL = 15 * 60 * 1000; // 15 minutes — balanced for madrasa data that changes daily
+
+// ─── Check if IndexedDB is available ────────────────────────
+function isIndexedDBAvailable(): boolean {
+  return typeof window !== "undefined" && typeof indexedDB !== "undefined";
+}
 
 // ─── Cache Store API ─────────────────────────────────────────
 export const cacheStore = {
@@ -44,6 +53,7 @@ export const cacheStore = {
     data: any,
     options?: { madrasaId?: string; ttl?: number }
   ): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     const entry: CacheEntry = {
       key,
@@ -61,6 +71,7 @@ export const cacheStore = {
   async get<T>(
     key: string
   ): Promise<{ data: T; cachedAt: number; isStale: boolean } | null> {
+    if (!isIndexedDBAvailable()) return null;
     const db = await getDB();
     const entry = await db.get(STORE_NAME, key) as CacheEntry | undefined;
     if (!entry) return null;
@@ -79,6 +90,7 @@ export const cacheStore = {
    * Invalidate cache entries matching a prefix pattern
    */
   async invalidate(pattern: string): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
@@ -98,6 +110,7 @@ export const cacheStore = {
    * Invalidate all cache for a specific madrasa
    */
   async invalidateAll(madrasaId: string): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     const tx = db.transaction(STORE_NAME, "readwrite");
     const store = tx.objectStore(STORE_NAME);
@@ -115,6 +128,7 @@ export const cacheStore = {
    * Get cache size info
    */
   async getSize(): Promise<{ entries: number }> {
+    if (!isIndexedDBAvailable()) return { entries: 0 };
     const db = await getDB();
     const count = await db.count(STORE_NAME);
     return { entries: count };
@@ -124,6 +138,7 @@ export const cacheStore = {
    * Clear all cache
    */
   async clear(): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     await db.clear(STORE_NAME);
   },

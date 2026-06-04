@@ -1,4 +1,6 @@
-import { openDB, type IDBPDatabase } from "idb";
+"use client";
+
+import type { IDBPDatabase } from "idb";
 
 // ─── Queued mutation type ────────────────────────────────────
 export interface QueuedMutation {
@@ -20,8 +22,10 @@ const STORE_NAME = "mutations";
 // ─── Singleton DB instance ───────────────────────────────────
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
-function getDB(): Promise<IDBPDatabase> {
+async function getDB(): Promise<IDBPDatabase> {
   if (!dbPromise) {
+    // Dynamic import to avoid SSR resolution issues
+    const { openDB } = await import("idb");
     dbPromise = openDB(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -38,6 +42,11 @@ function getDB(): Promise<IDBPDatabase> {
 // ─── Generate simple unique ID ───────────────────────────────
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+// ─── Check if IndexedDB is available ────────────────────────
+function isIndexedDBAvailable(): boolean {
+  return typeof window !== "undefined" && typeof indexedDB !== "undefined";
 }
 
 // ─── Change listeners ────────────────────────────────────────
@@ -59,6 +68,7 @@ export const syncQueue = {
     headers?: Record<string, string>;
     madrasaId?: string;
   }): Promise<string> {
+    if (!isIndexedDBAvailable()) return generateId();
     const db = await getDB();
     const mutation: QueuedMutation = {
       id: generateId(),
@@ -80,6 +90,7 @@ export const syncQueue = {
    * Remove a mutation from the queue (after successful sync)
    */
   async dequeue(id: string): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     await db.delete(STORE_NAME, id);
     const count = await db.count(STORE_NAME);
@@ -90,6 +101,7 @@ export const syncQueue = {
    * Get all queued mutations, ordered by creation time
    */
   async getAll(): Promise<QueuedMutation[]> {
+    if (!isIndexedDBAvailable()) return [];
     const db = await getDB();
     const all = await db.getAll(STORE_NAME);
     return all.sort((a, b) => a.createdAt - b.createdAt);
@@ -99,6 +111,7 @@ export const syncQueue = {
    * Get count of queued mutations
    */
   async getCount(): Promise<number> {
+    if (!isIndexedDBAvailable()) return 0;
     const db = await getDB();
     return db.count(STORE_NAME);
   },
@@ -107,6 +120,7 @@ export const syncQueue = {
    * Increment retry count for a mutation
    */
   async markRetried(id: string): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     const entry = await db.get(STORE_NAME, id);
     if (entry) {
@@ -119,6 +133,7 @@ export const syncQueue = {
    * Clear all queued mutations
    */
   async clear(): Promise<void> {
+    if (!isIndexedDBAvailable()) return;
     const db = await getDB();
     await db.clear(STORE_NAME);
     notifyListeners(0);

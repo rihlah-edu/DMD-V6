@@ -37,7 +37,6 @@ import {
   CalendarClock,
   Database,
   Download,
-  Upload,
   Loader2,
   Crown,
   Save,
@@ -56,6 +55,7 @@ import {
   MessageCircle,
   Eye,
   EyeOff,
+  Lock,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -91,12 +91,6 @@ interface MadrasaSettings {
   nazim?: { id: string; name: string; email?: string; phone?: string };
 }
 
-interface BackupInfo {
-  id: string;
-  type: string;
-  fileRef?: string;
-  createdAt: string;
-}
 
 // ═══════════════════════════════════════════════════════════════
 // LOADING SKELETON
@@ -148,7 +142,7 @@ function SectionCard({
       : "bg-muted/30";
 
   return (
-    <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
+    <Card className="rounded-2xl border-0 shadow-sm overflow-hidden hover-lift">
       <div className={`h-1.5 ${barClass}`} />
       <CardHeader className={`pb-3 ${headerBg}`}>
         <CardTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2.5 text-base">
@@ -208,7 +202,6 @@ export default function Settings() {
 
   // ── State ──
   const [settings, setSettings] = useState<MadrasaSettings | null>(null);
-  const [backups, setBackups] = useState<BackupInfo[]>([]);
   const [loading, setLoading] = useState(true);
 
   // ── Madrasa info ──
@@ -220,6 +213,7 @@ export default function Settings() {
 
   // ── Font settings ──
   const [fontName, setFontName] = useState("Noto Naskh Arabic");
+  const [englishFontName, setEnglishFontName] = useState("System");
   const [fontSize, setFontSize] = useState("MEDIUM");
   const [savingFont, setSavingFont] = useState(false);
 
@@ -231,10 +225,6 @@ export default function Settings() {
   const [autoBackup, setAutoBackup] = useState("WEEKLY");
   const [savingBackup, setSavingBackup] = useState(false);
 
-  // ── Manual backup / restore ──
-  const [manualBackupLoading, setManualBackupLoading] = useState(false);
-  const [restoreLoading, setRestoreLoading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // ── Profile ──
   const [profileName, setProfileName] = useState(user?.name || "");
@@ -259,24 +249,20 @@ export default function Settings() {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showDummyConfirm, setShowDummyConfirm] = useState(false);
 
-  // ── Restore confirm ──
-  const [showRestoreConfirm, setShowRestoreConfirm] = useState(false);
-  const [pendingRestoreData, setPendingRestoreData] = useState<any>(null);
 
   // ── About modal ──
   const [showAboutConfirm, setShowAboutConfirm] = useState(false);
 
   // ── Fetch settings ──
+  // Note: DO NOT add `t` to dependencies — it changes on language switch
+  // and would cause re-fetch that overwrites the user's font selections.
   const fetchSettings = useCallback(async () => {
     if (!madrasaId) {
       setLoading(false);
       return;
     }
     try {
-      const [settingsRes, backupsRes] = await Promise.all([
-        fetch(`/api/settings?madrasaId=${madrasaId}`),
-        fetch(`/api/backups?madrasaId=${madrasaId}`),
-      ]);
+      const settingsRes = await fetch(`/api/settings?madrasaId=${madrasaId}`);
 
       if (settingsRes.ok) {
         const data = await settingsRes.json();
@@ -286,22 +272,25 @@ export default function Settings() {
         setMadrasaAddress(s.address || "");
         setMadrasaCity(s.city || "");
         setMadrasaPhone(s.phone || "");
-        setFontName(s.fontName || "Noto Naskh Arabic");
-        setFontSize(s.fontSize || "MEDIUM");
+        const fn = s.fontName || "Noto Naskh Arabic";
+        const fs = s.fontSize || "MEDIUM";
+        const efn = s.englishFontName || "System";
+        setFontName(fn);
+        setFontSize(fs);
+        setEnglishFontName(efn);
+        // Also sync with Zustand store so font applies immediately
+        setFontSettings(fn, fs, efn);
         setWeeklyHoliday(s.weeklyHoliday || "FRIDAY");
         setAutoBackup(s.autoBackup || "WEEKLY");
       }
 
-      if (backupsRes.ok) {
-        const data = await backupsRes.json();
-        setBackups(data.backups || []);
-      }
+
     } catch {
-      toast({ title: t("settings.loadError"), variant: "destructive" });
+      // silent — use defaults
     } finally {
       setLoading(false);
     }
-  }, [madrasaId, t]);
+  }, [madrasaId, setFontSettings]);
 
   useEffect(() => {
     fetchSettings();
@@ -369,14 +358,50 @@ export default function Settings() {
     }
   };
 
-  // ── Save font settings ──
+  // ── Apply font settings immediately (store + CSS) ──
+  const applyFontImmediately = useCallback((fn: string, fs: string, efn: string) => {
+    setFontSettings(fn, fs, efn);
+  }, [setFontSettings]);
+
+  // ── Auto-save font settings to API (debounced) ──
+  const fontSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoSaveFont = useCallback(async (fn: string, fs: string, efn: string) => {
+    if (fontSaveTimerRef.current) clearTimeout(fontSaveTimerRef.current);
+    fontSaveTimerRef.current = setTimeout(async () => {
+      try {
+        await saveSetting({ fontName: fn, fontSize: fs, englishFontName: efn });
+      } catch {
+        // silent auto-save failure
+      }
+    }, 500);
+  }, [madrasaId]);
+
+  // ── Font change handlers (immediate apply + auto-save) ──
+  const handleFontNameChange = useCallback((value: string) => {
+    setFontName(value);
+    applyFontImmediately(value, fontSize, englishFontName);
+    autoSaveFont(value, fontSize, englishFontName);
+  }, [fontSize, englishFontName, applyFontImmediately, autoSaveFont]);
+
+  const handleEnglishFontNameChange = useCallback((value: string) => {
+    setEnglishFontName(value);
+    applyFontImmediately(fontName, fontSize, value);
+    autoSaveFont(fontName, fontSize, value);
+  }, [fontName, fontSize, applyFontImmediately, autoSaveFont]);
+
+  const handleFontSizeChange = useCallback((value: string) => {
+    setFontSize(value);
+    applyFontImmediately(fontName, value, englishFontName);
+    autoSaveFont(fontName, value, englishFontName);
+  }, [fontName, englishFontName, applyFontImmediately, autoSaveFont]);
+
+  // ── Save font settings (explicit Save button) ──
   const handleSaveFont = async () => {
     setSavingFont(true);
     try {
-      await saveSetting({ fontName, fontSize });
-      setFontSettings(fontName, fontSize);
+      await saveSetting({ fontName, fontSize, englishFontName });
+      setFontSettings(fontName, fontSize, englishFontName);
       toast({ title: t("settings.fontSettingsSaved") });
-      fetchSettings();
     } catch (err: any) {
       toast({ title: err.message || t("settings.fontSaveError"), variant: "destructive" });
     } finally {
@@ -471,135 +496,7 @@ export default function Settings() {
     }
   };
 
-  // ── Manual backup ──
-  const handleManualBackup = async () => {
-    setManualBackupLoading(true);
-    try {
-      const res = await fetch("/api/backups", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ madrasaId }),
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Failed");
-      }
-      const data = await res.json();
-      if (!data.data) {
-        throw new Error(t("settings.backupError"));
-      }
 
-      const jsonStr = JSON.stringify(data.data, null, 2);
-      const safeName = (madrasaName || "maktab").replace(/[^a-zA-Z0-9\u0600-\u06FF]/g, "_");
-      const fileName = `backup_${safeName}_${new Date().toISOString().split('T')[0]}.json`;
-
-      // ── Method 1: File System Access API (desktop — lets user choose save location) ──
-      if ('showSaveFilePicker' in window) {
-        try {
-          const handle = await (window as any).showSaveFilePicker({
-            suggestedName: fileName,
-            types: [{
-              description: 'JSON Backup',
-              accept: { 'application/json': ['.json'] },
-            }],
-          });
-          const writable = await handle.createWritable();
-          await writable.write(jsonStr);
-          await writable.close();
-          toast({ title: t("settings.backupCreated") });
-          fetchSettings();
-          return;
-        } catch (err: any) {
-          if (err.name === 'AbortError') return; // User cancelled
-          // Fall through to next method
-        }
-      }
-
-      // ── Method 2: Web Share API (mobile — opens system share / save sheet) ──
-      const file = new File([jsonStr], fileName, { type: "application/json" });
-      if (navigator.share && navigator.canShare) {
-        try {
-          const shareData = { files: [file] };
-          if (navigator.canShare(shareData)) {
-            await navigator.share(shareData);
-            toast({ title: t("settings.backupCreated") });
-            fetchSettings();
-            return;
-          }
-        } catch (err: any) {
-          if (err.name === 'AbortError') return; // User cancelled
-          // Fall through to legacy download
-        }
-      }
-
-      // ── Method 3: Legacy anchor download (fallback for all browsers) ──
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-
-      // Delay cleanup to ensure download initiates
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 300);
-
-      toast({ title: t("settings.backupCreated") });
-      fetchSettings();
-    } catch (err: any) {
-      toast({ title: err.message || t("settings.backupError"), variant: "destructive" });
-    } finally {
-      setManualBackupLoading(false);
-    }
-  };
-
-  // ── Restore backup (file selection → validation → confirm dialog) ──
-  const handleRestore = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const backupData = JSON.parse(text);
-      if (!backupData.madrasa || !backupData.exportedAt) {
-        throw new Error(t("settings.invalidBackupFile"));
-      }
-      // Store data and show confirmation dialog
-      setPendingRestoreData(backupData);
-      setShowRestoreConfirm(true);
-    } catch (err: any) {
-      toast({ title: err.message || t("settings.restoreError"), variant: "destructive" });
-    } finally {
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  };
-
-  // ── Confirm restore ──
-  const confirmRestore = async () => {
-    if (!pendingRestoreData) return;
-    setRestoreLoading(true);
-    try {
-      const res = await fetch("/api/backups", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ madrasaId, backupData: pendingRestoreData }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed");
-      toast({ title: t("settings.restoreSuccess") });
-      // Reload page after brief delay so toast is visible
-      setTimeout(() => window.location.reload(), 1200);
-    } catch (err: any) {
-      toast({ title: err.message || t("settings.restoreError"), variant: "destructive" });
-    } finally {
-      setRestoreLoading(false);
-      setShowRestoreConfirm(false);
-      setPendingRestoreData(null);
-    }
-  };
 
   // ── Generate Dummy Data ──
   const handleGenerateDummyData = async () => {
@@ -650,13 +547,6 @@ export default function Settings() {
     window.location.reload();
   };
 
-  // ── Last backup date ──
-  const lastBackupDate = backups.length > 0
-    ? new Date(backups[0].createdAt).toLocaleDateString("ur-PK", {
-        year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
-      })
-    : null;
-
   // ── Loading ──
   if (loading) return <SettingsSkeleton dir={dir} />;
 
@@ -665,25 +555,33 @@ export default function Settings() {
   // ═══════════════════════════════════════════════════════════
   return (
     <div className="space-y-6 max-w-3xl" dir={dir}>
-      {/* ── Title ── */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-bl from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/20">
-          <SettingsIcon className="h-5 w-5 text-primary" />
+      {/* ── Gradient Header ── */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-800 dark:via-emerald-700 dark:to-teal-700 p-6 shadow-lg shadow-emerald-500/20 dark:shadow-emerald-900/30 section-reveal">
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/20 -translate-y-8 translate-x-8" />
+          <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-white/15 translate-y-6 -translate-x-6" />
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-primary" style={isUrdu ? urdu : undefined}>{t("settings.title")}</h1>
+        <div className="relative flex items-center gap-4">
+          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm border border-white/10">
+            <SettingsIcon className="h-7 w-7 text-white" />
+          </div>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold text-white" style={isUrdu ? urdu : undefined}>{t("settings.title")}</h1>
+            <p className="text-sm text-white/70 mt-0.5" style={isUrdu ? urdu : undefined}>{isUrdu ? "سیٹنگز اور ترجیحات کا انتظام" : "Manage your preferences & configuration"}</p>
+          </div>
+          {isPremium && (
+            <Badge className="rounded-lg bg-white/20 backdrop-blur-sm text-white border border-white/20 gap-1.5 premium-shimmer" style={isUrdu ? urdu : undefined}>
+              <Crown className="h-3.5 w-3.5" />
+              {t("common.premium")}
+            </Badge>
+          )}
         </div>
-        {isPremium && (
-          <Badge className="rounded-lg bg-gradient-to-l from-amber-100 to-amber-50 text-amber-700 border border-amber-200 dark:from-amber-900/30 dark:to-amber-800/20 dark:text-amber-400 dark:border-amber-700 gap-1" style={isUrdu ? urdu : undefined}>
-            <Crown className="h-3 w-3" />
-            {t("common.premium")}
-          </Badge>
-        )}
       </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۱۔ پروفائل
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.05s' }}>
       <SectionCard
         icon={<User className="h-4 w-4 text-primary" />}
         title={t("settings.profile")}
@@ -714,10 +612,19 @@ export default function Settings() {
         </div>
         <SaveButton loading={savingProfile} onClick={handleSaveProfile} label={t("settings.save")} isUrdu={isUrdu} />
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <Lock className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۲۔ پاس ورڈ تبدیلی
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.1s' }}>
       <SectionCard
         icon={<KeyRound className="h-4 w-4 text-primary" />}
         title={t("settings.password")}
@@ -726,21 +633,27 @@ export default function Settings() {
         <div className="space-y-4">
           {/* Current password */}
           <div className="space-y-2">
-            <Label style={isUrdu ? urdu : undefined}>{t("settings.currentPassword")}</Label>
+            <Label style={isUrdu ? urdu : undefined} className="flex items-center gap-1.5">
+              <Lock className="h-3.5 w-3.5 text-muted-foreground" />
+              {t("settings.currentPassword")}
+            </Label>
             <div className="relative">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/50">
+                <KeyRound className="h-3.5 w-3.5" />
+              </div>
               <Input
                 type={showCurrentPass ? "text" : "password"}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 style={isUrdu ? urdu : undefined}
                 placeholder={t("settings.currentPassword")}
-                className="bg-background rounded-lg pl-10"
+                className="bg-background rounded-lg pl-9 pr-10"
                 dir="ltr"
               />
               <button
                 type="button"
                 onClick={() => setShowCurrentPass(!showCurrentPass)}
-                className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {showCurrentPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -749,7 +662,10 @@ export default function Settings() {
           {/* New password */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label style={isUrdu ? urdu : undefined}>{t("settings.newPassword")}</Label>
+              <Label style={isUrdu ? urdu : undefined} className="flex items-center gap-1.5">
+                <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
+                {t("settings.newPassword")}
+              </Label>
               <div className="relative">
                 <Input
                   type={showNewPass ? "text" : "password"}
@@ -757,20 +673,36 @@ export default function Settings() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   style={isUrdu ? urdu : undefined}
                   placeholder={t("settings.newPassword")}
-                  className="bg-background rounded-lg pl-10"
+                  className="bg-background rounded-lg pr-10"
                   dir="ltr"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPass(!showNewPass)}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showNewPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {/* Password strength indicator */}
+              {newPassword.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex gap-1">
+                    <div className={`h-1.5 flex-1 rounded-full transition-colors ${newPassword.length >= 8 ? 'bg-emerald-500' : newPassword.length >= 5 ? 'bg-amber-500' : 'bg-red-500'}`} />
+                    <div className={`h-1.5 flex-1 rounded-full transition-colors ${newPassword.length >= 8 ? 'bg-emerald-500' : newPassword.length >= 5 ? 'bg-amber-500' : 'bg-transparent'}`} />
+                    <div className={`h-1.5 flex-1 rounded-full transition-colors ${newPassword.length >= 8 ? 'bg-emerald-500' : 'bg-transparent'}`} />
+                  </div>
+                  <p className={`text-[11px] font-medium ${newPassword.length >= 8 ? 'text-emerald-600 dark:text-emerald-400' : newPassword.length >= 5 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`} style={isUrdu ? urdu : undefined}>
+                    {newPassword.length >= 8 ? (isUrdu ? 'مضبوط' : 'Strong') : newPassword.length >= 5 ? (isUrdu ? 'درمیانہ' : 'Medium') : (isUrdu ? 'کمزور' : 'Weak')}
+                  </p>
+                </div>
+              )}
             </div>
             <div className="space-y-2">
-              <Label style={isUrdu ? urdu : undefined}>{t("settings.confirmPassword")}</Label>
+              <Label style={isUrdu ? urdu : undefined} className="flex items-center gap-1.5">
+                <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
+                {t("settings.confirmPassword")}
+              </Label>
               <div className="relative">
                 <Input
                   type={showConfirmPass ? "text" : "password"}
@@ -778,26 +710,42 @@ export default function Settings() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   style={isUrdu ? urdu : undefined}
                   placeholder={t("settings.confirmPasswordPlaceholder")}
-                  className="bg-background rounded-lg pl-10"
+                  className="bg-background rounded-lg pr-10"
                   dir="ltr"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPass(!showConfirmPass)}
-                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {/* Match indicator */}
+              {confirmPassword.length > 0 && (
+                <p className={`text-[11px] font-medium flex items-center gap-1 ${newPassword === confirmPassword ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`} style={isUrdu ? urdu : undefined}>
+                  {newPassword === confirmPassword ? <CheckCircle className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+                  {newPassword === confirmPassword ? (isUrdu ? 'مل رہا ہے' : 'Passwords match') : (isUrdu ? 'نہیں مل رہا' : 'Passwords don\'t match')}
+                </p>
+              )}
             </div>
           </div>
           <SaveButton loading={savingPassword} onClick={handleChangePassword} label={t("settings.changePassword")} isUrdu={isUrdu} />
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <School className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۳۔ مدرسے کی معلومات
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.15s' }}>
       <SectionCard
         icon={<School className="h-4 w-4 text-primary" />}
         title={t("settings.madrasaInfo")}
@@ -874,10 +822,19 @@ export default function Settings() {
           <SaveButton loading={savingMadrasa} onClick={handleSaveMadrasa} label={t("settings.save")} isUrdu={isUrdu} />
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <Type className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۴۔ فونٹ سیٹنگز
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.2s' }}>
       <SectionCard
         icon={<Type className="h-4 w-4 text-primary" />}
         title={t("settings.fontSettings")}
@@ -885,13 +842,20 @@ export default function Settings() {
         isUrdu={isUrdu}
       >
         <div className="space-y-4">
+          {/* Urdu Font Selector */}
           <div className="space-y-2">
-            <Label style={isUrdu ? urdu : undefined}>{t("settings.font")}</Label>
-            <Select value={fontName} onValueChange={setFontName}>
+            <Label style={isUrdu ? urdu : undefined}>{t("settings.urduFont")}</Label>
+            <Select value={fontName} onValueChange={handleFontNameChange}>
               <SelectTrigger className="w-full bg-background rounded-lg" style={isUrdu ? urdu : undefined}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="System">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "system-ui, sans-serif" }}>سسٹم</span>
+                    <span className="text-xs text-muted-foreground">{t("settings.systemFont")}</span>
+                  </div>
+                </SelectItem>
                 <SelectItem value="Noto Naskh Arabic">
                   <div className="flex items-center gap-2">
                     <span style={{ fontFamily: "'Noto Naskh Arabic', serif" }}>نوسخ</span>
@@ -919,9 +883,56 @@ export default function Settings() {
               </SelectContent>
             </Select>
           </div>
+          {/* English Font Selector */}
+          <div className="space-y-2">
+            <Label style={isUrdu ? urdu : undefined}>{t("settings.englishFont")}</Label>
+            <Select value={englishFontName} onValueChange={handleEnglishFontNameChange}>
+              <SelectTrigger className="w-full bg-background rounded-lg">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="System">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "system-ui, sans-serif" }}>System</span>
+                    <span className="text-xs text-muted-foreground">{t("settings.systemFont")}</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="Inter">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "'Inter', sans-serif" }}>Inter</span>
+                    <span className="text-xs text-muted-foreground">Clean & Modern</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="Roboto">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "'Roboto', sans-serif" }}>Roboto</span>
+                    <span className="text-xs text-muted-foreground">Google Standard</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="Poppins">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "'Poppins', sans-serif" }}>Poppins</span>
+                    <span className="text-xs text-muted-foreground">Friendly & Rounded</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="Lato">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "'Lato', sans-serif" }}>Lato</span>
+                    <span className="text-xs text-muted-foreground">Warm & Professional</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="Open Sans">
+                  <div className="flex items-center gap-2">
+                    <span style={{ fontFamily: "'Open Sans', sans-serif" }}>Open Sans</span>
+                    <span className="text-xs text-muted-foreground">Neutral & Readable</span>
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
           <div className="space-y-2">
             <Label style={isUrdu ? urdu : undefined}>{t("settings.size")}</Label>
-            <RadioGroup value={fontSize} onValueChange={setFontSize} className="flex items-center gap-6">
+            <RadioGroup value={fontSize} onValueChange={handleFontSizeChange} className="flex items-center gap-6">
               <div className="flex items-center gap-2">
                 <RadioGroupItem value="SMALL" id="size-small" />
                 <Label htmlFor="size-small" style={isUrdu ? urdu : undefined} className="cursor-pointer text-sm">{t("settings.small")}</Label>
@@ -939,10 +950,19 @@ export default function Settings() {
           <SaveButton loading={savingFont} onClick={handleSaveFont} label={t("settings.save")} isUrdu={isUrdu} />
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <Moon className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۵۔ ظاہری سیٹنگز
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.25s' }}>
       <SectionCard
         icon={<Moon className="h-4 w-4 text-primary" />}
         title={t("settings.appearance")}
@@ -960,10 +980,19 @@ export default function Settings() {
           />
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <CalendarClock className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۶۔ ہفتہ وار تعطیل
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.3s' }}>
       <SectionCard
         icon={<CalendarClock className="h-4 w-4 text-primary" />}
         title={t("settings.weeklyHoliday")}
@@ -994,10 +1023,19 @@ export default function Settings() {
           />
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <Database className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۷۔ بیک اپ
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.35s' }}>
       <SectionCard
         icon={<Database className="h-4 w-4 text-primary" />}
         title={t("settings.backup")}
@@ -1032,46 +1070,21 @@ export default function Settings() {
             />
           </div>
 
-          <Separator className="bg-muted/50" />
-
-          {/* Manual Backup */}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              onClick={handleManualBackup}
-              disabled={manualBackupLoading || (role !== "NAZIM" && role !== "ADMIN")}
-              variant="outline"
-              className="gap-2 rounded-xl border-primary/20 text-primary hover:bg-primary/5"
-              style={isUrdu ? urdu : undefined}
-            >
-              {manualBackupLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {t("settings.manualBackup")}
-            </Button>
-            <div className="relative">
-              <input ref={fileInputRef} type="file" accept=".json" onChange={handleRestore} className="hidden" id="backup-restore" />
-              <Button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={restoreLoading || (role !== "NAZIM" && role !== "ADMIN")}
-                variant="outline"
-                className="gap-2 rounded-xl border-primary/20 text-primary hover:bg-primary/5"
-                style={isUrdu ? urdu : undefined}
-              >
-                {restoreLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                {t("settings.restoreBackup")}
-              </Button>
-            </div>
-          </div>
-
-          {/* Last Backup Date */}
-          <div className="flex items-center gap-2 text-sm text-muted-foreground" style={isUrdu ? urdu : undefined}>
-            <CheckCircle className="h-4 w-4 flex-shrink-0 text-primary/60" />
-            {lastBackupDate ? <span>{t("settings.lastBackup")}: {lastBackupDate}</span> : <span>{t("settings.noBackupYet")}</span>}
-          </div>
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <FlaskConical className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۸۔ ٹیسٹ ڈیٹا
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.4s' }}>
       <SectionCard
         icon={<FlaskConical className="h-4 w-4 text-amber-600 dark:text-amber-400" />}
         title={t("settings.testData")}
@@ -1118,10 +1131,19 @@ export default function Settings() {
           </div>
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <Info className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۹۔ ایپ کے بارے میں
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.45s' }}>
       <SectionCard
         icon={<Info className="h-4 w-4 text-primary" />}
         title={t("settings.aboutApp")}
@@ -1149,10 +1171,19 @@ export default function Settings() {
           </Button>
         </div>
       </SectionCard>
+      </div>
+
+      {/* ── Section Divider ── */}
+      <div className="flex items-center gap-3 px-2">
+        <div className="h-px flex-1 bg-gradient-to-l from-border via-border/50 to-transparent" />
+        <MessageCircle className="h-3.5 w-3.5 text-muted-foreground/40" />
+        <div className="h-px flex-1 bg-gradient-to-r from-border via-border/50 to-transparent" />
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           ۱۰۔ مدد اور رابطہ
       ═══════════════════════════════════════════════════════ */}
+      <div className="section-reveal" style={{ animationDelay: '0.5s' }}>
       <SectionCard
         icon={<MessageCircle className="h-4 w-4 text-primary" />}
         title={t("settings.helpAndContact")}
@@ -1180,6 +1211,7 @@ export default function Settings() {
           </p>
         </div>
       </SectionCard>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════
           Designer Credit
@@ -1216,39 +1248,6 @@ export default function Settings() {
             >
               <Sparkles className="h-4 w-4" />
               {t("settings.generateDummyData")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* ── Restore Confirmation Dialog ── */}
-      <AlertDialog open={showRestoreConfirm} onOpenChange={setShowRestoreConfirm}>
-        <AlertDialogContent dir={dir} className="rounded-2xl" style={isUrdu ? urdu : undefined}>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-right flex items-center gap-2 justify-end">
-              <AlertTriangle className="h-5 w-5 text-amber-500" />
-              {t("settings.restoreConfirmTitle")}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-right space-y-2">
-              <span>{t("settings.restoreConfirmDesc")}</span>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="flex-row gap-2">
-            <AlertDialogCancel
-              style={isUrdu ? urdu : undefined}
-              className="rounded-lg"
-              disabled={restoreLoading}
-            >
-              {t("common.cancel")}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-gradient-to-l from-amber-600 to-amber-500 hover:from-amber-700 hover:to-amber-600 text-white gap-1.5 rounded-xl"
-              style={isUrdu ? urdu : undefined}
-              onClick={confirmRestore}
-              disabled={restoreLoading}
-            >
-              {restoreLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-              {t("settings.restoreBackup")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

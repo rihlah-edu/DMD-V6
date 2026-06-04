@@ -16,6 +16,14 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
   Settings as SettingsIcon,
   KeyRound,
   ShieldCheck,
@@ -63,7 +71,8 @@ export default function AdminSettings() {
   const user = (session?.user || {}) as SessionUser;
   const { t, dir, isUrdu } = useTranslation();
 
-  // ── Admin Password Change ──
+  // ── Admin Password Change Dialog ──
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -95,6 +104,21 @@ export default function AdminSettings() {
   const [nazimResetTarget, setNazimResetTarget] = useState<InstitutionResult | null>(null);
   const [nazimNewPassword, setNazimNewPassword] = useState("");
   const [nazimResetLoading, setNazimResetLoading] = useState(false);
+
+  // ═══════════════════════════════════════════════════════════
+  // PASSWORD STRENGTH HELPER
+  // ═══════════════════════════════════════════════════════════
+  const getPasswordStrength = (pw: string): "weak" | "medium" | "strong" => {
+    if (!pw) return "weak";
+    if (pw.length < 6) return "weak";
+    const hasLetters = /[a-zA-Z]/.test(pw);
+    const hasNumbers = /[0-9]/.test(pw);
+    const hasMixed = /[a-z]/.test(pw) && /[A-Z]/.test(pw);
+    const hasSpecial = /[^a-zA-Z0-9]/.test(pw);
+    if (pw.length >= 8 && ((hasMixed && hasNumbers) || (hasLetters && hasNumbers && hasSpecial))) return "strong";
+    if (pw.length >= 6 && hasLetters && hasNumbers) return "medium";
+    return "weak";
+  };
 
   // ═══════════════════════════════════════════════════════════
   // ADMIN PASSWORD CHANGE
@@ -148,6 +172,7 @@ export default function AdminSettings() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setShowPasswordDialog(false);
     } catch (err: any) {
       toast({
         title: err.message || t("adminSettings.passwordChangeError"),
@@ -371,7 +396,7 @@ export default function AdminSettings() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════
-          Admin Password Change
+          Admin Password Change — Button opens Dialog
       ═══════════════════════════════════════════════════════ */}
       <Card className="rounded-2xl border-0 shadow-sm">
         <div className="h-1 bg-gradient-to-l from-primary via-primary/70 to-primary/40" />
@@ -384,12 +409,44 @@ export default function AdminSettings() {
             {t("adminSettings.adminPasswordChangeDesc")}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4 pt-4">
-          <form onSubmit={handlePasswordChange} className="space-y-4">
+        <CardContent className="pt-4">
+          <Button
+            onClick={() => {
+              setCurrentPassword("");
+              setNewPassword("");
+              setConfirmPassword("");
+              setShowPasswordDialog(true);
+            }}
+            className="bg-gradient-to-l from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground gap-1.5"
+            style={isUrdu ? urdu : undefined}
+          >
+            <KeyRound className="h-4 w-4" />
+            {t("adminSettings.changePassword")}
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* ═══════════════════════════════════════════════════════
+          Change Password Dialog
+      ═══════════════════════════════════════════════════════ */}
+      <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+        <DialogContent dir={dir} className="sm:max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <KeyRound className="h-4 w-4 text-primary" />
+              </div>
+              {t("adminSettings.changePassword")}
+            </DialogTitle>
+            <DialogDescription style={isUrdu ? urdu : undefined}>
+              {t("adminSettings.adminPasswordChangeDesc")}
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handlePasswordChange} className="space-y-4 py-2">
             {/* Current Password */}
             <div className="space-y-2">
               <Label className="text-right block text-sm font-medium" style={isUrdu ? urdu : undefined}>
-                {t("settings.currentPassword")}
+                {t("adminSettings.currentPassword")}
               </Label>
               <div className="relative">
                 <Input
@@ -413,7 +470,7 @@ export default function AdminSettings() {
             {/* New Password */}
             <div className="space-y-2">
               <Label className="text-right block text-sm font-medium" style={isUrdu ? urdu : undefined}>
-                {t("settings.newPassword")}
+                {t("adminSettings.newPassword")}
               </Label>
               <div className="relative">
                 <Input
@@ -421,7 +478,9 @@ export default function AdminSettings() {
                   placeholder={t("adminSettings.passwordMinLengthDesc")}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="rounded-xl bg-background/50 pr-10"
+                  className={`rounded-xl bg-background/50 pr-10 ${
+                    confirmPassword && confirmPassword !== newPassword ? "border-red-300 dark:border-red-700" : ""
+                  }`}
                   dir="ltr"
                 />
                 <button
@@ -432,12 +491,41 @@ export default function AdminSettings() {
                   {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {/* Password Strength Indicator */}
+              {newPassword && (
+                <div className="space-y-1.5">
+                  <div className="flex gap-1">
+                    <div className={`h-1.5 flex-1 rounded-full transition-colors ${
+                      getPasswordStrength(newPassword) === "weak" ? "bg-red-400" :
+                      getPasswordStrength(newPassword) === "medium" ? "bg-amber-400" :
+                      "bg-emerald-400"
+                    }`} />
+                    <div className={`h-1.5 flex-1 rounded-full transition-colors ${
+                      getPasswordStrength(newPassword) === "weak" ? "bg-gray-200 dark:bg-gray-700" :
+                      getPasswordStrength(newPassword) === "medium" ? "bg-amber-400" :
+                      "bg-emerald-400"
+                    }`} />
+                    <div className={`h-1.5 flex-1 rounded-full transition-colors ${
+                      getPasswordStrength(newPassword) === "strong" ? "bg-emerald-400" : "bg-gray-200 dark:bg-gray-700"
+                    }`} />
+                  </div>
+                  <p className={`text-xs text-right ${
+                    getPasswordStrength(newPassword) === "weak" ? "text-red-500" :
+                    getPasswordStrength(newPassword) === "medium" ? "text-amber-600 dark:text-amber-400" :
+                    "text-emerald-600 dark:text-emerald-400"
+                  }`} style={isUrdu ? urdu : undefined}>
+                    {getPasswordStrength(newPassword) === "weak" ? t("adminSettings.passwordWeak") :
+                     getPasswordStrength(newPassword) === "medium" ? t("adminSettings.passwordMedium") :
+                     t("adminSettings.passwordStrong")}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* Confirm Password */}
             <div className="space-y-2">
               <Label className="text-right block text-sm font-medium" style={isUrdu ? urdu : undefined}>
-                {t("settings.confirmPassword")}
+                {t("adminSettings.confirmNewPassword")}
               </Label>
               <div className="relative">
                 <Input
@@ -445,7 +533,9 @@ export default function AdminSettings() {
                   placeholder={t("adminSettings.confirmPasswordPlaceholder")}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="rounded-xl bg-background/50 pl-10"
+                  className={`rounded-xl bg-background/50 pl-10 ${
+                    confirmPassword && confirmPassword !== newPassword ? "border-red-300 dark:border-red-700" : ""
+                  }`}
                   dir="ltr"
                 />
                 <button
@@ -462,11 +552,26 @@ export default function AdminSettings() {
                 </p>
               )}
             </div>
-
+          </form>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button
-              type="submit"
-              disabled={passwordLoading}
-              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white gap-1.5"
+              variant="outline"
+              onClick={() => setShowPasswordDialog(false)}
+              style={isUrdu ? urdu : undefined}
+              className="rounded-xl"
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              onClick={() => handlePasswordChange(new Event("submit") as any)}
+              disabled={
+                passwordLoading ||
+                !currentPassword ||
+                !newPassword ||
+                !confirmPassword ||
+                newPassword !== confirmPassword
+              }
+              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white gap-1.5 rounded-xl shadow-sm"
               style={isUrdu ? urdu : undefined}
             >
               {passwordLoading ? (
@@ -474,11 +579,11 @@ export default function AdminSettings() {
               ) : (
                 <Save className="h-4 w-4" />
               )}
-              {t("settings.changePassword")}
+              {t("adminSettings.changePassword")}
             </Button>
-          </form>
-        </CardContent>
-      </Card>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* ═══════════════════════════════════════════════════════
           Admin Username Change

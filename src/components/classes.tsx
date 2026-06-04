@@ -53,6 +53,7 @@ import {
   Users,
   BookOpen,
   UserCheck,
+  GraduationCap,
   X,
   Loader2,
 } from "lucide-react";
@@ -755,6 +756,43 @@ export default function ClassManagement() {
             {t("common.premium")}
           </Badge>
         )}
+      </div>
+
+      {/* ── Quick Stats ── */}
+      <div className="grid gap-4 grid-cols-3">
+        <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-emerald-50 to-emerald-100/50 dark:from-emerald-950/30 dark:to-emerald-900/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15">
+              <BookOpen className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-emerald-700/70 dark:text-emerald-400/70" style={isUrdu ? urdu : undefined}>{t("classes.totalClasses")}</p>
+              <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{classes.length}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-teal-50 to-teal-100/50 dark:from-teal-950/30 dark:to-teal-900/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/15">
+              <GraduationCap className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-teal-700/70 dark:text-teal-400/70" style={isUrdu ? urdu : undefined}>{t("classes.totalStudentsAll")}</p>
+              <p className="text-xl font-bold text-teal-700 dark:text-teal-300">{classes.reduce((sum, cls) => sum + (cls._count?.students || 0), 0)}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm bg-gradient-to-br from-amber-50 to-amber-100/50 dark:from-amber-950/30 dark:to-amber-900/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15">
+              <Users className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-amber-700/70 dark:text-amber-400/70" style={isUrdu ? urdu : undefined}>{t("classes.avgPerClass")}</p>
+              <p className="text-xl font-bold text-amber-700 dark:text-amber-300">{classes.length > 0 ? (classes.reduce((sum, cls) => sum + (cls._count?.students || 0), 0) / classes.length).toFixed(1) : "0"}</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* ── Classes Grid ── */}

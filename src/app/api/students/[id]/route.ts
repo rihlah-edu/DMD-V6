@@ -32,6 +32,7 @@ export async function GET(
         parentLinks: {
           include: { parent: { select: { id: true, name: true, phone: true } } },
         },
+        summary: true,
       },
     });
 

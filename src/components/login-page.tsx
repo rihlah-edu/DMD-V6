@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { signIn } from "next-auth/react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/i18n";
@@ -37,6 +37,8 @@ import {
   EyeOff,
   Lock,
   Crown,
+  BookOpen,
+  Sparkles,
 } from "lucide-react";
 
 const urdu = { fontFamily: "var(--urdu-font-family)" } as const;
@@ -113,11 +115,49 @@ export default function LoginPage() {
   const [regErrors, setRegErrors] = useState<Record<string, string>>({});
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [regResult, setRegResult] = useState<any>(null);
+  const [regTab, setRegTab] = useState("login");
+
+  // Ripple effect state
+  const [ripples, setRipples] = useState<Array<{ id: number; x: number; y: number }>>([]);
+
+  const createRipple = useCallback((e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = Date.now();
+    setRipples((prev) => [...prev, { id, x, y }]);
+    setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 600);
+  }, []);
 
   // Helper to animate step transitions
   const animateStep = (newStep: LoginStep) => {
     setAnimKey((k) => k + 1);
     setStep(newStep);
+  };
+
+  // Map API error codes to i18n keys
+  const translateApiError = (errorCode: string): string => {
+    const errorMap: Record<string, string> = {
+      INSTITUTION_NOT_FOUND: t("login.institutionNotFound"),
+      WRONG_PASSWORD: t("login.wrongPassword"),
+      USER_NOT_FOUND: t("login.userNotFound"),
+      ACCOUNT_NOT_APPROVED: t("login.accountNotApproved"),
+      INSTITUTION_CREDENTIALS_REQUIRED: t("login.institutionCredentialsRequired"),
+      VERIFICATION_ERROR: t("login.verifyError"),
+      REQUIRED_FIELDS_MISSING: t("login.requiredFieldsMissing"),
+      USERNAME_FORMAT_INVALID: t("login.usernameRules"),
+      PASSWORD_TOO_SHORT: t("login.passwordMinLength"),
+      USERNAME_ALREADY_EXISTS: t("login.usernameAlreadyExists"),
+      PHONE_ALREADY_REGISTERED: t("login.phoneAlreadyRegistered"),
+      INSTITUTION_FIELDS_MISSING: t("login.institutionFieldsMissing"),
+      INSTITUTION_USERNAME_FORMAT_INVALID: t("login.institutionUsernameRules"),
+      INSTITUTION_PASSWORD_FORMAT_INVALID: t("login.institutionPasswordDigits"),
+      INSTITUTION_USERNAME_ALREADY_EXISTS: t("login.institutionUsernameAlreadyExists"),
+      REGISTRATION_ERROR: t("login.registrationProblem"),
+    };
+    return errorMap[errorCode] || errorCode;
   };
 
   // Fetch teachers when USTAD role is selected
@@ -162,7 +202,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setInstError(data.error || t("login.verifyFailed"));
+        setInstError(data.error ? translateApiError(data.error) : t("login.verifyFailed"));
         return;
       }
 
@@ -338,9 +378,10 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
+        const errorMessage = data.error ? translateApiError(data.error) : t("login.registrationProblem");
         toast({
           title: t("login.registrationFailed"),
-          description: data.error || t("login.registrationProblem"),
+          description: errorMessage,
           variant: "destructive",
         });
         return;
@@ -349,6 +390,21 @@ export default function LoginPage() {
       setRegResult(data);
       setRegistrationSuccess(true);
       toast({ title: t("login.registrationSuccess"), description: t("login.accountApproval") });
+
+      // Auto-switch to login tab after 3 seconds
+      setTimeout(() => {
+        setRegistrationSuccess(false);
+        setRegTab("login");
+        // Reset registration form fields
+        setRegName("");
+        setRegUsername("");
+        setRegPhone("");
+        setRegPassword("");
+        setRegMadrasaName("");
+        setRegMadrasaUsername("");
+        setRegMadrasaPassword("");
+        setRegErrors({});
+      }, 3000);
     } catch {
       toast({ title: t("login.registrationProblem"), variant: "destructive" });
     } finally {
@@ -387,32 +443,160 @@ export default function LoginPage() {
     return 1;
   };
 
+  // Get role-based accent color
+  const getRoleAccent = (role: string) => {
+    if (role === "NAZIM") return { h: 160, c: "0.13", l: "0.42" };
+    if (role === "USTAD") return { h: 240, c: "0.15", l: "0.55" };
+    return { h: 85, c: "0.15", l: "0.60" };
+  };
+
   return (
     <>
-      {/* CSS Animations & Islamic Pattern */}
+      {/* ══════ CSS Animations & Islamic Pattern ══════ */}
       <style>{`
-        @keyframes cardEntrance {
-          from { opacity: 0; transform: translateY(16px); }
-          to { opacity: 1; transform: translateY(0); }
+        /* === Animated Gradient Background === */
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
         }
+
+        /* === Card Entrance === */
+        @keyframes cardEntrance {
+          from { opacity: 0; transform: translateY(20px) scale(0.98); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* === Fade In === */
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
+
+        /* === Shimmer === */
         @keyframes shimmer {
           0% { background-position: -200% 0; }
           100% { background-position: 200% 0; }
         }
-        @keyframes pulse-glow {
-          0%, 100% { box-shadow: 0 0 0 0 oklch(0.42 0.13 160 / 0.15); }
-          50% { box-shadow: 0 0 0 8px oklch(0.42 0.13 160 / 0); }
+
+        /* === Logo Glow Pulse === */
+        @keyframes logoGlow {
+          0%, 100% {
+            filter: drop-shadow(0 0 6px oklch(0.75 0.15 160 / 0.3));
+            transform: scale(1);
+          }
+          50% {
+            filter: drop-shadow(0 0 20px oklch(0.75 0.15 160 / 0.6));
+            transform: scale(1.03);
+          }
         }
+
+        /* === Floating Geometric Shapes === */
+        @keyframes float1 {
+          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.06; }
+          50% { transform: translateY(-30px) rotate(45deg); opacity: 0.12; }
+        }
+        @keyframes float2 {
+          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.05; }
+          50% { transform: translateY(-25px) rotate(-30deg); opacity: 0.10; }
+        }
+        @keyframes float3 {
+          0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.04; }
+          50% { transform: translateY(-35px) rotate(60deg); opacity: 0.09; }
+        }
+
+        /* === Star Twinkle === */
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.03; transform: scale(1); }
+          50% { opacity: 0.12; transform: scale(1.5); }
+        }
+
+        /* === Slide In from Right (errors) === */
+        @keyframes slideInRight {
+          from { opacity: 0; transform: translateX(20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInLeft {
+          from { opacity: 0; transform: translateX(-20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* === Section Entrance === */
+        @keyframes sectionEntrance {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === Step Line Fill === */
+        @keyframes lineFill {
+          from { width: 0; }
+          to { width: 100%; }
+        }
+
+        /* === Ripple Effect === */
+        @keyframes ripple {
+          0% { transform: scale(0); opacity: 0.35; }
+          100% { transform: scale(4); opacity: 0; }
+        }
+
+        /* === Spin Slow === */
+        @keyframes spinSlow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        /* === Input Micro-bounce === */
+        @keyframes inputBounce {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.01); }
+          100% { transform: scale(1); }
+        }
+
+        /* === Tab Underline Slide === */
+        @keyframes tabUnderline {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+
         .card-animate {
-          animation: cardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          animation: cardEntrance 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .fade-animate {
           animation: fadeIn 0.35s ease-out forwards;
         }
+        .section-animate {
+          animation: sectionEntrance 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .logo-glow {
+          animation: logoGlow 3s ease-in-out infinite;
+        }
+
+        /* Error slide animation */
+        .error-slide-rtl {
+          animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .error-slide-ltr {
+          animation: slideInLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Floating shapes */
+        .geo-float-1 { animation: float1 8s ease-in-out infinite; }
+        .geo-float-2 { animation: float2 10s ease-in-out infinite 1s; }
+        .geo-float-3 { animation: float3 12s ease-in-out infinite 2s; }
+        .geo-float-4 { animation: float1 9s ease-in-out infinite 3s; }
+        .geo-float-5 { animation: float2 11s ease-in-out infinite 4s; }
+
+        /* Stars */
+        .star-1 { animation: twinkle 3s ease-in-out infinite; }
+        .star-2 { animation: twinkle 4s ease-in-out infinite 0.5s; }
+        .star-3 { animation: twinkle 3.5s ease-in-out infinite 1s; }
+        .star-4 { animation: twinkle 5s ease-in-out infinite 1.5s; }
+        .star-5 { animation: twinkle 4.5s ease-in-out infinite 2s; }
+        .star-6 { animation: twinkle 3.8s ease-in-out infinite 2.5s; }
+        .star-7 { animation: twinkle 4.2s ease-in-out infinite 3s; }
+        .star-8 { animation: twinkle 5.5s ease-in-out infinite 0.8s; }
+
+        /* Islamic pattern */
         .islamic-pattern {
           background-image:
             linear-gradient(30deg, oklch(0.42 0.13 160 / 0.03) 12%, transparent 12.5%, transparent 87%, oklch(0.42 0.13 160 / 0.03) 87.5%, oklch(0.42 0.13 160 / 0.03)),
@@ -424,23 +608,155 @@ export default function LoginPage() {
           background-size: 80px 140px;
           background-position: 0 0, 0 0, 40px 70px, 40px 70px, 0 0, 40px 70px;
         }
-        .input-focus-transition {
-          transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .input-focus-transition:focus {
-          box-shadow: 0 0 0 3px oklch(0.42 0.13 160 / 0.12), 0 1px 2px oklch(0.42 0.13 160 / 0.06);
-          border-color: oklch(0.42 0.13 160 / 0.5);
-        }
-        .role-card {
+
+        /* Input focus with emerald glow */
+        .input-glow {
           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .role-card:hover {
-          transform: translateY(-2px);
+        .input-glow:focus {
+          box-shadow: 0 0 0 3px oklch(0.42 0.13 160 / 0.15), 0 0 20px oklch(0.42 0.13 160 / 0.08);
+          border-color: oklch(0.42 0.13 160 / 0.6);
+          animation: inputBounce 0.2s ease-out;
         }
+
+        /* Role card with gradient border */
+        .role-card-enhanced {
+          transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+          position: relative;
+          overflow: hidden;
+        }
+        .role-card-enhanced::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          padding: 2px;
+          background: linear-gradient(135deg, oklch(0.42 0.13 160 / 0.2), oklch(0.55 0.15 240 / 0.2));
+          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          pointer-events: none;
+          transition: opacity 0.3s;
+          opacity: 0;
+        }
+        .role-card-enhanced:hover::before {
+          opacity: 1;
+        }
+        .role-card-enhanced:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 12px 30px oklch(0.42 0.13 160 / 0.12);
+        }
+
+        /* Button gradient hover */
+        .btn-gradient {
+          position: relative;
+          overflow: hidden;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-gradient::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, oklch(0.48 0.14 155), oklch(0.55 0.15 150));
+          opacity: 0;
+          transition: opacity 0.3s;
+        }
+        .btn-gradient:hover:not(:disabled)::before {
+          opacity: 1;
+        }
+        .btn-gradient:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow: 0 8px 25px oklch(0.42 0.13 160 / 0.35);
+        }
+        .btn-gradient:active:not(:disabled) {
+          transform: translateY(0);
+        }
+        .btn-gradient > * {
+          position: relative;
+          z-index: 1;
+        }
+
+        /* Ripple */
+        .ripple-container {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          border-radius: inherit;
+          pointer-events: none;
+        }
+        .ripple-circle {
+          position: absolute;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background: oklch(1 0 0 / 0.3);
+          animation: ripple 0.6s ease-out forwards;
+          transform: translate(-50%, -50%);
+        }
+
+        /* Spinner elegant */
         .spinner-elegant {
           animation: shimmer 1.5s infinite;
           background: linear-gradient(90deg, transparent 0%, oklch(0.42 0.13 160 / 0.08) 50%, transparent 100%);
           background-size: 200% 100%;
+        }
+
+        /* Floating label */
+        .floating-label-group {
+          position: relative;
+        }
+        .floating-label-group input:focus ~ .floating-label,
+        .floating-label-group input:not(:placeholder-shown) ~ .floating-label {
+          transform: translateY(-50%) scale(0.85);
+          top: 0;
+          background: oklch(1 0 0);
+          padding: 0 6px;
+          color: oklch(0.42 0.13 160);
+        }
+
+        /* Tab animated underline */
+        .tab-enhanced {
+          position: relative;
+          transition: all 0.3s;
+        }
+        .tab-enhanced[data-state="active"]::after {
+          content: '';
+          position: absolute;
+          bottom: -1px;
+          left: 10%;
+          right: 10%;
+          height: 3px;
+          background: linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155));
+          border-radius: 3px;
+          animation: tabUnderline 0.3s ease-out forwards;
+        }
+
+        /* Custom scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+          background: oklch(0.80 0.05 160);
+          border-radius: 4px;
+        }
+
+        /* Back button hover */
+        .back-btn {
+          transition: all 0.2s;
+        }
+        .back-btn:hover {
+          color: oklch(0.42 0.13 160) !important;
+        }
+
+        /* Dashed button hover */
+        .dashed-btn {
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .dashed-btn:hover {
+          transform: translateY(-1px);
         }
       `}</style>
 
@@ -449,38 +765,128 @@ export default function LoginPage() {
         dir={dir}
         style={{
           background:
-            "linear-gradient(135deg, oklch(0.15 0.04 160) 0%, oklch(0.18 0.05 165) 25%, oklch(0.22 0.07 160) 50%, oklch(0.18 0.05 155) 75%, oklch(0.15 0.04 160) 100%)",
+            "linear-gradient(135deg, oklch(0.13 0.04 160) 0%, oklch(0.16 0.05 165) 20%, oklch(0.20 0.07 160) 40%, oklch(0.22 0.08 155) 60%, oklch(0.18 0.06 165) 80%, oklch(0.14 0.04 160) 100%)",
+          backgroundSize: "400% 400%",
+          animation: "gradientShift 15s ease infinite",
         }}
       >
-        {/* Deep background layer */}
+        {/* Deep background radial layer */}
         <div
           className="fixed inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse at 30% 20%, oklch(0.30 0.10 160 / 0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, oklch(0.35 0.12 155 / 0.20) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, oklch(0.28 0.08 170 / 0.10) 0%, transparent 60%)",
+              "radial-gradient(ellipse at 25% 15%, oklch(0.32 0.12 160 / 0.30) 0%, transparent 45%), radial-gradient(ellipse at 75% 85%, oklch(0.38 0.14 155 / 0.22) 0%, transparent 45%), radial-gradient(ellipse at 50% 50%, oklch(0.28 0.08 170 / 0.12) 0%, transparent 55%)",
           }}
         />
+
         {/* Islamic geometric pattern overlay */}
         <div className="fixed inset-0 pointer-events-none islamic-pattern" />
 
-        {/* Subtle star accents */}
-        <div
-          className="fixed inset-0 pointer-events-none opacity-[0.015]"
-          style={{
-            backgroundImage: `
-              radial-gradient(circle at 20% 30%, oklch(0.8 0.15 160) 1px, transparent 1px),
-              radial-gradient(circle at 80% 20%, oklch(0.8 0.15 160) 1px, transparent 1px),
-              radial-gradient(circle at 60% 70%, oklch(0.8 0.15 160) 1px, transparent 1px),
-              radial-gradient(circle at 10% 80%, oklch(0.8 0.15 160) 1px, transparent 1px),
-              radial-gradient(circle at 90% 60%, oklch(0.8 0.15 160) 1px, transparent 1px)
-            `,
-            backgroundSize: "120px 120px",
-          }}
-        />
+        {/* ═══ Floating Islamic Geometric Shapes ═══ */}
+        <div className="fixed inset-0 pointer-events-none">
+          {/* Octagon 1 */}
+          <div
+            className="geo-float-1 absolute"
+            style={{
+              top: "8%",
+              left: "5%",
+              width: "60px",
+              height: "60px",
+              border: "2px solid oklch(0.65 0.15 160 / 0.08)",
+              borderRadius: "8px",
+              transform: "rotate(22.5deg)",
+            }}
+          />
+          {/* Hexagon 2 */}
+          <div
+            className="geo-float-2 absolute"
+            style={{
+              top: "15%",
+              right: "8%",
+              width: "50px",
+              height: "50px",
+              border: "2px solid oklch(0.60 0.12 155 / 0.07)",
+              clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)",
+            }}
+          />
+          {/* Star 3 */}
+          <div
+            className="geo-float-3 absolute"
+            style={{
+              bottom: "20%",
+              left: "10%",
+              width: "40px",
+              height: "40px",
+              border: "1.5px solid oklch(0.70 0.10 160 / 0.06)",
+              clipPath: "polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)",
+            }}
+          />
+          {/* Diamond 4 */}
+          <div
+            className="geo-float-4 absolute"
+            style={{
+              bottom: "12%",
+              right: "12%",
+              width: "45px",
+              height: "45px",
+              border: "2px solid oklch(0.55 0.14 155 / 0.07)",
+              transform: "rotate(45deg)",
+              borderRadius: "4px",
+            }}
+          />
+          {/* Circle 5 */}
+          <div
+            className="geo-float-5 absolute"
+            style={{
+              top: "55%",
+              left: "3%",
+              width: "35px",
+              height: "35px",
+              border: "1.5px solid oklch(0.60 0.12 160 / 0.05)",
+              borderRadius: "50%",
+            }}
+          />
+        </div>
+
+        {/* ═══ Subtle Star Particles ═══ */}
+        <div className="fixed inset-0 pointer-events-none">
+          <div className="star-1 absolute" style={{ top: "5%", left: "15%", width: "3px", height: "3px", borderRadius: "50%", background: "oklch(0.85 0.15 160 / 0.5)" }} />
+          <div className="star-2 absolute" style={{ top: "12%", right: "20%", width: "2px", height: "2px", borderRadius: "50%", background: "oklch(0.80 0.12 160 / 0.4)" }} />
+          <div className="star-3 absolute" style={{ top: "30%", left: "8%", width: "2px", height: "2px", borderRadius: "50%", background: "oklch(0.85 0.10 155 / 0.45)" }} />
+          <div className="star-4 absolute" style={{ top: "45%", right: "5%", width: "3px", height: "3px", borderRadius: "50%", background: "oklch(0.80 0.15 160 / 0.35)" }} />
+          <div className="star-5 absolute" style={{ top: "65%", left: "15%", width: "2px", height: "2px", borderRadius: "50%", background: "oklch(0.85 0.12 155 / 0.4)" }} />
+          <div className="star-6 absolute" style={{ top: "75%", right: "18%", width: "2px", height: "2px", borderRadius: "50%", background: "oklch(0.80 0.10 160 / 0.35)" }} />
+          <div className="star-7 absolute" style={{ top: "88%", left: "25%", width: "3px", height: "3px", borderRadius: "50%", background: "oklch(0.85 0.15 160 / 0.3)" }} />
+          <div className="star-8 absolute" style={{ top: "20%", left: "50%", width: "2px", height: "2px", borderRadius: "50%", background: "oklch(0.80 0.12 155 / 0.3)" }} />
+        </div>
 
         <div className="w-full max-w-md relative z-10">
-          {/* ══════ HEADER ══════ */}
+          {/* ══════ HEADER WITH ANIMATED LOGO ══════ */}
           <div className="text-center mb-8 fade-animate">
+            {/* App Logo with glow */}
+            <div className="flex justify-center mb-4">
+              <div className="logo-glow relative">
+                <div
+                  className="w-16 h-16 rounded-2xl flex items-center justify-center"
+                  style={{
+                    background: "linear-gradient(135deg, oklch(0.42 0.13 160 / 0.15), oklch(0.55 0.15 155 / 0.10))",
+                    border: "1.5px solid oklch(0.75 0.12 160 / 0.25)",
+                    backdropFilter: "blur(8px)",
+                  }}
+                >
+                  <BookOpen className="w-8 h-8" style={{ color: "oklch(0.80 0.15 160)" }} />
+                </div>
+                {/* Rotating ring around logo */}
+                <div
+                  className="absolute inset-[-4px] rounded-2xl"
+                  style={{
+                    border: "1px dashed oklch(0.60 0.12 160 / 0.2)",
+                    animation: "spinSlow 20s linear infinite",
+                  }}
+                />
+              </div>
+            </div>
+
             {/* App Name */}
             <h1
               className="text-xl md:text-2xl font-extrabold text-white tracking-wide"
@@ -490,11 +896,13 @@ export default function LoginPage() {
               {t("app.name")}
             </h1>
 
-            {/* Subtle divider */}
+            {/* Subtle decorative divider */}
             <div className="flex items-center justify-center gap-3 mt-3">
-              <div className="h-px w-16 bg-gradient-to-l from-white/25 to-transparent" />
-              <div className="w-1.5 h-1.5 rotate-45 rounded-sm" style={{ backgroundColor: "oklch(0.75 0.12 85 / 0.6)" }} />
-              <div className="h-px w-16 bg-gradient-to-r from-white/25 to-transparent" />
+              <div className="h-px w-12 bg-gradient-to-l from-white/20 to-transparent" />
+              <div className="h-px w-8 bg-gradient-to-l from-oklch(0.42 0.13 160 / 0.4) to-transparent" />
+              <Sparkles className="w-3 h-3" style={{ color: "oklch(0.75 0.12 85 / 0.5)" }} />
+              <div className="h-px w-8 bg-gradient-to-r from-oklch(0.42 0.13 160 / 0.4) to-transparent" />
+              <div className="h-px w-12 bg-gradient-to-r from-white/20 to-transparent" />
             </div>
           </div>
 
@@ -503,40 +911,56 @@ export default function LoginPage() {
             key={animKey}
             className="shadow-2xl border-0 overflow-hidden rounded-2xl card-animate"
             style={{
-              boxShadow: "0 25px 50px -12px oklch(0 0 0 / 0.4), 0 0 0 1px oklch(1 0 0 / 0.05)",
+              boxShadow: "0 25px 60px -12px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.06), 0 0 40px oklch(0.42 0.13 160 / 0.05)",
               background: "oklch(1 0 0)",
             }}
           >
-            {/* Top gradient bar */}
+            {/* Top animated gradient bar */}
             <div
-              className="h-1.5"
+              className="h-1.5 relative overflow-hidden"
               style={{
                 background: "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155), oklch(0.42 0.13 160))",
               }}
-            />
+            >
+              <div
+                className="absolute inset-0"
+                style={{
+                  background: "linear-gradient(90deg, transparent, oklch(1 0 0 / 0.3), transparent)",
+                  backgroundSize: "200% 100%",
+                  animation: "shimmer 2s infinite",
+                }}
+              />
+            </div>
 
             {/* ═══ STEP INDICATOR ═══ */}
             {!registrationSuccess && step !== "admin" && step !== "mumtahin" && (
-              <div className="px-6 pt-5 pb-1">
+              <div className="px-6 pt-5 pb-1 section-animate">
                 <div className="flex items-center justify-center gap-0">
                   {/* Step 1 */}
                   <div className="flex items-center gap-1.5">
                     <div
-                      className="flex items-center justify-center rounded-full transition-all duration-300"
+                      className="flex items-center justify-center rounded-full transition-all duration-500"
                       style={{
-                        width: getStepNumber() >= 1 ? "28px" : "24px",
-                        height: getStepNumber() >= 1 ? "28px" : "24px",
+                        width: getStepNumber() >= 1 ? "30px" : "24px",
+                        height: getStepNumber() >= 1 ? "30px" : "24px",
                         background: getStepNumber() >= 1
                           ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                          : "oklch(0.92 0.01 160)",
+                          : "oklch(0.93 0.01 160)",
                         color: getStepNumber() >= 1 ? "white" : "oklch(0.55 0.02 160)",
-                        boxShadow: getStepNumber() >= 1 ? "0 2px 8px oklch(0.42 0.13 160 / 0.3)" : "none",
+                        boxShadow: getStepNumber() >= 1 ? "0 3px 12px oklch(0.42 0.13 160 / 0.35)" : "none",
+                        transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
                       }}
                     >
-                      <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۱" : "1"}</span>
+                      {getStepNumber() > 1 ? (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۱" : "1"}</span>
+                      )}
                     </div>
                     <span
-                      className="text-[10px] font-medium transition-colors duration-300"
+                      className="text-[10px] font-semibold transition-colors duration-500"
                       style={{
                         ...(isUrdu ? urdu : undefined),
                         color: getStepNumber() >= 1 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
@@ -546,34 +970,47 @@ export default function LoginPage() {
                     </span>
                   </div>
 
-                  {/* Connector */}
-                  <div
-                    className="h-0.5 w-10 mx-1 rounded-full transition-all duration-500"
-                    style={{
-                      background: getStepNumber() >= 2
-                        ? "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                        : "oklch(0.90 0.01 160)",
-                    }}
-                  />
+                  {/* Connector 1→2 */}
+                  <div className="mx-1 relative" style={{ width: "40px", height: "3px" }}>
+                    <div
+                      className="absolute inset-0 rounded-full"
+                      style={{ background: "oklch(0.90 0.01 160)" }}
+                    />
+                    <div
+                      className="absolute inset-y-0 rounded-full transition-all duration-700 ease-out"
+                      style={{
+                        background: "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155))",
+                        width: getStepNumber() >= 2 ? "100%" : "0%",
+                        left: 0,
+                      }}
+                    />
+                  </div>
 
                   {/* Step 2 */}
                   <div className="flex items-center gap-1.5">
                     <div
-                      className="flex items-center justify-center rounded-full transition-all duration-300"
+                      className="flex items-center justify-center rounded-full transition-all duration-500"
                       style={{
-                        width: getStepNumber() >= 2 ? "28px" : "24px",
-                        height: getStepNumber() >= 2 ? "28px" : "24px",
+                        width: getStepNumber() >= 2 ? "30px" : "24px",
+                        height: getStepNumber() >= 2 ? "30px" : "24px",
                         background: getStepNumber() >= 2
                           ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                          : "oklch(0.92 0.01 160)",
+                          : "oklch(0.93 0.01 160)",
                         color: getStepNumber() >= 2 ? "white" : "oklch(0.55 0.02 160)",
-                        boxShadow: getStepNumber() >= 2 ? "0 2px 8px oklch(0.42 0.13 160 / 0.3)" : "none",
+                        boxShadow: getStepNumber() >= 2 ? "0 3px 12px oklch(0.42 0.13 160 / 0.35)" : "none",
+                        transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
                       }}
                     >
-                      <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۲" : "2"}</span>
+                      {getStepNumber() > 2 ? (
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : (
+                        <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۲" : "2"}</span>
+                      )}
                     </div>
                     <span
-                      className="text-[10px] font-medium transition-colors duration-300"
+                      className="text-[10px] font-semibold transition-colors duration-500"
                       style={{
                         ...(isUrdu ? urdu : undefined),
                         color: getStepNumber() >= 2 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
@@ -583,34 +1020,41 @@ export default function LoginPage() {
                     </span>
                   </div>
 
-                  {/* Connector */}
-                  <div
-                    className="h-0.5 w-10 mx-1 rounded-full transition-all duration-500"
-                    style={{
-                      background: getStepNumber() >= 3
-                        ? "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                        : "oklch(0.90 0.01 160)",
-                    }}
-                  />
+                  {/* Connector 2→3 */}
+                  <div className="mx-1 relative" style={{ width: "40px", height: "3px" }}>
+                    <div
+                      className="absolute inset-0 rounded-full"
+                      style={{ background: "oklch(0.90 0.01 160)" }}
+                    />
+                    <div
+                      className="absolute inset-y-0 rounded-full transition-all duration-700 ease-out"
+                      style={{
+                        background: "linear-gradient(to left, oklch(0.42 0.13 160), oklch(0.50 0.15 155))",
+                        width: getStepNumber() >= 3 ? "100%" : "0%",
+                        left: 0,
+                      }}
+                    />
+                  </div>
 
                   {/* Step 3 */}
                   <div className="flex items-center gap-1.5">
                     <div
-                      className="flex items-center justify-center rounded-full transition-all duration-300"
+                      className="flex items-center justify-center rounded-full transition-all duration-500"
                       style={{
-                        width: getStepNumber() >= 3 ? "28px" : "24px",
-                        height: getStepNumber() >= 3 ? "28px" : "24px",
+                        width: getStepNumber() >= 3 ? "30px" : "24px",
+                        height: getStepNumber() >= 3 ? "30px" : "24px",
                         background: getStepNumber() >= 3
                           ? "linear-gradient(135deg, oklch(0.42 0.13 160), oklch(0.50 0.15 155))"
-                          : "oklch(0.92 0.01 160)",
+                          : "oklch(0.93 0.01 160)",
                         color: getStepNumber() >= 3 ? "white" : "oklch(0.55 0.02 160)",
-                        boxShadow: getStepNumber() >= 3 ? "0 2px 8px oklch(0.42 0.13 160 / 0.3)" : "none",
+                        boxShadow: getStepNumber() >= 3 ? "0 3px 12px oklch(0.42 0.13 160 / 0.35)" : "none",
+                        transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
                       }}
                     >
                       <span className="text-xs font-bold" style={isUrdu ? urdu : undefined}>{isUrdu ? "۳" : "3"}</span>
                     </div>
                     <span
-                      className="text-[10px] font-medium transition-colors duration-300"
+                      className="text-[10px] font-semibold transition-colors duration-500"
                       style={{
                         ...(isUrdu ? urdu : undefined),
                         color: getStepNumber() >= 3 ? "oklch(0.42 0.13 160)" : "oklch(0.65 0.02 160)",
@@ -625,14 +1069,15 @@ export default function LoginPage() {
 
             {registrationSuccess ? (
               /* ═══ REGISTRATION SUCCESS ═══ */
-              <CardContent className="pt-8 pb-8 text-center space-y-6">
+              <CardContent className="pt-8 pb-8 text-center space-y-6 section-animate">
                 <div className="flex justify-center">
                   <div
-                    className="w-18 h-18 rounded-2xl flex items-center justify-center"
+                    className="rounded-2xl flex items-center justify-center logo-glow"
                     style={{
                       width: "4.5rem",
                       height: "4.5rem",
                       background: "linear-gradient(135deg, oklch(0.95 0.04 160), oklch(0.92 0.06 160))",
+                      border: "2px solid oklch(0.85 0.06 160)",
                     }}
                   >
                     <UserCheck className="w-9 h-9" style={{ color: "oklch(0.42 0.13 160)" }} />
@@ -675,7 +1120,7 @@ export default function LoginPage() {
                   href="https://wa.me/923394115114"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] text-white font-medium text-sm hover:bg-[#20BD5A] transition-all shadow-md shadow-[#25D366]/20"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] text-white font-medium text-sm hover:bg-[#20BD5A] transition-all shadow-md shadow-[#25D366]/20 hover:shadow-lg hover:shadow-[#25D366]/30 hover:-translate-y-0.5"
                   dir={dir}
                   style={isUrdu ? urdu : undefined}
                 >
@@ -687,7 +1132,7 @@ export default function LoginPage() {
 
                 <Button
                   variant="outline"
-                  className="w-full rounded-xl"
+                  className="w-full rounded-xl hover:bg-oklch(0.97 0.02 160) transition-all"
                   onClick={() => {
                     setRegistrationSuccess(false);
                     setRegName("");
@@ -709,28 +1154,28 @@ export default function LoginPage() {
               <>
                 {/* ═══ STEP 1: INSTITUTION LOGIN ═══ */}
                 {step === "institution" && (
-                  <Tabs defaultValue="login" className="w-full">
+                  <Tabs value={regTab} onValueChange={setRegTab} className="w-full">
                     <div className="px-6 pt-3">
                       <TabsList
-                        className="w-full h-11 rounded-xl p-1"
+                        className="w-full h-12 rounded-xl p-1 relative"
                         style={{ background: "oklch(0.96 0.01 160)" }}
                       >
                         <TabsTrigger
                           value="login"
-                          className="flex-1 text-sm py-2 rounded-lg data-[state=active]:text-white data-[state=active]:shadow-sm transition-all"
+                          className="flex-1 text-sm py-2.5 rounded-lg data-[state=active]:text-white data-[state=active]:shadow-sm transition-all tab-enhanced"
                           style={{
                             ...(isUrdu ? urdu : undefined),
-                            color: "oklch(0.30 0.10 160)",
+                            color: "oklch(0.35 0.08 160)",
                           }}
                         >
                           {t("login.enterInstitution")}
                         </TabsTrigger>
                         <TabsTrigger
                           value="register"
-                          className="flex-1 text-sm py-2 rounded-lg data-[state=active]:text-white data-[state=active]:shadow-sm transition-all"
+                          className="flex-1 text-sm py-2.5 rounded-lg data-[state=active]:text-white data-[state=active]:shadow-sm transition-all tab-enhanced"
                           style={{
                             ...(isUrdu ? urdu : undefined),
-                            color: "oklch(0.30 0.10 160)",
+                            color: "oklch(0.35 0.08 160)",
                           }}
                         >
                           {t("login.newInstitution")}
@@ -741,7 +1186,7 @@ export default function LoginPage() {
                     {/* Institution Login Tab */}
                     <TabsContent value="login">
                       <form onSubmit={handleInstitutionLogin}>
-                        <CardContent className="space-y-4 pt-4">
+                        <CardContent className="space-y-4 pt-4 section-animate">
                           <CardDescription className="text-center text-sm" dir={dir} style={isUrdu ? urdu : undefined}>
                             {t("login.enterInstitutionCredentials")}
                           </CardDescription>
@@ -750,7 +1195,7 @@ export default function LoginPage() {
                           <div
                             className="flex items-center justify-center gap-2 p-2.5 rounded-xl"
                             style={{
-                              background: "oklch(0.97 0.02 160)",
+                              background: "linear-gradient(135deg, oklch(0.97 0.02 160), oklch(0.95 0.03 155))",
                               border: "1px solid oklch(0.90 0.04 160)",
                             }}
                           >
@@ -780,7 +1225,7 @@ export default function LoginPage() {
                                   setInstUsername(e.target.value);
                                   setInstError("");
                                 }}
-                                className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                                className="text-right rounded-xl h-11 pr-12 input-glow"
                                 style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                                 dir="ltr"
                               />
@@ -808,7 +1253,7 @@ export default function LoginPage() {
                                   setInstPassword(e.target.value.replace(/\D/g, "").slice(0, 4));
                                   setInstError("");
                                 }}
-                                className="text-center rounded-xl h-11 pr-12 pl-10 tracking-[0.5em] text-lg input-focus-transition"
+                                className="text-center rounded-xl h-11 pr-12 pl-10 tracking-[0.5em] text-lg input-glow"
                                 style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                                 dir="ltr"
                               />
@@ -822,10 +1267,10 @@ export default function LoginPage() {
                             </div>
                           </div>
 
-                          {/* Error display */}
+                          {/* Error display with slide animation */}
                           {instError && (
                             <div
-                              className="flex items-center gap-2 p-3 rounded-xl fade-animate"
+                              className={`flex items-center gap-2 p-3 rounded-xl ${dir === "rtl" ? "error-slide-rtl" : "error-slide-ltr"}`}
                               style={{
                                 background: "oklch(0.97 0.03 25)",
                                 border: "1px solid oklch(0.88 0.06 25)",
@@ -838,9 +1283,10 @@ export default function LoginPage() {
                             </div>
                           )}
 
+                          {/* Submit Button with gradient hover + ripple */}
                           <Button
                             type="submit"
-                            className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                            className="w-full h-12 text-base rounded-xl btn-gradient"
                             style={{
                               ...(isUrdu ? urdu : undefined),
                               background: instLoading
@@ -849,7 +1295,13 @@ export default function LoginPage() {
                               boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
                             }}
                             disabled={instLoading}
+                            onClick={createRipple}
                           >
+                            <div className="ripple-container">
+                              {ripples.map((r) => (
+                                <span key={r.id} className="ripple-circle" style={{ left: r.x, top: r.y }} />
+                              ))}
+                            </div>
                             {instLoading ? (
                               <span className="flex items-center gap-2">
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -882,7 +1334,7 @@ export default function LoginPage() {
                               animateStep("admin");
                               setAdminError("");
                             }}
-                            className="w-full p-3 rounded-xl border-2 border-dashed transition-all duration-200 flex items-center justify-center gap-2 hover:shadow-md"
+                            className="dashed-btn w-full p-3 rounded-xl border-2 border-dashed flex items-center justify-center gap-2"
                             style={{
                               ...(isUrdu ? urdu : undefined),
                               borderColor: "oklch(0.75 0.08 160 / 0.3)",
@@ -891,10 +1343,12 @@ export default function LoginPage() {
                             onMouseEnter={(e) => {
                               e.currentTarget.style.borderColor = "oklch(0.42 0.13 160 / 0.5)";
                               e.currentTarget.style.background = "oklch(0.97 0.02 160)";
+                              e.currentTarget.style.boxShadow = "0 4px 12px oklch(0.42 0.13 160 / 0.08)";
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.borderColor = "oklch(0.75 0.08 160 / 0.3)";
                               e.currentTarget.style.background = "transparent";
+                              e.currentTarget.style.boxShadow = "none";
                             }}
                           >
                             <ShieldCheck className="h-4 w-4" style={{ color: "oklch(0.42 0.13 160 / 0.7)" }} />
@@ -908,7 +1362,7 @@ export default function LoginPage() {
                               animateStep("mumtahin");
                               setMumtahinError("");
                             }}
-                            className="w-full p-3 rounded-xl border-2 border-dashed transition-all duration-200 flex items-center justify-center gap-2 hover:shadow-md"
+                            className="dashed-btn w-full p-3 rounded-xl border-2 border-dashed flex items-center justify-center gap-2"
                             style={{
                               ...(isUrdu ? urdu : undefined),
                               borderColor: "oklch(0.65 0.08 75 / 0.3)",
@@ -917,10 +1371,12 @@ export default function LoginPage() {
                             onMouseEnter={(e) => {
                               e.currentTarget.style.borderColor = "oklch(0.42 0.10 75 / 0.5)";
                               e.currentTarget.style.background = "oklch(0.97 0.02 75)";
+                              e.currentTarget.style.boxShadow = "0 4px 12px oklch(0.42 0.10 75 / 0.08)";
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.borderColor = "oklch(0.65 0.08 75 / 0.3)";
                               e.currentTarget.style.background = "transparent";
+                              e.currentTarget.style.boxShadow = "none";
                             }}
                           >
                             <UserCheck className="h-4 w-4" style={{ color: "oklch(0.42 0.10 75 / 0.7)" }} />
@@ -933,16 +1389,16 @@ export default function LoginPage() {
                     {/* Registration Tab */}
                     <TabsContent value="register">
                       <form onSubmit={handleRegister}>
-                        <CardContent className="space-y-4 pt-4">
+                        <CardContent className="space-y-5 pt-4 section-animate">
                           <CardDescription className="text-center text-sm" dir={dir} style={isUrdu ? urdu : undefined}>
                             {t("login.registerTitle")}
                           </CardDescription>
 
                           {/* ── Institution Section ── */}
                           <div
-                            className="p-4 rounded-xl space-y-3"
+                            className="p-4 rounded-xl space-y-3 relative"
                             style={{
-                              background: "oklch(0.98 0.02 160)",
+                              background: "linear-gradient(135deg, oklch(0.98 0.02 160), oklch(0.97 0.025 155))",
                               borderRight: dir === "rtl" ? "4px solid oklch(0.42 0.13 160)" : undefined,
                               borderLeft: dir === "ltr" ? "4px solid oklch(0.42 0.13 160)" : undefined,
                               borderTop: "1px solid oklch(0.92 0.03 160)",
@@ -959,51 +1415,54 @@ export default function LoginPage() {
                               {t("login.institutionName")}
                             </p>
 
-                            <div className="space-y-1.5">
-                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("login.institutionName")} <span className="text-destructive">*</span>
-                              </Label>
-                              <Input
-                                value={regMadrasaName}
-                                onChange={(e) => {
-                                  setRegMadrasaName(e.target.value);
-                                  if (regErrors.madrasaName) setRegErrors((p) => ({ ...p, madrasaName: "" }));
-                                }}
-                                className="text-right rounded-xl h-10 text-sm input-focus-transition"
-                                style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
-                                placeholder={t("login.institutionName")}
-                              />
-                              {regErrors.madrasaName && (
-                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaName}</p>
-                              )}
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("login.institutionUsernameField")} <span className="text-destructive">*</span>
-                              </Label>
-                              <div className="relative">
-                                <div
-                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
-                                  style={{ background: "oklch(0.96 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
-                                >
-                                  <AtSign className="h-3.5 w-3.5" style={{ color: "oklch(0.42 0.13 160 / 0.5)" }} />
-                                </div>
+                            {/* Desktop: 2-col for name + username */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div className="space-y-1.5">
+                                <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("login.institutionName")} <span className="text-destructive">*</span>
+                                </Label>
                                 <Input
-                                  value={regMadrasaUsername}
+                                  value={regMadrasaName}
                                   onChange={(e) => {
-                                    setRegMadrasaUsername(e.target.value);
-                                    if (regErrors.madrasaUsername) setRegErrors((p) => ({ ...p, madrasaUsername: "" }));
+                                    setRegMadrasaName(e.target.value);
+                                    if (regErrors.madrasaName) setRegErrors((p) => ({ ...p, madrasaName: "" }));
                                   }}
-                                  className="text-right rounded-xl h-10 pr-11 text-sm input-focus-transition"
-                                  dir="ltr"
+                                  className="text-right rounded-xl h-10 text-sm input-glow"
                                   style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
-                                  placeholder={t("login.institutionUsernameRules")}
+                                  placeholder={t("login.institutionName")}
                                 />
+                                {regErrors.madrasaName && (
+                                  <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaName}</p>
+                                )}
                               </div>
-                              {regErrors.madrasaUsername && (
-                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaUsername}</p>
-                              )}
+
+                              <div className="space-y-1.5">
+                                <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("login.institutionUsernameField")} <span className="text-destructive">*</span>
+                                </Label>
+                                <div className="relative">
+                                  <div
+                                    className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                    style={{ background: "oklch(0.96 0.02 160)", borderLeft: "1px solid oklch(0.92 0.02 160)" }}
+                                  >
+                                    <AtSign className="h-3.5 w-3.5" style={{ color: "oklch(0.42 0.13 160 / 0.5)" }} />
+                                  </div>
+                                  <Input
+                                    value={regMadrasaUsername}
+                                    onChange={(e) => {
+                                      setRegMadrasaUsername(e.target.value);
+                                      if (regErrors.madrasaUsername) setRegErrors((p) => ({ ...p, madrasaUsername: "" }));
+                                    }}
+                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow"
+                                    dir="ltr"
+                                    style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                    placeholder={t("login.institutionUsernameRules")}
+                                  />
+                                </div>
+                                {regErrors.madrasaUsername && (
+                                  <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.madrasaUsername}</p>
+                                )}
+                              </div>
                             </div>
 
                             <div className="space-y-1.5">
@@ -1025,7 +1484,7 @@ export default function LoginPage() {
                                     setRegMadrasaPassword(e.target.value.replace(/\D/g, "").slice(0, 4));
                                     if (regErrors.madrasaPassword) setRegErrors((p) => ({ ...p, madrasaPassword: "" }));
                                   }}
-                                  className="text-center rounded-xl h-10 pr-11 pl-9 tracking-[0.3em] text-lg input-focus-transition"
+                                  className="text-center rounded-xl h-10 pr-11 pl-9 tracking-[0.3em] text-lg input-glow"
                                   dir="ltr"
                                   placeholder="••••"
                                   style={{ background: "oklch(1 0 0)" }}
@@ -1049,9 +1508,9 @@ export default function LoginPage() {
 
                           {/* ── Nazim Section ── */}
                           <div
-                            className="p-4 rounded-xl space-y-3"
+                            className="p-4 rounded-xl space-y-3 relative"
                             style={{
-                              background: "oklch(0.97 0.02 240)",
+                              background: "linear-gradient(135deg, oklch(0.97 0.02 240), oklch(0.96 0.025 245))",
                               borderRight: dir === "rtl" ? "4px solid oklch(0.55 0.15 240)" : undefined,
                               borderLeft: dir === "ltr" ? "4px solid oklch(0.55 0.15 240)" : undefined,
                               borderTop: "1px solid oklch(0.92 0.03 240)",
@@ -1068,124 +1527,130 @@ export default function LoginPage() {
                               {t("login.nazimLogin")}
                             </p>
 
-                            <div className="space-y-1.5">
-                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("common.name")} <span className="text-destructive">*</span>
-                              </Label>
-                              <Input
-                                value={regName}
-                                onChange={(e) => {
-                                  setRegName(e.target.value);
-                                  if (regErrors.name) setRegErrors((p) => ({ ...p, name: "" }));
-                                }}
-                                className="text-right rounded-xl h-10 text-sm input-focus-transition"
-                                style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
-                                placeholder={t("login.yourName")}
-                              />
-                              {regErrors.name && (
-                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.name}</p>
-                              )}
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("common.phone")} <span className="text-destructive">*</span>
-                              </Label>
-                              <div className="relative">
-                                <div
-                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
-                                  style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
-                                >
-                                  <Phone className="h-3 w-3" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
-                                </div>
+                            {/* Desktop: 2-col for name + phone */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div className="space-y-1.5">
+                                <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("common.name")} <span className="text-destructive">*</span>
+                                </Label>
                                 <Input
-                                  type="tel"
-                                  value={regPhone}
+                                  value={regName}
                                   onChange={(e) => {
-                                    setRegPhone(e.target.value);
-                                    if (regErrors.phone) setRegErrors((p) => ({ ...p, phone: "" }));
+                                    setRegName(e.target.value);
+                                    if (regErrors.name) setRegErrors((p) => ({ ...p, name: "" }));
                                   }}
-                                  className="text-right rounded-xl h-10 pr-11 text-sm input-focus-transition"
-                                  dir="ltr"
-                                  placeholder={t("common.phone")}
-                                  style={{ background: "oklch(1 0 0)" }}
-                                />
-                              </div>
-                              {regErrors.phone && (
-                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.phone}</p>
-                              )}
-                            </div>
-
-                            <div className="space-y-1.5">
-                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("login.nazimUsername")} <span className="text-destructive">*</span>
-                              </Label>
-                              <div className="relative">
-                                <div
-                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
-                                  style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
-                                >
-                                  <AtSign className="h-3.5 w-3.5" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
-                                </div>
-                                <Input
-                                  value={regUsername}
-                                  onChange={(e) => {
-                                    setRegUsername(e.target.value);
-                                    if (regErrors.username) setRegErrors((p) => ({ ...p, username: "" }));
-                                  }}
-                                  className="text-right rounded-xl h-10 pr-11 text-sm input-focus-transition"
-                                  dir="ltr"
+                                  className="text-right rounded-xl h-10 text-sm input-glow"
                                   style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
-                                  placeholder={t("login.username")}
+                                  placeholder={t("login.yourName")}
                                 />
+                                {regErrors.name && (
+                                  <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.name}</p>
+                                )}
                               </div>
-                              {regErrors.username && (
-                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.username}</p>
-                              )}
-                              <p className="text-[10px] text-muted-foreground text-right" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("login.usernameRules")}
-                              </p>
+
+                              <div className="space-y-1.5">
+                                <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("common.phone")} <span className="text-destructive">*</span>
+                                </Label>
+                                <div className="relative">
+                                  <div
+                                    className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                    style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
+                                  >
+                                    <Phone className="h-3 w-3" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                                  </div>
+                                  <Input
+                                    type="tel"
+                                    value={regPhone}
+                                    onChange={(e) => {
+                                      setRegPhone(e.target.value);
+                                      if (regErrors.phone) setRegErrors((p) => ({ ...p, phone: "" }));
+                                    }}
+                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow"
+                                    dir="ltr"
+                                    placeholder={t("common.phone")}
+                                    style={{ background: "oklch(1 0 0)" }}
+                                  />
+                                </div>
+                                {regErrors.phone && (
+                                  <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.phone}</p>
+                                )}
+                              </div>
                             </div>
 
-                            <div className="space-y-1.5">
-                              <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
-                                {t("login.password")} <span className="text-destructive">*</span>
-                              </Label>
-                              <div className="relative">
-                                <div
-                                  className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
-                                  style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
-                                >
-                                  <KeyRound className="h-3.5 w-3.5" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                            {/* Desktop: 2-col for username + password */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div className="space-y-1.5">
+                                <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("login.nazimUsername")} <span className="text-destructive">*</span>
+                                </Label>
+                                <div className="relative">
+                                  <div
+                                    className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                    style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
+                                  >
+                                    <AtSign className="h-3.5 w-3.5" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                                  </div>
+                                  <Input
+                                    value={regUsername}
+                                    onChange={(e) => {
+                                      setRegUsername(e.target.value);
+                                      if (regErrors.username) setRegErrors((p) => ({ ...p, username: "" }));
+                                    }}
+                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow"
+                                    dir="ltr"
+                                    style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                    placeholder={t("login.username")}
+                                  />
                                 </div>
-                                <Input
-                                  type={showRegPassword ? "text" : "password"}
-                                  value={regPassword}
-                                  onChange={(e) => {
-                                    setRegPassword(e.target.value);
-                                    if (regErrors.password) setRegErrors((p) => ({ ...p, password: "" }));
-                                  }}
-                                  className="text-right rounded-xl h-10 pr-11 pl-9 text-sm input-focus-transition"
-                                  style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
-                                  placeholder={t("login.passwordMinLength")}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => setShowRegPassword(!showRegPassword)}
-                                  className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
-                                >
-                                  {showRegPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                                </button>
+                                {regErrors.username && (
+                                  <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.username}</p>
+                                )}
+                                <p className="text-[10px] text-muted-foreground text-right" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("login.usernameRules")}
+                                </p>
                               </div>
-                              {regErrors.password && (
-                                <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.password}</p>
-                              )}
+
+                              <div className="space-y-1.5">
+                                <Label className="text-right block text-xs" dir={dir} style={isUrdu ? urdu : undefined}>
+                                  {t("login.password")} <span className="text-destructive">*</span>
+                                </Label>
+                                <div className="relative">
+                                  <div
+                                    className="absolute right-0 top-0 h-full flex items-center justify-center w-9 rounded-r-xl"
+                                    style={{ background: "oklch(0.95 0.02 240)", borderLeft: "1px solid oklch(0.90 0.03 240)" }}
+                                  >
+                                    <KeyRound className="h-3.5 w-3.5" style={{ color: "oklch(0.45 0.15 240 / 0.5)" }} />
+                                  </div>
+                                  <Input
+                                    type={showRegPassword ? "text" : "password"}
+                                    value={regPassword}
+                                    onChange={(e) => {
+                                      setRegPassword(e.target.value);
+                                      if (regErrors.password) setRegErrors((p) => ({ ...p, password: "" }));
+                                    }}
+                                    className="text-right rounded-xl h-10 pr-11 pl-9 text-sm input-glow"
+                                    style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                    placeholder={t("login.passwordMinLength")}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowRegPassword(!showRegPassword)}
+                                    className="absolute left-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                                  >
+                                    {showRegPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                                  </button>
+                                </div>
+                                {regErrors.password && (
+                                  <p className="text-xs text-destructive text-right" dir={dir} style={isUrdu ? urdu : undefined}>{regErrors.password}</p>
+                                )}
+                              </div>
                             </div>
                           </div>
 
                           <Button
                             type="submit"
-                            className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                            className="w-full h-12 text-base rounded-xl btn-gradient"
                             style={{
                               ...(isUrdu ? urdu : undefined),
                               background: regLoading
@@ -1194,7 +1659,13 @@ export default function LoginPage() {
                               boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
                             }}
                             disabled={regLoading}
+                            onClick={createRipple}
                           >
+                            <div className="ripple-container">
+                              {ripples.map((r) => (
+                                <span key={r.id} className="ripple-circle" style={{ left: r.x, top: r.y }} />
+                              ))}
+                            </div>
                             {regLoading ? (
                               <span className="flex items-center gap-2">
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1213,12 +1684,12 @@ export default function LoginPage() {
                 {/* ═══ ADMIN LOGIN ═══ */}
                 {step === "admin" && (
                   <form onSubmit={handleAdminLogin}>
-                    <CardContent className="space-y-5 pt-6">
+                    <CardContent className="space-y-5 pt-6 section-animate">
                       {/* Back button */}
                       <button
                         type="button"
                         onClick={() => animateStep("institution")}
-                        className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                        className="back-btn flex items-center gap-1 text-sm duration-200 group"
                         style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
                       >
                         <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -1228,7 +1699,7 @@ export default function LoginPage() {
                       <div className="text-center space-y-2">
                         <div className="flex justify-center mb-3">
                           <div
-                            className="flex h-14 w-14 items-center justify-center rounded-2xl"
+                            className="flex h-14 w-14 items-center justify-center rounded-2xl logo-glow"
                             style={{
                               background: "linear-gradient(135deg, oklch(0.92 0.04 160), oklch(0.97 0.02 160))",
                               border: "2px solid oklch(0.85 0.06 160)",
@@ -1265,7 +1736,7 @@ export default function LoginPage() {
                               setAdminUsername(e.target.value);
                               setAdminError("");
                             }}
-                            className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                            className="text-right rounded-xl h-11 pr-12 input-glow"
                             dir="ltr"
                             style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                           />
@@ -1292,7 +1763,7 @@ export default function LoginPage() {
                               setAdminPassword(e.target.value);
                               setAdminError("");
                             }}
-                            className="text-right rounded-xl h-11 pr-12 pl-10 input-focus-transition"
+                            className="text-right rounded-xl h-11 pr-12 pl-10 input-glow"
                             style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                           />
                           <button
@@ -1305,10 +1776,10 @@ export default function LoginPage() {
                         </div>
                       </div>
 
-                      {/* Error display */}
+                      {/* Error display with slide animation */}
                       {adminError && (
                         <div
-                          className="flex items-center gap-2 p-3 rounded-xl fade-animate"
+                          className={`flex items-center gap-2 p-3 rounded-xl ${dir === "rtl" ? "error-slide-rtl" : "error-slide-ltr"}`}
                           style={{
                             background: "oklch(0.97 0.03 25)",
                             border: "1px solid oklch(0.88 0.06 25)",
@@ -1323,7 +1794,7 @@ export default function LoginPage() {
 
                       <Button
                         type="submit"
-                        className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                        className="w-full h-12 text-base rounded-xl btn-gradient"
                         style={{
                           ...(isUrdu ? urdu : undefined),
                           background: adminLoading
@@ -1332,7 +1803,13 @@ export default function LoginPage() {
                           boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
                         }}
                         disabled={adminLoading}
+                        onClick={createRipple}
                       >
+                        <div className="ripple-container">
+                          {ripples.map((r) => (
+                            <span key={r.id} className="ripple-circle" style={{ left: r.x, top: r.y }} />
+                          ))}
+                        </div>
                         {adminLoading ? (
                           <span className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1352,12 +1829,12 @@ export default function LoginPage() {
                 {/* ═══ MUMTAHIN (EXAMINER) LOGIN ═══ */}
                 {step === "mumtahin" && (
                   <form onSubmit={handleMumtahinLogin}>
-                    <CardContent className="space-y-5 pt-6">
+                    <CardContent className="space-y-5 pt-6 section-animate">
                       {/* Back button */}
                       <button
                         type="button"
                         onClick={() => animateStep("institution")}
-                        className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                        className="back-btn flex items-center gap-1 text-sm duration-200 group"
                         style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
                       >
                         <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -1367,16 +1844,16 @@ export default function LoginPage() {
                       <div className="text-center space-y-2">
                         <div className="flex justify-center mb-3">
                           <div
-                            className="flex h-14 w-14 items-center justify-center rounded-2xl"
+                            className="flex h-14 w-14 items-center justify-center rounded-2xl logo-glow"
                             style={{
-                              background: "linear-gradient(135deg, oklch(0.92 0.04 160), oklch(0.97 0.02 160))",
-                              border: "2px solid oklch(0.85 0.06 160)",
+                              background: "linear-gradient(135deg, oklch(0.92 0.04 75), oklch(0.97 0.02 75))",
+                              border: "2px solid oklch(0.85 0.06 75)",
                             }}
                           >
-                            <UserCheck className="h-7 w-7" style={{ color: "oklch(0.42 0.13 160)" }} />
+                            <UserCheck className="h-7 w-7" style={{ color: "oklch(0.42 0.10 75)" }} />
                           </div>
                         </div>
-                        <p className="text-base font-bold" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.13 160)" } : { color: "oklch(0.42 0.13 160)" }}>
+                        <p className="text-base font-bold" style={isUrdu ? { ...urdu, color: "oklch(0.42 0.10 75)" } : { color: "oklch(0.42 0.10 75)" }}>
                           {t("login.mumtahinLogin")}
                         </p>
                         <p className="text-xs text-muted-foreground" dir={dir} style={isUrdu ? urdu : undefined}>
@@ -1423,7 +1900,7 @@ export default function LoginPage() {
                               setMumtahinUsername(e.target.value);
                               setMumtahinError("");
                             }}
-                            className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                            className="text-right rounded-xl h-11 pr-12 input-glow"
                             dir="ltr"
                             style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                           />
@@ -1450,7 +1927,7 @@ export default function LoginPage() {
                               setMumtahinPassword(e.target.value);
                               setMumtahinError("");
                             }}
-                            className="text-right rounded-xl h-11 pr-12 pl-10 input-focus-transition"
+                            className="text-right rounded-xl h-11 pr-12 pl-10 input-glow"
                             style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                           />
                           <button
@@ -1463,10 +1940,10 @@ export default function LoginPage() {
                         </div>
                       </div>
 
-                      {/* Error display */}
+                      {/* Error display with slide animation */}
                       {mumtahinError && (
                         <div
-                          className="flex items-center gap-2 p-3 rounded-xl fade-animate"
+                          className={`flex items-center gap-2 p-3 rounded-xl ${dir === "rtl" ? "error-slide-rtl" : "error-slide-ltr"}`}
                           style={{
                             background: "oklch(0.97 0.03 25)",
                             border: "1px solid oklch(0.88 0.06 25)",
@@ -1481,7 +1958,7 @@ export default function LoginPage() {
 
                       <Button
                         type="submit"
-                        className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                        className="w-full h-12 text-base rounded-xl btn-gradient"
                         style={{
                           ...(isUrdu ? urdu : undefined),
                           background: mumtahinLoading
@@ -1490,7 +1967,13 @@ export default function LoginPage() {
                           boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
                         }}
                         disabled={mumtahinLoading}
+                        onClick={createRipple}
                       >
+                        <div className="ripple-container">
+                          {ripples.map((r) => (
+                            <span key={r.id} className="ripple-circle" style={{ left: r.x, top: r.y }} />
+                          ))}
+                        </div>
                         {mumtahinLoading ? (
                           <span className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -1509,12 +1992,12 @@ export default function LoginPage() {
 
                 {/* ═══ STEP 2: ROLE SELECTION ═══ */}
                 {step === "role" && (
-                  <CardContent className="pt-5 pb-6 space-y-5">
+                  <CardContent className="pt-5 pb-6 space-y-5 section-animate">
                     {/* Back button */}
                     <button
                       type="button"
                       onClick={() => goBack("institution")}
-                      className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                      className="back-btn flex items-center gap-1 text-sm duration-200 group"
                       style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
                     >
                       <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -1546,7 +2029,7 @@ export default function LoginPage() {
                           setSelectedRole("NAZIM");
                           animateStep("individual");
                         }}
-                        className="role-card w-full p-4 rounded-xl text-right flex items-center gap-4 group"
+                        className="role-card-enhanced w-full p-4 rounded-xl text-right flex items-center gap-4 group"
                         style={{
                           background: "oklch(0.99 0.01 160)",
                           border: "2px solid oklch(0.88 0.06 160)",
@@ -1558,7 +2041,7 @@ export default function LoginPage() {
                           if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.42 0.13 160)";
                           else e.currentTarget.style.borderLeftColor = "oklch(0.42 0.13 160)";
                           e.currentTarget.style.background = "oklch(0.97 0.02 160)";
-                          e.currentTarget.style.boxShadow = "0 8px 25px oklch(0.42 0.13 160 / 0.15)";
+                          e.currentTarget.style.boxShadow = "0 12px 30px oklch(0.42 0.13 160 / 0.12)";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.borderColor = "oklch(0.88 0.06 160)";
@@ -1569,7 +2052,7 @@ export default function LoginPage() {
                         }}
                       >
                         <div
-                          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110"
                           style={{
                             width: "3.25rem",
                             height: "3.25rem",
@@ -1592,7 +2075,7 @@ export default function LoginPage() {
                           setSelectedRole("USTAD");
                           animateStep("individual");
                         }}
-                        className="role-card w-full p-4 rounded-xl text-right flex items-center gap-4 group"
+                        className="role-card-enhanced w-full p-4 rounded-xl text-right flex items-center gap-4 group"
                         style={{
                           background: "oklch(0.99 0.01 240)",
                           border: "2px solid oklch(0.88 0.06 240)",
@@ -1604,7 +2087,7 @@ export default function LoginPage() {
                           if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.55 0.15 240)";
                           else e.currentTarget.style.borderLeftColor = "oklch(0.55 0.15 240)";
                           e.currentTarget.style.background = "oklch(0.97 0.02 240)";
-                          e.currentTarget.style.boxShadow = "0 8px 25px oklch(0.55 0.15 240 / 0.15)";
+                          e.currentTarget.style.boxShadow = "0 12px 30px oklch(0.55 0.15 240 / 0.12)";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.borderColor = "oklch(0.88 0.06 240)";
@@ -1615,7 +2098,7 @@ export default function LoginPage() {
                         }}
                       >
                         <div
-                          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                          className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110"
                           style={{
                             width: "3.25rem",
                             height: "3.25rem",
@@ -1639,7 +2122,7 @@ export default function LoginPage() {
                             setSelectedRole("PARENT");
                             animateStep("individual");
                           }}
-                          className="role-card w-full p-4 rounded-xl text-right flex items-center gap-4 group"
+                          className="role-card-enhanced w-full p-4 rounded-xl text-right flex items-center gap-4 group"
                           style={{
                             background: "oklch(0.99 0.01 85)",
                             border: "2px solid oklch(0.88 0.06 85)",
@@ -1651,7 +2134,7 @@ export default function LoginPage() {
                             if (dir === "rtl") e.currentTarget.style.borderRightColor = "oklch(0.70 0.15 85)";
                             else e.currentTarget.style.borderLeftColor = "oklch(0.70 0.15 85)";
                             e.currentTarget.style.background = "oklch(0.97 0.02 85)";
-                            e.currentTarget.style.boxShadow = "0 8px 25px oklch(0.70 0.15 85 / 0.15)";
+                            e.currentTarget.style.boxShadow = "0 12px 30px oklch(0.70 0.15 85 / 0.12)";
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.borderColor = "oklch(0.88 0.06 85)";
@@ -1662,7 +2145,7 @@ export default function LoginPage() {
                           }}
                         >
                           <div
-                            className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                            className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110"
                             style={{
                               width: "3.25rem",
                               height: "3.25rem",
@@ -1714,12 +2197,12 @@ export default function LoginPage() {
                 {/* ═══ STEP 3: INDIVIDUAL LOGIN ═══ */}
                 {step === "individual" && (
                   <form onSubmit={handleIndividualLogin}>
-                    <CardContent className="space-y-4 pt-5">
+                    <CardContent className="space-y-4 pt-5 section-animate">
                       {/* Back button */}
                       <button
                         type="button"
                         onClick={() => goBack("role")}
-                        className="flex items-center gap-1 text-sm transition-colors duration-200 group"
+                        className="back-btn flex items-center gap-1 text-sm duration-200 group"
                         style={isUrdu ? { ...urdu, color: "oklch(0.55 0.05 160)" } : { color: "oklch(0.55 0.05 160)" }}
                       >
                         <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -1789,7 +2272,7 @@ export default function LoginPage() {
                                 placeholder={t("login.nazimUsername")}
                                 value={loginUsername}
                                 onChange={(e) => setLoginUsername(e.target.value)}
-                                className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                                className="text-right rounded-xl h-11 pr-12 input-glow"
                                 dir="ltr"
                                 style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 160)" } : { background: "oklch(0.99 0.001 160)" }}
                               />
@@ -1837,7 +2320,7 @@ export default function LoginPage() {
                                 onValueChange={setSelectedTeacherId}
                               >
                                 <SelectTrigger
-                                  className="rounded-xl h-11 input-focus-transition"
+                                  className="rounded-xl h-11 input-glow"
                                   dir="rtl"
                                   style={{ background: "oklch(0.99 0.001 240)" }}
                                 >
@@ -1896,7 +2379,7 @@ export default function LoginPage() {
                                   }
                                 }}
                                 maxLength={7}
-                                className="text-right rounded-xl h-11 pr-12 input-focus-transition"
+                                className="text-right rounded-xl h-11 pr-12 input-glow"
                                 dir="ltr"
                                 style={isUrdu ? { ...urdu, background: "oklch(0.99 0.001 85)" } : { background: "oklch(0.99 0.001 85)" }}
                               />
@@ -1929,7 +2412,7 @@ export default function LoginPage() {
                             placeholder={t("login.password")}
                             value={loginPassword}
                             onChange={(e) => setLoginPassword(e.target.value)}
-                            className="text-right rounded-xl h-11 pr-12 pl-10 input-focus-transition"
+                            className="text-right rounded-xl h-11 pr-12 pl-10 input-glow"
                             dir={dir}
                             style={isUrdu ? urdu : undefined}
                           />
@@ -1945,7 +2428,7 @@ export default function LoginPage() {
 
                       <Button
                         type="submit"
-                        className="w-full h-12 text-base rounded-xl transition-all duration-200"
+                        className="w-full h-12 text-base rounded-xl btn-gradient"
                         style={{
                           ...(isUrdu ? urdu : undefined),
                           background: loginLoading
@@ -1954,7 +2437,13 @@ export default function LoginPage() {
                           boxShadow: "0 4px 14px oklch(0.42 0.13 160 / 0.30)",
                         }}
                         disabled={loginLoading}
+                        onClick={createRipple}
                       >
+                        <div className="ripple-container">
+                          {ripples.map((r) => (
+                            <span key={r.id} className="ripple-circle" style={{ left: r.x, top: r.y }} />
+                          ))}
+                        </div>
                         {loginLoading ? (
                           <span className="flex items-center gap-2">
                             <Loader2 className="h-4 w-4 animate-spin" />

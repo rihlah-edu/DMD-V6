@@ -16,7 +16,8 @@ export type ActiveView =
   | "users"
   | "parent"
   | "accounts"
-  | "announcements";
+  | "announcements"
+  | "backup";
 
 export type Language = "ur" | "en";
 
@@ -32,6 +33,7 @@ interface AppState {
 
   // Font settings
   fontName: string;
+  englishFontName: string;
   fontSize: string; // SMALL, MEDIUM, LARGE
 
   // Language
@@ -51,7 +53,7 @@ interface AppState {
   setSelectedDate: (date: string) => void;
   showPremiumPopup: (feature: string) => void;
   closePremiumPopup: () => void;
-  setFontSettings: (fontName: string, fontSize: string) => void;
+  setFontSettings: (fontName: string, fontSize: string, englishFontName?: string) => void;
   setLanguage: (lang: Language) => void;
   setOnlineStatus: (online: boolean) => void;
   setSyncing: (syncing: boolean) => void;
@@ -72,8 +74,9 @@ export const useAppStore = create<AppState>((set) => ({
   premiumPopupOpen: false,
   premiumPopupFeature: "",
   fontName: "Noto Naskh Arabic",
+  englishFontName: "System",
   fontSize: "MEDIUM",
-  language: (typeof window !== "undefined" && (localStorage.getItem("dmd-language") as Language)) || "ur",
+  language: "ur" as Language, // Always start with 'ur' to match server render; client reads localStorage in Providers
 
   isOnline: true,
   isSyncing: false,
@@ -90,7 +93,7 @@ export const useAppStore = create<AppState>((set) => ({
     set({ premiumPopupOpen: true, premiumPopupFeature: feature }),
   closePremiumPopup: () =>
     set({ premiumPopupOpen: false, premiumPopupFeature: "" }),
-  setFontSettings: (fontName, fontSize) => set({ fontName, fontSize }),
+  setFontSettings: (fontName, fontSize, englishFontName) => set({ fontName, fontSize, ...(englishFontName !== undefined ? { englishFontName } : {}) }),
   setLanguage: (language) => {
     if (typeof window !== "undefined") {
       localStorage.setItem("dmd-language", language);

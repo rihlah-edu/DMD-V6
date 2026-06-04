@@ -37,6 +37,7 @@ import {
   FileCheck,
   ClipboardList,
   MessageSquare,
+  TrendingUp,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/i18n";
@@ -475,9 +476,322 @@ export default function Results() {
     resultsByClass[clsId].push(r);
   });
 
+  // ── Grade helper ──
+  const getGrade = (pct: number): string => {
+    if (pct >= 90) return "A+";
+    if (pct >= 80) return "A";
+    if (pct >= 70) return "B";
+    if (pct >= 60) return "C";
+    if (pct >= 50) return "D";
+    return "F";
+  };
+
+  // ── Build print HTML ──
+  const buildResultsPrintHTML = () => {
+    if (!examDetail || sortedResults.length === 0) return null;
+
+    const madrasaName = user?.madrasaName || "";
+    const examTitle = examDetail.title || "";
+    const examDate = examDetail.date
+      ? new Date(examDetail.date).toLocaleDateString(isUrdu ? "ur-PK" : "en-US", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : "";
+    const className =
+      availableClasses.find((ec: ExamClassInfo) => ec.classId === selectedClassId)?.class?.name || "";
+    const examinerName = (examDetail.examiners || [])
+      .map((ex: any) => ex.user?.name || ex.name || "")
+      .filter(Boolean)
+      .join(isUrdu ? "، " : ", ");
+
+    // Build table rows
+    const tableHeaderCols = [
+      `<th style="padding:6px 4px;text-align:center;font-weight:700;font-size:11px;width:28px;white-space:nowrap;">${t("results.serialNumber")}</th>`,
+      `<th style="padding:6px 6px;text-align:center;font-weight:700;font-size:11px;min-width:90px;">${t("results.studentName")}</th>`,
+      `<th style="padding:6px 6px;text-align:center;font-weight:700;font-size:11px;min-width:75px;">${t("results.fatherName")}</th>`,
+    ];
+    // Category columns
+    categories.forEach((cat) => {
+      tableHeaderCols.push(
+        `<th style="padding:6px 4px;text-align:center;font-weight:700;font-size:11px;width:42px;white-space:nowrap;">${cat.name}<br/><span style="font-size:9px;font-weight:400;opacity:0.8;">(${cat.totalMarks})</span></th>`
+      );
+    });
+    tableHeaderCols.push(
+      `<th style="padding:6px 4px;text-align:center;font-weight:700;font-size:10px;width:34px;white-space:nowrap;">${t("results.totalObtained")}</th>`,
+      `<th style="padding:6px 4px;text-align:center;font-weight:700;font-size:10px;width:30px;white-space:nowrap;">${t("results.totalMarks")}</th>`,
+      `<th style="padding:6px 4px;text-align:center;font-weight:700;font-size:10px;width:34px;white-space:nowrap;">${t("results.percentage")}</th>`,
+      `<th style="padding:6px 4px;text-align:center;font-weight:700;font-size:11px;width:40px;white-space:nowrap;">${t("results.grade")}</th>`
+    );
+
+    // Filter results for selected class
+    const filteredResults =
+      selectedClassId === "__all"
+        ? sortedResults
+        : sortedResults.filter((r) => r.student.currentClassId === selectedClassId);
+
+    const tableRows = filteredResults
+      .map((r, idx) => {
+        const catMarksMap = new Map<string, number>();
+        r.marks.forEach((m) => {
+          catMarksMap.set(m.categoryId, m.obtained);
+        });
+        const pct = totalMarks > 0 ? Math.round((r.totalObtained / totalMarks) * 100) : 0;
+        const grade = getGrade(pct);
+        const pctColor = pct >= 80 ? "#15803d" : pct >= 60 ? "#a16207" : "#b91c1c";
+        const gradeBg =
+          pct >= 80
+            ? "background:#dcfce7;color:#15803d;"
+            : pct >= 60
+              ? "background:#fef9c3;color:#a16207;"
+              : "background:#fee2e2;color:#b91c1c;";
+        const rowBg = idx % 2 === 1 ? "background:#f8faf9;" : "";
+
+        const cols = [
+          `<td style="padding:4px;text-align:center;font-size:11px;white-space:nowrap;${rowBg}">${idx + 1}</td>`,
+          `<td style="padding:4px 6px;text-align:start;font-size:12px;font-weight:600;white-space:nowrap;${rowBg}">${r.student.name}</td>`,
+          `<td style="padding:4px 6px;text-align:start;font-size:12px;color:#555;white-space:nowrap;${rowBg}">${r.student.fatherName}</td>`,
+        ];
+        categories.forEach((cat) => {
+          const mark = catMarksMap.get(cat.id) || 0;
+          cols.push(
+            `<td style="padding:4px;text-align:center;font-size:11px;white-space:nowrap;${rowBg}">${mark}</td>`
+          );
+        });
+        cols.push(
+          `<td style="padding:4px;text-align:center;font-size:11px;font-weight:700;white-space:nowrap;${rowBg}">${r.totalObtained}</td>`,
+          `<td style="padding:4px;text-align:center;font-size:11px;white-space:nowrap;${rowBg}">${totalMarks}</td>`,
+          `<td style="padding:4px;text-align:center;font-size:11px;font-weight:700;color:${pctColor};white-space:nowrap;${rowBg}">${pct}%</td>`,
+          `<td style="padding:4px;text-align:center;white-space:nowrap;${rowBg}"><span style="display:inline-block;padding:2px 6px;border-radius:6px;font-weight:700;font-size:10px;${gradeBg}">${grade}</span></td>`
+        );
+
+        return `<tr>${cols.join("")}</tr>`;
+      })
+      .join("");
+
+    // Info table 2x4 grid
+    const infoLabels = [t("results.className"), t("results.exam"), t("results.date"), t("results.examiner")];
+    const infoValues = [className, examTitle, examDate, examinerName || "—"];
+
+    const infoTitleCells = infoLabels
+      .map(
+        (label) =>
+          `<td style="padding:6px 12px;text-align:center;font-weight:700;color:#0d2818;background:#f0f4f1;font-size:12px;border:1px solid #d4d4d4;">${label}</td>`
+      )
+      .join("");
+    const infoValueCells = infoValues
+      .map(
+        (val) =>
+          `<td style="padding:6px 12px;text-align:center;font-size:13px;font-weight:600;border:1px solid #d4d4d4;">${val}</td>`
+      )
+      .join("");
+
+    return `<!DOCTYPE html>
+<html dir="${dir}" lang="${isUrdu ? "ur" : "en"}">
+<head>
+  <meta charset="utf-8" />
+  <title>${examTitle} - ${t("results.examResults")}</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+      background: white;
+      color: #1a1a1a;
+      direction: ${dir};
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    :root {
+      --urdu-font-family: 'Noto Naskh Arabic', 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+    }
+    .report-card {
+      background: #fff;
+      border: 2px solid #1a3a2a;
+      border-radius: 4px;
+      overflow: hidden;
+      font-family: 'Noto Naskh Arabic', serif;
+      color: #1a1a1a;
+      width: 190mm;
+      margin: 0 auto;
+    }
+    .report-ornamental-top, .report-ornamental-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 6px 20px;
+      background: linear-gradient(to left, #0d2818, #1a4a30, #0d2818);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .ornament-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to left, transparent, #c4a962, transparent);
+    }
+    .ornament-diamond { color: #c4a962; font-size: 12px; }
+    .report-header {
+      text-align: center;
+      padding: 20px 24px 12px;
+      background: linear-gradient(to bottom, #f8faf9, #ffffff);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .report-madrasa-name { font-size: 22px; font-weight: 900; color: #0d2818; margin: 0 0 2px; }
+    .report-title-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 6px; }
+    .report-title-divider .divider-line { flex: 1; max-width: 100px; height: 1px; background: linear-gradient(to left, transparent, #1a4a30, transparent); }
+    .report-title-divider .divider-icon { color: #1a4a30; font-size: 10px; }
+    .report-title { font-size: 18px; font-weight: 800; color: #1a4a30; margin: 0 0 2px; }
+    .info-table { margin: 12px 20px; width: calc(100% - 40px); border-collapse: collapse; }
+    .data-table { margin: 0 20px; width: calc(100% - 40px); border-collapse: collapse; table-layout: auto; }
+    .data-table thead th { background: #1a4a30; color: #fff; font-weight: 700; font-size: 11px; padding: 6px 4px; border: 1px solid #2d6a4f; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .data-table tbody td { font-size: 11px; padding: 4px; border: 1px solid #d4d4d4; }
+    .report-footer { padding: 20px 24px 12px; margin-top: 16px; border-top: 1px solid #d4d4d4; }
+    .signature-area { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .signature-block { text-align: center; flex: 1; }
+    .signature-dotted-line { border-bottom: 1.5px dotted #888; min-width: 140px; margin-bottom: 4px; }
+    .signature-label { font-size: 10px; color: #555; font-weight: 600; }
+    .stamp-area { display: flex; align-items: flex-end; justify-content: center; flex: 0.8; }
+    .stamp-box { width: 80px; height: 80px; border: 2px dashed #c4a962; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+    .stamp-text { font-size: 11px; color: #c4a962; font-weight: 700; }
+    .report-footer-note { text-align: center; margin-top: 12px; font-size: 11px; color: #1a4a30; font-weight: 600; }
+    [dir="rtl"] table { text-align: right; }
+    [dir="rtl"] th { text-align: center; }
+    [dir="rtl"] td { text-align: center; }
+    [dir="rtl"] td[dir="ltr"], [dir="rtl"] th[dir="ltr"] { text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="report-card">
+    <div class="report-ornamental-top">
+      <span class="ornament-line"></span>
+      <span class="ornament-diamond">◆</span>
+      <span class="ornament-line"></span>
+      <span class="ornament-diamond">◆</span>
+      <span class="ornament-line"></span>
+    </div>
+
+    <div class="report-header">
+      <p class="report-madrasa-name">${madrasaName}</p>
+      <div class="report-title-divider">
+        <span class="divider-line"></span>
+        <span class="divider-icon">◆</span>
+        <span class="divider-line"></span>
+      </div>
+      <p class="report-title">${t("results.examResults")}</p>
+    </div>
+
+    <table class="info-table">
+      <tr>${infoTitleCells}</tr>
+      <tr>${infoValueCells}</tr>
+    </table>
+
+    <table class="data-table">
+      <thead>
+        <tr>${tableHeaderCols.join("")}</tr>
+      </thead>
+      <tbody>
+        ${tableRows}
+      </tbody>
+    </table>
+
+    <div class="report-footer">
+      <div class="signature-area">
+        <div class="signature-block">
+          <div class="signature-dotted-line">&nbsp;</div>
+          <p class="signature-label">${t("results.teacherSignature")}</p>
+        </div>
+        <div class="stamp-area">
+          <div class="stamp-box">
+            <span class="stamp-text">${t("results.stamp")}</span>
+          </div>
+        </div>
+        <div class="signature-block">
+          <div class="signature-dotted-line">&nbsp;</div>
+          <p class="signature-label">${t("results.nazimSignature")}</p>
+        </div>
+      </div>
+      <p class="report-footer-note">${t("results.footerPrayer")}</p>
+    </div>
+
+    <div class="report-ornamental-bottom">
+      <span class="ornament-line"></span>
+      <span class="ornament-diamond">◆</span>
+      <span class="ornament-line"></span>
+      <span class="ornament-diamond">◆</span>
+      <span class="ornament-line"></span>
+    </div>
+  </div>
+</body>
+</html>`;
+  };
+
   // ── Print ──
   const handlePrint = () => {
-    window.print();
+    const htmlContent = buildResultsPrintHTML();
+    if (!htmlContent) {
+      toast({ title: t("results.loadError"), variant: "destructive" });
+      return;
+    }
+
+    // Create a hidden iframe for printing
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+    if (!iframeDoc) {
+      document.body.removeChild(iframe);
+      toast({ title: t("results.loadError"), variant: "destructive" });
+      return;
+    }
+
+    iframeDoc.open();
+    iframeDoc.write(htmlContent);
+    iframeDoc.close();
+
+    // Wait for content to render, then print
+    iframe.onload = () => {
+      setTimeout(() => {
+        try {
+          iframe.contentWindow?.focus();
+          iframe.contentWindow?.print();
+        } catch (e) {
+          console.error("Print error:", e);
+        }
+        // Remove iframe after a short delay
+        setTimeout(() => {
+          try {
+            document.body.removeChild(iframe);
+          } catch {}
+        }, 1000);
+      }, 500);
+    };
+
+    // Fallback in case onload doesn't fire
+    setTimeout(() => {
+      try {
+        if (iframe.contentWindow) {
+          iframe.contentWindow.focus();
+          iframe.contentWindow.print();
+        }
+      } catch {}
+      setTimeout(() => {
+        try {
+          document.body.removeChild(iframe);
+        } catch {}
+      }, 1000);
+    }, 2000);
   };
 
   // ── Loading ──
@@ -500,7 +814,7 @@ export default function Results() {
     return (
       <div className="space-y-8" dir={dir}>
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-sm">
             <Trophy className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -512,6 +826,7 @@ export default function Results() {
             </p>
           </div>
         </div>
+        <div className="h-1 rounded-full bg-gradient-to-l from-primary/40 via-primary/20 to-transparent" />
 
         {/* ── Exam Selector ── */}
         <div className="space-y-2">
@@ -786,7 +1101,7 @@ export default function Results() {
     <div className="space-y-8" dir={dir}>
       <div className="text-center">
         <div className="flex items-center justify-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 shadow-sm">
             <Trophy className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -798,16 +1113,17 @@ export default function Results() {
             </p>
           </div>
         </div>
+        <div className="h-1 rounded-full bg-gradient-to-l from-primary/40 via-primary/20 to-transparent mt-3 max-w-xs mx-auto" />
         {selectedExamId && selectedClassId && results.length > 0 && (
           <div className="mt-3">
             <Button
               variant="outline"
-              className="gap-1.5"
+              className="gap-2 rounded-xl border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 min-w-[120px]"
               onClick={handlePrint}
               style={isUrdu ? urdu : undefined}
             >
               <Printer className="h-4 w-4" />
-              {t("results.saveResults")}
+              {t("results.printResults")}
             </Button>
           </div>
         )}
@@ -888,6 +1204,112 @@ export default function Results() {
           </CardContent>
         </Card>
       )}
+
+      {/* ── Quick Stats Row ── */}
+      {selectedExamId && selectedClassId && !detailLoading && results.length > 0 && (() => {
+        const totalExams = results.length;
+        const avgScore = totalMarks > 0 && totalExams > 0
+          ? Math.round(results.reduce((sum, r) => sum + r.totalObtained, 0) / totalExams / totalMarks * 100)
+          : 0;
+        const passCount = results.filter((r) => {
+          const pct = totalMarks > 0 ? (r.totalObtained / totalMarks) * 100 : 0;
+          return pct >= 50; // A+/A/B/C = pass (>=50%)
+        }).length;
+        const passRate = totalExams > 0 ? Math.round((passCount / totalExams) * 100) : 0;
+        const topPos = 1; // Best position is always 1st
+
+        const stats = [
+          { label: t("results.totalExams"), value: totalExams, icon: FileCheck, gradient: "from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/20", iconColor: "text-emerald-600 dark:text-emerald-400" },
+          { label: t("results.avgScore"), value: `${avgScore}%`, icon: TrendingUp, gradient: "from-teal-100 to-teal-50 dark:from-teal-900/30 dark:to-teal-800/20", iconColor: "text-teal-600 dark:text-teal-400" },
+          { label: t("results.passRate"), value: `${passRate}%`, icon: CheckCircle, gradient: "from-amber-100 to-amber-50 dark:from-amber-900/30 dark:to-amber-800/20", iconColor: "text-amber-600 dark:text-amber-400" },
+          { label: t("results.topPosition"), value: `#${topPos}`, icon: Trophy, gradient: "from-purple-100 to-purple-50 dark:from-purple-900/30 dark:to-purple-800/20", iconColor: "text-purple-600 dark:text-purple-400" },
+        ];
+
+        return (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {stats.map((stat) => (
+              <Card key={stat.label} className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-all duration-200">
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${stat.gradient} shadow-sm`}>
+                    <stat.icon className={`h-5 w-5 ${stat.iconColor}`} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>{stat.label}</p>
+                    <p className="text-lg font-bold" dir="ltr">{stat.value}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        );
+      })()}
+
+      {/* ── Grade Distribution ── */}
+      {selectedExamId && selectedClassId && !detailLoading && results.length > 0 && (() => {
+        const gradeCounts: Record<string, number> = { "A+": 0, "A": 0, "B": 0, "C": 0, "D": 0, "F": 0 };
+        results.forEach((r) => {
+          const pct = totalMarks > 0 ? (r.totalObtained / totalMarks) * 100 : 0;
+          if (pct >= 90) gradeCounts["A+"]++;
+          else if (pct >= 80) gradeCounts["A"]++;
+          else if (pct >= 70) gradeCounts["B"]++;
+          else if (pct >= 60) gradeCounts["C"]++;
+          else if (pct >= 50) gradeCounts["D"]++;
+          else gradeCounts["F"]++;
+        });
+        const total = results.length;
+        const gradeColors: Record<string, string> = {
+          "A+": "bg-emerald-500", "A": "bg-emerald-400", "B": "bg-teal-500",
+          "C": "bg-amber-500", "D": "bg-orange-500", "F": "bg-red-500",
+        };
+        const gradeTextColors: Record<string, string> = {
+          "A+": "text-emerald-600 dark:text-emerald-400", "A": "text-emerald-500 dark:text-emerald-400",
+          "B": "text-teal-600 dark:text-teal-400", "C": "text-amber-600 dark:text-amber-400",
+          "D": "text-orange-600 dark:text-orange-400", "F": "text-red-600 dark:text-red-400",
+        };
+
+        return (
+          <Card className="rounded-2xl border-0 shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2 text-sm">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-primary/5">
+                  <ClipboardList className="h-3.5 w-3.5 text-primary" />
+                </div>
+                {t("results.gradeDistribution")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {/* Stacked bar */}
+              <div className="flex h-4 rounded-full overflow-hidden bg-muted/30">
+                {Object.entries(gradeCounts).map(([grade, count]) => {
+                  if (count === 0) return null;
+                  const widthPct = (count / total) * 100;
+                  return (
+                    <div
+                      key={grade}
+                      className={`${gradeColors[grade]} transition-all duration-500`}
+                      style={{ width: `${Math.max(widthPct, 2)}%` }}
+                      title={`${grade}: ${count} (${Math.round(widthPct)}%)`}
+                    />
+                  );
+                })}
+              </div>
+              {/* Legend */}
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                {Object.entries(gradeCounts).map(([grade, count]) => {
+                  const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                  return (
+                    <div key={grade} className="flex items-center gap-1.5 text-xs">
+                      <div className={`w-2.5 h-2.5 rounded-sm ${gradeColors[grade]}`} />
+                      <span className={`font-bold ${gradeTextColors[grade]}`}>{grade}</span>
+                      <span className="text-muted-foreground" dir="ltr">{count} ({pct}%)</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* ── Results Table ── */}
       {selectedExamId && selectedClassId && !detailLoading && results.length > 0 && (

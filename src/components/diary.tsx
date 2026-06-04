@@ -43,6 +43,8 @@ import {
   Minus,
   Check,
   X,
+  Clock,
+  Users,
 
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -71,7 +73,7 @@ interface ManzilEntryData {
 }
 
 interface DiaryEntryData {
-  studentId: string; studentName: string; fatherName: string;
+  studentId: string; studentName: string; fatherName: string; rollNumber: string;
   sabaqSurahId: number | null; sabaqAyatFrom: number | null; sabaqAyatTo: number | null;
   sabaqErrors: number; sabaqQuality: string | null;
   sabaqDelivered: boolean;
@@ -414,7 +416,7 @@ export default function DailyDiary() {
         }
 
         return {
-          studentId: s.id, studentName: s.name, fatherName: s.fatherName || "",
+          studentId: s.id, studentName: s.name, fatherName: s.fatherName || "", rollNumber: s.rollNumber || "",
           sabaqSurahId: existing?.sabaqSurahId ?? (lastEntry?.sabaqSurahId || null),
           sabaqAyatFrom: existing?.sabaqAyatFrom ?? (lastEntry ? (lastEntry.sabaqAyatTo ? lastEntry.sabaqAyatTo + 1 : lastEntry.sabaqAyatFrom) : null),
           sabaqAyatTo: existing?.sabaqAyatTo ?? null,
@@ -453,7 +455,7 @@ export default function DailyDiary() {
           setAttendanceMap(newAttMap);
 
           const newRecords: DiaryEntryData[] = studentList.map((s: any) => ({
-            studentId: s.id, studentName: s.name, fatherName: s.fatherName || "",
+            studentId: s.id, studentName: s.name, fatherName: s.fatherName || "", rollNumber: s.rollNumber || "",
             sabaqSurahId: null, sabaqAyatFrom: null, sabaqAyatTo: null,
             sabaqErrors: 0, sabaqQuality: null, sabaqDelivered: false,
             sabqiDelivered: false, sabqiErrors: 0, sabqiQuality: null,
@@ -672,23 +674,34 @@ export default function DailyDiary() {
           ═══════════════════════════════════════════════════════════ */}
       {selectedClassId && !loading && presentEntries.length > 0 && !isHoliday && (
         <>
-          {/* Compact Summary */}
-          <div className="flex items-center gap-3 px-1" style={isUrdu ? urdu : undefined}>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
-              <div className="h-2 w-2 rounded-full bg-emerald-500" />
-              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{greenCount}</span>
+          {/* Summary Statistics Row */}
+          <div className="flex flex-wrap items-center gap-2 px-1" style={isUrdu ? urdu : undefined}>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-200/60 dark:border-gray-700/60">
+              <Users className="h-3 w-3 text-gray-500 dark:text-gray-400" />
+              <span className="text-xs font-bold text-gray-700 dark:text-gray-300">{totalStudents}</span>
+              <span className="text-[10px] text-gray-500 dark:text-gray-400">{t("diary.totalStudents")}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/20">
-              <div className="h-2 w-2 rounded-full bg-amber-500" />
-              <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{yellowCount}</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800/40">
+              <div className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{presentCount}</span>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{t("diary.totalPresent")}</span>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800/40">
+              <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400">{greenCount}</span>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400">{t("diary.completed")}</span>
+            </div>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800/40">
+              <Clock className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-400">{yellowCount + redCount}</span>
+              <span className="text-[10px] text-amber-600 dark:text-amber-400">{t("diary.pending")}</span>
             </div>
             {redCount > 0 && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 dark:bg-red-900/20">
-                <div className="h-2 w-2 rounded-full bg-red-500 diary-box-weak" />
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-900/20 border border-red-200/60 dark:border-red-800/40">
+                <div className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
                 <span className="text-xs font-bold text-red-700 dark:text-red-400">{redCount}</span>
               </div>
             )}
-            <span className="text-[11px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("diary.totalPresent")}: {presentCount}</span>
           </div>
 
           {/* ── Student Name Boxes ── */}
@@ -698,6 +711,7 @@ export default function DailyDiary() {
               const style = BOX_STYLES[status];
               const isSelected = idx === selectedIndex;
               const isWeak = status === "RED";
+              const isCompleted = completedStudents.has(entry.studentId);
 
               return (
                 <button
@@ -705,7 +719,7 @@ export default function DailyDiary() {
                   onClick={() => selectStudent(idx)}
                   className={`relative rounded-xl border-2 p-3 transition-all duration-200 text-center cursor-pointer ${
                     isSelected
-                      ? "border-primary ring-2 ring-primary/30 shadow-lg scale-[1.03] " + style.glowColor
+                      ? "border-primary ring-4 ring-primary/25 shadow-xl scale-[1.05] " + style.glowColor
                       : style.container + " hover:scale-[1.02] hover:shadow-md"
                   } ${isWeak ? "diary-box-weak" : ""}`}
                   style={isUrdu ? urdu : undefined}
@@ -713,10 +727,24 @@ export default function DailyDiary() {
                   {/* Status Light */}
                   <div className={`absolute top-2 left-2 h-3 w-3 rounded-full ${style.dotColor} shadow-sm ${isWeak ? "animate-pulse" : ""}`} />
 
+                  {/* Completion Checkmark */}
+                  {isCompleted && !isSelected && (
+                    <div className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/40">
+                      <Check className="h-2.5 w-2.5 text-white" />
+                    </div>
+                  )}
+
                   {/* Name */}
                   <p className={`font-bold text-sm truncate ${isSelected ? "text-primary" : style.nameColor}`}>
                     {entry.studentName}
                   </p>
+
+                  {/* Roll Number */}
+                  {entry.rollNumber && (
+                    <p className="text-[10px] text-muted-foreground/70 mt-0.5 font-mono" dir="ltr">
+                      {entry.rollNumber}
+                    </p>
+                  )}
                 </button>
               );
             })}
@@ -727,6 +755,8 @@ export default function DailyDiary() {
               ═══════════════════════════════════════════════════════ */}
           {selectedEntry && (
             <Card className="border-2 border-primary/20 shadow-lg shadow-primary/5 dark:shadow-primary/10 bg-card rounded-2xl overflow-hidden">
+              {/* Emerald Accent Bar (RTL-aware) */}
+              <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-emerald-400 to-emerald-300 dark:from-emerald-600 dark:via-emerald-500 dark:to-emerald-400" />
               <CardContent className="p-5 space-y-5">
                 {/* ── Student Name + Navigation ── */}
                 <div className="flex items-center justify-between">
@@ -888,9 +918,11 @@ export default function DailyDiary() {
                     </div>
 
                     {/* ══════ Sabqi ══════ */}
-                    <div className="pt-3 border-t border-gray-100 dark:border-gray-800 space-y-2">
+                    <div className="pt-4 border-t-2 border-dashed border-emerald-200 dark:border-emerald-800/40 space-y-2">
                       <div className="flex items-center gap-2">
-                        <BookCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+                        <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-900/30">
+                          <BookCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                        </div>
                         <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("diary.sabqi")}</Label>
                       </div>
                       <div className="flex gap-2" style={isUrdu ? urdu : undefined}>
@@ -940,9 +972,11 @@ export default function DailyDiary() {
                     </div>
 
                     {/* ══════ Manzil ══════ */}
-                    <div className="pt-3 border-t border-gray-100 dark:border-gray-800 space-y-2">
+                    <div className="pt-4 border-t-2 border-dashed border-blue-200 dark:border-blue-800/40 space-y-2">
                       <div className="flex items-center gap-2">
-                        <BookText className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                        <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-900/30">
+                          <BookText className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                        </div>
                         <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("diary.manzil")}</Label>
                       </div>
                       <div className="flex gap-2" style={isUrdu ? urdu : undefined}>
@@ -1027,7 +1061,7 @@ export default function DailyDiary() {
                     </div>
 
                     {/* ══════ Note ══════ */}
-                    <div className="pt-3 border-t border-gray-100 dark:border-gray-800 space-y-1.5">
+                    <div className="pt-4 border-t-2 border-dashed border-purple-200 dark:border-purple-800/40 space-y-1.5">
                       <Label className="text-xs font-semibold" style={isUrdu ? urdu : undefined}>{t("diary.note")}</Label>
                       <Textarea value={selectedEntry.note} onChange={(e) => updateEntry(selectedEntry.studentId, { note: e.target.value })}
                         placeholder={t("diary.notePlaceholder")} className="text-sm rounded-xl min-h-[60px]" style={isUrdu ? urdu : undefined} />
@@ -1055,7 +1089,7 @@ export default function DailyDiary() {
           {/* ── Save Button ── */}
           <div className="sticky bottom-4 z-10 flex justify-center">
             <Button
-              className="gap-2.5 bg-gradient-to-l from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-primary-foreground rounded-2xl shadow-lg shadow-primary/25 h-13 px-8 text-base font-semibold transition-all duration-300"
+              className="gap-2.5 bg-gradient-to-l from-emerald-600 via-emerald-500 to-emerald-400 hover:from-emerald-700 hover:via-emerald-600 hover:to-emerald-500 text-white rounded-2xl shadow-lg shadow-emerald-500/30 h-13 px-8 text-base font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-emerald-500/40 hover:scale-[1.02]"
               style={isUrdu ? urdu : undefined}
               onClick={() => setShowSaveConfirm(true)}
               disabled={saving}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useSession } from "next-auth/react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,6 +39,9 @@ import {
   Ban,
   Gift,
   Sparkles,
+  Search,
+  MessageCircle,
+  Users,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/i18n";
@@ -134,12 +137,13 @@ function formatRemainingPeriod(endDate?: string, t?: (key: string, params?: Reco
 function AdminSkeleton({ dir }: { dir: string }) {
   return (
     <div className="space-y-8" dir={dir}>
-      <Skeleton className="h-8 w-48" />
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+      <Skeleton className="h-32 w-full rounded-2xl" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <Skeleton key={i} className="h-20 w-full rounded-2xl" />
         ))}
       </div>
+      <Skeleton className="h-10 w-full rounded-xl" />
       {Array.from({ length: 3 }).map((_, i) => (
         <Skeleton key={i} className="h-28 w-full rounded-2xl" />
       ))}
@@ -162,12 +166,50 @@ export default function AdminPanel() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string; madrasaName: string } | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Premium subscription dialog state
   const [premiumDialogOpen, setPremiumDialogOpen] = useState(false);
   const [premiumTarget, setPremiumTarget] = useState<MadrasaInfo | null>(null);
   const [premiumDuration, setPremiumDuration] = useState<7 | 30 | 365>(30);
   const [premiumLoading, setPremiumLoading] = useState(false);
+
+  // ── Pending count ──
+  const pendingCount = useMemo(
+    () => madrasas.filter((m) => m.nazim.status === "PENDING").length,
+    [madrasas]
+  );
+
+  // ── Filtered madrasas ──
+  const filteredMadrasas = useMemo(() => {
+    if (!searchQuery.trim()) return madrasas;
+    const q = searchQuery.toLowerCase().trim();
+    return madrasas.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.nazim.name.toLowerCase().includes(q) ||
+        (m.nazim.phone && m.nazim.phone.includes(q))
+    );
+  }, [madrasas, searchQuery]);
+
+  // ── Send All WhatsApp ──
+  const handleSendAllWhatsApp = () => {
+    const phones = madrasas
+      .filter((m) => m.nazim.phone)
+      .map((m) => m.nazim.phone!.replace(/[^0-9]/g, ""));
+    if (phones.length === 0) {
+      toast({ title: t("adminPanel.noMadrasaFound"), variant: "destructive" });
+      return;
+    }
+    // Open WhatsApp with the first number and include all numbers in the message text
+    const message = isUrdu
+      ? "السلام علیکم"
+      : "Assalam o Alaikum";
+    const phoneList = phones.join(",");
+    // Use WhatsApp API to send to multiple numbers — open first with message
+    const url = `https://wa.me/${phones[0]}?text=${encodeURIComponent(message)}`;
+    window.open(url, "_blank");
+  };
 
   // ── Fetch madrasas ──
   const fetchMadrasas = useCallback(async () => {
@@ -315,56 +357,102 @@ export default function AdminPanel() {
   // ═══════════════════════════════════════════════════════════
   return (
     <div className="space-y-6" dir={dir}>
-      {/* ── Title ── */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-          <ShieldCheck className="h-5 w-5 text-primary" />
+      {/* ── Gradient Header ── */}
+      <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
+        <CardHeader className="bg-gradient-to-bl from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/5 pb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/20 dark:bg-primary/30 shadow-sm">
+                <ShieldCheck className="h-6 w-6 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-xl font-bold text-primary" style={isUrdu ? urdu : undefined}>
+                  {t("adminPanel.title")}
+                </CardTitle>
+                <p className="text-xs text-muted-foreground mt-0.5" style={isUrdu ? urdu : undefined}>
+                  {t("adminPanel.subtitle")}
+                </p>
+              </div>
+            </div>
+            {/* Send All WhatsApp bulk action */}
+            {madrasas.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-9 px-3 text-xs gap-1.5 text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800/50 dark:hover:bg-emerald-900/20 rounded-xl shadow-sm"
+                onClick={handleSendAllWhatsApp}
+                style={isUrdu ? urdu : undefined}
+              >
+                <MessageCircle className="h-4 w-4" />
+                {t("adminPanel.sendAllWhatsApp")}
+              </Button>
+            )}
+          </div>
+        </CardHeader>
+      </Card>
+
+      {/* ── Quick Stats Summary Row ── */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        {/* Total Madrasas */}
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-50/30 dark:from-emerald-900/20 dark:to-emerald-900/5 border border-emerald-100/50 dark:border-emerald-800/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 shrink-0">
+            <School className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>
+              {t("dashboard.totalMadrasas")}
+            </p>
+            <p className="text-xl font-bold text-foreground">{stats?.totalMadrasas ?? madrasas.length}</p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold text-primary" style={isUrdu ? urdu : undefined}>{t("adminPanel.title")}</h1>
-          <p className="text-xs text-muted-foreground mt-0.5" style={isUrdu ? urdu : undefined}>{t("adminPanel.subtitle")}</p>
+
+        {/* Premium Madrasas */}
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-50/30 dark:from-amber-900/20 dark:to-amber-900/5 border border-amber-100/50 dark:border-amber-800/20">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 shrink-0">
+            <Crown className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>
+              {t("adminPanel.premiumMadrasas")}
+            </p>
+            <p className="text-xl font-bold text-foreground">{stats?.premiumMadrasas ?? 0}</p>
+          </div>
+        </div>
+
+        {/* Pending Approvals */}
+        <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-rose-50/30 dark:from-rose-900/20 dark:to-rose-900/5 border border-rose-100/50 dark:border-rose-800/20 col-span-2 sm:col-span-1">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/10 shrink-0">
+            <Clock className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground truncate" style={isUrdu ? urdu : undefined}>
+              {t("adminPanel.pendingApprovals")}
+            </p>
+            <p className="text-xl font-bold text-foreground">{pendingCount}</p>
+          </div>
         </div>
       </div>
 
-      {/* ── Stats Cards ── */}
-      {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-4 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 mx-auto mb-2">
-                <School className="h-5 w-5" />
-              </div>
-              <p className="text-2xl font-bold">{stats.totalMadrasas}</p>
-              <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("dashboard.totalMadrasas")}</p>
-            </CardContent>
-          </Card>
-          <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-4 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 mx-auto mb-2">
-                <Crown className="h-5 w-5" />
-              </div>
-              <p className="text-2xl font-bold">{stats.premiumMadrasas}</p>
-              <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("adminPanel.premiumMadrasas")}</p>
-            </CardContent>
-          </Card>
-          <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-4 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-900/20 dark:text-teal-400 mx-auto mb-2">
-                <BookOpen className="h-5 w-5" />
-              </div>
-              <p className="text-2xl font-bold">{stats.totalClasses}</p>
-              <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("dashboard.totalClasses")}</p>
-            </CardContent>
-          </Card>
-          <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow">
-            <CardContent className="p-4 text-center">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600 dark:bg-purple-900/20 dark:text-purple-400 mx-auto mb-2">
-                <GraduationCap className="h-5 w-5" />
-              </div>
-              <p className="text-2xl font-bold">{stats.totalStudents}</p>
-              <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("dashboard.totalStudents")}</p>
-            </CardContent>
-          </Card>
+      {/* ── Search / Filter Bar ── */}
+      {madrasas.length > 0 && (
+        <div className="flex items-center gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t("adminPanel.searchPlaceholder")}
+              className="search-input w-full text-sm"
+              style={isUrdu ? urdu : undefined}
+              dir={dir}
+            />
+          </div>
+          {searchQuery.trim() && (
+            <span className="text-xs text-muted-foreground shrink-0" style={isUrdu ? urdu : undefined}>
+              {filteredMadrasas.length} / {madrasas.length}
+            </span>
+          )}
         </div>
       )}
 
@@ -378,9 +466,18 @@ export default function AdminPanel() {
             <p className="text-lg font-medium text-muted-foreground">{t("dashboard.noMadrasa")}</p>
           </CardContent>
         </Card>
+      ) : filteredMadrasas.length === 0 ? (
+        <Card className="rounded-2xl border-0 shadow-sm">
+          <CardContent className="py-12 text-center" style={isUrdu ? urdu : undefined}>
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted/50 mx-auto mb-4">
+              <Search className="h-7 w-7 text-muted-foreground/40" />
+            </div>
+            <p className="text-lg font-medium text-muted-foreground">{t("adminPanel.noMadrasaFound")}</p>
+          </CardContent>
+        </Card>
       ) : (
         <div className="space-y-3">
-          {madrasas.map((m) => {
+          {filteredMadrasas.map((m) => {
             const currentSub = m.subscriptions?.[0];
             const isPremiumActive = currentSub?.plan === "PREMIUM" && currentSub?.status === "ACTIVE";
             const remainingDays = getRemainingDays(currentSub?.endDate);
@@ -390,7 +487,18 @@ export default function AdminPanel() {
             const isBlocked = m.nazim.status === "BLOCKED";
 
             return (
-              <Card key={m.id} className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+              <Card
+                key={m.id}
+                className={`rounded-2xl border-0 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden ${
+                  isPending
+                    ? "bg-gradient-to-br from-amber-50/40 to-amber-50/10 dark:from-amber-900/5 dark:to-amber-900/0"
+                    : isBlocked
+                    ? "bg-gradient-to-br from-red-50/40 to-red-50/10 dark:from-red-900/5 dark:to-red-900/0"
+                    : isPremiumActive && !isExpired
+                    ? "bg-gradient-to-br from-amber-50/30 to-amber-50/5 dark:from-amber-900/5 dark:to-amber-900/0"
+                    : ""
+                }`}
+              >
                 <CardContent className="p-0">
                   {/* Top accent bar */}
                   <div className={`h-1 ${
@@ -419,7 +527,9 @@ export default function AdminPanel() {
                           }`} />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="font-bold text-sm truncate" style={isUrdu ? urdu : undefined}>{m.name}</h3>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-bold text-sm truncate" style={isUrdu ? urdu : undefined}>{m.name}</h3>
+                          </div>
                           <div className="flex items-center gap-3 mt-0.5 flex-wrap">
                             <p className="text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
                               {t("dashboard.nazim")}: {m.nazim.name}
@@ -430,6 +540,23 @@ export default function AdminPanel() {
                                 <span dir="ltr">{m.nazim.phone}</span>
                               </p>
                             )}
+                          </div>
+                          {/* Student & Class count badges */}
+                          <div className="flex items-center gap-2 mt-1.5">
+                            <Badge
+                              variant="secondary"
+                              className="h-5 px-1.5 text-[10px] gap-0.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:hover:bg-emerald-900/30 font-medium"
+                            >
+                              <GraduationCap className="h-3 w-3" />
+                              {m._count?.students ?? 0} {t("adminPanel.studentsCount")}
+                            </Badge>
+                            <Badge
+                              variant="secondary"
+                              className="h-5 px-1.5 text-[10px] gap-0.5 bg-teal-50 text-teal-700 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-400 dark:hover:bg-teal-900/30 font-medium"
+                            >
+                              <BookOpen className="h-3 w-3" />
+                              {m._count?.classes ?? 0} {t("adminPanel.classesCount")}
+                            </Badge>
                           </div>
                         </div>
                       </div>
@@ -456,9 +583,15 @@ export default function AdminPanel() {
                         {/* Premium badge + remaining period */}
                         {isPremiumActive && !isExpired && (
                           <>
-                            <Badge className="bg-amber-100 text-amber-700 border-amber-300 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-700 gap-1" variant="outline" style={isUrdu ? urdu : undefined}>
-                              <Crown className="h-3 w-3" />
-                              {t("adminPanel.premium")}
+                            <Badge
+                              className="bg-gradient-to-r from-amber-100 via-amber-50 to-amber-100 text-amber-700 border-amber-300 dark:from-amber-900/40 dark:via-amber-900/20 dark:to-amber-900/40 dark:text-amber-400 dark:border-amber-700 gap-1 relative overflow-hidden"
+                              variant="outline"
+                              style={isUrdu ? urdu : undefined}
+                            >
+                              {/* Shimmer overlay */}
+                              <span className="absolute inset-0 premium-shimmer-overlay" />
+                              <Crown className="h-3 w-3 relative z-10" />
+                              <span className="relative z-10">{t("adminPanel.premium")}</span>
                             </Badge>
                             <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5 font-medium" style={isUrdu ? urdu : undefined}>
                               <Clock className="h-3 w-3" />

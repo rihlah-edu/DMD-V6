@@ -38,6 +38,7 @@ import {
   MessageCircle,
   BookOpen,
   Trash2,
+  Users,
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -398,6 +399,40 @@ export default function TeachersManagement() {
         )}
       </div>
 
+      {/* ── Teacher Statistics Cards ── */}
+      <div className="grid grid-cols-2 gap-5">
+        <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground/80 font-medium" style={isUrdu ? urdu : undefined}>{t("teachers.totalTeachers")}</p>
+                <p className="text-3xl font-bold text-emerald-700 dark:text-emerald-400 mt-1" style={isUrdu ? urdu : undefined}>
+                  {teachers.length}
+                </p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/80 dark:bg-emerald-900/30 shadow-sm">
+                <UserCheck className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground/80 font-medium" style={isUrdu ? urdu : undefined}>{t("teachers.classesCovered")}</p>
+                <p className="text-3xl font-bold text-amber-700 dark:text-amber-400 mt-1" style={isUrdu ? urdu : undefined}>
+                  {new Set(teachers.flatMap(t => t.teacherClasses.map(tc => tc.classId))).size}
+                </p>
+              </div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 dark:bg-amber-900/30 shadow-sm">
+                <BookOpen className="h-6 w-6 text-amber-600 dark:text-amber-400" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* ── Teachers Grid ── */}
       {teachers.length === 0 ? (
         <Card className="rounded-2xl border-0 shadow-sm">
@@ -421,8 +456,8 @@ export default function TeachersManagement() {
                 {/* ── Teacher Header ── */}
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-bl from-emerald-100 to-emerald-50 dark:from-emerald-900/30 dark:to-emerald-800/20 flex items-center justify-center flex-shrink-0">
-                      <UserCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 dark:from-emerald-600 dark:to-emerald-800 flex items-center justify-center flex-shrink-0 shadow-md shadow-emerald-500/20">
+                      <span className="text-lg font-bold text-white">{teacher.name.charAt(0)}</span>
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
@@ -432,29 +467,32 @@ export default function TeachersManagement() {
                         >
                           {teacher.name}
                         </h3>
-                        {teacher.phone && (
-                          <div className="flex items-center gap-0.5 flex-shrink-0">
-                            <a
-                              href={`tel:${teacher.phone.replace(/[^0-9+]/g, "")}`}
-                              className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/40 transition-colors"
-                              onClick={(e) => e.stopPropagation()}
-                              aria-label={t("teachers.call") || "Call"}
-                            >
-                              <Phone className="h-3 w-3" />
-                            </a>
-                            <a
-                              href={`https://wa.me/${teacher.phone.replace(/[^0-9]/g, "")}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex h-6 w-6 items-center justify-center rounded-md bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/20 dark:text-green-400 dark:hover:bg-green-900/40 transition-colors"
-                              onClick={(e) => e.stopPropagation()}
-                              aria-label={t("teachers.whatsapp") || "WhatsApp"}
-                            >
-                              <MessageCircle className="h-3 w-3" />
-                            </a>
-                          </div>
-                        )}
+                        {/* Active Status Dot */}
+                        <div className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" title="Active" />
                       </div>
+                      {/* Phone & WhatsApp Icon Buttons */}
+                      {teacher.phone && (
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <a
+                            href={`tel:${teacher.phone.replace(/[^0-9+]/g, "")}`}
+                            className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:hover:bg-blue-900/40 transition-colors"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={t("teachers.call") || "Call"}
+                          >
+                            <Phone className="h-3 w-3" />
+                          </a>
+                          <a
+                            href={`https://wa.me/${teacher.phone.replace(/[^0-9]/g, "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex h-6 w-6 items-center justify-center rounded-md bg-green-50 text-green-600 hover:bg-green-100 dark:bg-green-900/20 dark:text-green-400 dark:hover:bg-green-900/40 transition-colors"
+                            onClick={(e) => e.stopPropagation()}
+                            aria-label={t("teachers.whatsapp") || "WhatsApp"}
+                          >
+                            <MessageCircle className="h-3 w-3" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-0.5">
@@ -483,7 +521,7 @@ export default function TeachersManagement() {
                   </div>
                 </div>
 
-                {/* ── Info ── */}
+                {/* ── Phone Info ── */}
                 {teacher.phone && (
                   <div className="flex items-center gap-2 text-sm text-muted-foreground" style={isUrdu ? urdu : undefined}>
                     <div className="flex h-6 w-6 items-center justify-center rounded-md bg-muted/50 flex-shrink-0">
@@ -530,7 +568,7 @@ export default function TeachersManagement() {
                         <Badge
                           key={tc.id}
                           variant="secondary"
-                          className="gap-1 text-xs rounded-lg bg-blue-50 text-blue-700 border border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
+                          className="gap-1 text-xs rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800"
                           style={isUrdu ? urdu : undefined}
                         >
                           <BookOpen className="h-3 w-3" />

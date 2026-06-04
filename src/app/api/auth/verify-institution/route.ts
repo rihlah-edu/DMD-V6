@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     if (!madrasaUsername || !madrasaPassword) {
       return NextResponse.json(
-        { error: "ادارے کا یوزر نیم اور پاسورڈ ضروری ہیں" },
+        { error: "INSTITUTION_CREDENTIALS_REQUIRED" },
         { status: 400 }
       );
     }
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 
     if (!madrasa) {
       return NextResponse.json(
-        { error: "یہ ادارہ موجود نہیں ہے" },
+        { error: "INSTITUTION_NOT_FOUND" },
         { status: 404 }
       );
     }
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     if (!isPasswordValid) {
       return NextResponse.json(
-        { error: "پاسورڈ غلط ہے" },
+        { error: "WRONG_PASSWORD" },
         { status: 401 }
       );
     }
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     // Check if nazim is approved
     if (madrasa.nazim.status !== "APPROVED") {
       return NextResponse.json(
-        { error: "ادارے کا اکاؤنٹ ابھی منظور نہیں ہوا" },
+        { error: "ACCOUNT_NOT_APPROVED" },
         { status: 403 }
       );
     }
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Institution verification error:", error);
     return NextResponse.json(
-      { error: "تصدیق میں مسئلہ ہوا" },
+      { error: "VERIFICATION_ERROR" },
       { status: 500 }
     );
   }

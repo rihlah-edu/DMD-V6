@@ -48,7 +48,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { madrasaId, name, fontName, fontSize, weeklyHoliday, autoBackup, address, city, phone } = body;
+    const { madrasaId, name, fontName, fontSize, englishFontName, weeklyHoliday, autoBackup, address, city, phone } = body;
 
     if (!madrasaId) {
       return NextResponse.json({ error: "madrasaId ضروری ہے" }, { status: 400 });
@@ -73,6 +73,7 @@ export async function PUT(req: NextRequest) {
     if (name) updateData.name = name;
     if (fontName) updateData.fontName = fontName;
     if (fontSize) updateData.fontSize = fontSize;
+    if (englishFontName) updateData.englishFontName = englishFontName;
     if (weeklyHoliday) updateData.weeklyHoliday = weeklyHoliday;
     if (autoBackup) updateData.autoBackup = autoBackup;
     // Contact info — allow setting or clearing

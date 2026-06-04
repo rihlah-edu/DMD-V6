@@ -4,7 +4,7 @@ import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
 import { ReactNode, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useAppStore } from "@/lib/store";
+import { useAppStore, type Language } from "@/lib/store";
 import { syncEngine } from "@/lib/sync-engine";
 import { onlineDetector } from "@/lib/online-detector";
 
@@ -12,7 +12,7 @@ import { onlineDetector } from "@/lib/online-detector";
 // Reads font settings from API on mount and applies CSS variables
 function FontSettingsApplier() {
   const { data: session } = useSession();
-  const { fontName, fontSize, language, setFontSettings } = useAppStore();
+  const { fontName, fontSize, language, englishFontName, setFontSettings } = useAppStore();
 
   // Fetch font settings on mount / session change
   useEffect(() => {
@@ -29,7 +29,8 @@ function FontSettingsApplier() {
           if (s) {
             const fn = s.fontName || "Noto Naskh Arabic";
             const fs = s.fontSize || "MEDIUM";
-            setFontSettings(fn, fs);
+            const efn = s.englishFontName || "System";
+            setFontSettings(fn, fs, efn);
           }
         }
       } catch {
@@ -42,6 +43,7 @@ function FontSettingsApplier() {
   // Apply CSS variables whenever font settings or language change
   useEffect(() => {
     const root = document.documentElement;
+    const body = document.body;
 
     // Update HTML lang and dir based on language
     if (language === "en") {
@@ -52,36 +54,62 @@ function FontSettingsApplier() {
       root.dir = "rtl";
     }
 
-    // Font family mapping
-    const fontFamilyMap: Record<string, string> = {
+    // Urdu font family mapping
+    const urduFontFamilyMap: Record<string, string> = {
       "Noto Naskh Arabic": "'Noto Naskh Arabic', serif",
       "Noto Nastaliq Urdu": "'Noto Nastaliq Urdu', serif",
       "Amiri": "'Amiri', serif",
       "Scheherazade New": "'Scheherazade New', serif",
+      "System": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    };
+
+    // English font family mapping
+    const englishFontFamilyMap: Record<string, string> = {
+      "System": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "Inter": "'Inter', sans-serif",
+      "Roboto": "'Roboto', sans-serif",
+      "Poppins": "'Poppins', sans-serif",
+      "Lato": "'Lato', sans-serif",
+      "Open Sans": "'Open Sans', sans-serif",
     };
 
     // Font size mapping
-    const fontSizeMap: Record<string, { size: string; lineHeight: string }> = {
-      SMALL: { size: "1.0625rem", lineHeight: "1.7" },
-      MEDIUM: { size: "1.1875rem", lineHeight: "1.9" },
-      LARGE: { size: "1.4375rem", lineHeight: "2.1" },
+    const fontSizeMap: Record<string, { size: string; lineHeight: string; engSize: string; engLineHeight: string }> = {
+      SMALL: { size: "1.0625rem", lineHeight: "1.7", engSize: "0.875rem", engLineHeight: "1.5" },
+      MEDIUM: { size: "1.1875rem", lineHeight: "1.9", engSize: "1rem", engLineHeight: "1.6" },
+      LARGE: { size: "1.4375rem", lineHeight: "2.1", engSize: "1.125rem", engLineHeight: "1.7" },
     };
 
-    const family = fontFamilyMap[fontName] || "'Noto Naskh Arabic', serif";
+    const urduFamily = urduFontFamilyMap[fontName] || "'Noto Naskh Arabic', serif";
+    const engFamily = englishFontFamilyMap[englishFontName] || "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
     const sizeObj = fontSizeMap[fontSize] || fontSizeMap.MEDIUM;
 
-    root.style.setProperty("--urdu-font-family", family);
+    // Determine the active font family and size based on language
+    const activeFontFamily = language === "en" ? engFamily : urduFamily;
+    const activeFontSize = language === "en" ? sizeObj.engSize : sizeObj.size;
+    const activeLineHeight = language === "en" ? sizeObj.engLineHeight : sizeObj.lineHeight;
+
+    // Set CSS custom properties on root (for .urdu-text class and inline vars)
+    root.style.setProperty("--urdu-font-family", urduFamily);
+    root.style.setProperty("--english-font-family", engFamily);
     root.style.setProperty("--urdu-font-size", sizeObj.size);
     root.style.setProperty("--urdu-line-height", sizeObj.lineHeight);
+    root.style.setProperty("--english-font-size", sizeObj.engSize);
+    root.style.setProperty("--english-line-height", sizeObj.engLineHeight);
+
+    // Directly apply font to body element for guaranteed application
+    body.style.fontFamily = activeFontFamily;
+    body.style.fontSize = activeFontSize;
+    body.style.lineHeight = activeLineHeight;
 
     // Update body font-size class
-    document.body.classList.remove("font-size-small", "font-size-medium", "font-size-large");
-    document.body.classList.add(`font-size-${fontSize.toLowerCase()}`);
+    body.classList.remove("font-size-small", "font-size-medium", "font-size-large");
+    body.classList.add(`font-size-${fontSize.toLowerCase()}`);
 
     // Toggle body class for language-specific styling
-    document.body.classList.toggle("lang-english", language === "en");
-    document.body.classList.toggle("lang-urdu", language === "ur");
-  }, [fontName, fontSize, language]);
+    body.classList.toggle("lang-english", language === "en");
+    body.classList.toggle("lang-urdu", language === "ur");
+  }, [fontName, fontSize, language, englishFontName]);
 
   return null;
 }
@@ -92,11 +120,11 @@ function ServiceWorkerRegistrar() {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js")
-        .then((registration) => {
-          console.log("SW registered:", registration.scope);
+        .then(() => {
+          // SW registered successfully
         })
-        .catch((error) => {
-          console.log("SW registration failed:", error);
+        .catch(() => {
+          // SW registration failed — non-critical, silent
         });
     }
   }, []);
@@ -105,6 +133,14 @@ function ServiceWorkerRegistrar() {
 }
 
 export function Providers({ children }: { children: ReactNode }) {
+  // Read saved language from localStorage after mount to avoid hydration mismatch
+  useEffect(() => {
+    const savedLang = localStorage.getItem("dmd-language") as Language | null;
+    if (savedLang && savedLang !== "ur") {
+      useAppStore.getState().setLanguage(savedLang);
+    }
+  }, []);
+
   // Track online status
   useEffect(() => {
     const handleOnline = () => {
