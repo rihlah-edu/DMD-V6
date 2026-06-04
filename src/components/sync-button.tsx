@@ -112,9 +112,9 @@ export default function SyncButton() {
 
   // Status color: green=synced, amber=pending, red=offline/error
   const getStatusColor = () => {
-    if (isOffline) return "text-red-500";
-    if (hasPending) return "text-amber-500";
-    return "text-emerald-500";
+    if (isOffline) return "text-red-500 dark:text-red-400";
+    if (hasPending) return "text-amber-500 dark:text-amber-400";
+    return "text-emerald-500 dark:text-emerald-400";
   };
 
   const getStatusBg = () => {

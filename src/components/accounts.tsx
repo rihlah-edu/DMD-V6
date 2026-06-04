@@ -429,14 +429,14 @@ export default function Accounts() {
           {teachers.length === 0 ? (
             <div className="py-16 text-center" style={isUrdu ? urdu : undefined}>
               <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-900/20">
-                <UserCheck className="h-10 w-10 text-emerald-300 dark:text-emerald-700" />
+                <UserCheck className="h-10 w-10 text-emerald-700 dark:text-emerald-300" />
               </div>
               <p className="text-base font-semibold text-muted-foreground/80">{t("accounts.noTeachers")}</p>
               <p className="text-sm mt-1.5 text-muted-foreground/80">{t("accounts.addTeacherHint")}</p>
             </div>
           ) : filteredTeachers.length === 0 ? (
             <div className="py-12 text-center" style={isUrdu ? urdu : undefined}>
-              <Search className="h-8 w-8 text-emerald-300 dark:text-emerald-700 mx-auto mb-3" />
+              <Search className="h-8 w-8 text-emerald-700 dark:text-emerald-300 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground/70">{t("accounts.noTeacherFound")}</p>
             </div>
           ) : (
@@ -654,14 +654,14 @@ export default function Accounts() {
             {students.length === 0 ? (
               <div className="py-16 text-center" style={isUrdu ? urdu : undefined}>
                 <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-900/20">
-                  <GraduationCap className="h-10 w-10 text-amber-300 dark:text-amber-700" />
+                  <GraduationCap className="h-10 w-10 text-amber-700 dark:text-amber-300" />
                 </div>
                 <p className="text-base font-semibold text-muted-foreground/80">{t("accounts.noStudents")}</p>
                 <p className="text-sm mt-1.5 text-muted-foreground/80">{t("accounts.addStudentHint")}</p>
               </div>
             ) : filteredStudents.length === 0 ? (
               <div className="py-12 text-center" style={isUrdu ? urdu : undefined}>
-                <Search className="h-8 w-8 text-amber-300 dark:text-amber-700 mx-auto mb-3" />
+                <Search className="h-8 w-8 text-amber-700 dark:text-amber-300 mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground/70">{t("accounts.noStudentFound")}</p>
               </div>
             ) : (
@@ -834,7 +834,7 @@ export default function Accounts() {
           <div className="h-1.5 bg-gradient-to-l from-gray-300 via-gray-200 to-gray-300 dark:from-gray-600 dark:via-gray-500 dark:to-gray-600" />
           <CardContent className="py-10 text-center" style={isUrdu ? urdu : undefined}>
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-bl from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-900 shadow-inner">
-              <Lock className="h-8 w-8 text-gray-400 dark:text-gray-600" />
+              <Lock className="h-8 w-8 text-gray-600 dark:text-gray-400" />
             </div>
             <div className="flex items-center justify-center gap-2 mb-2">
               <Crown className="h-4 w-4 text-amber-500 dark:text-amber-400" />

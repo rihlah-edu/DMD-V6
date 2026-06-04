@@ -538,7 +538,7 @@ function ClassReportCard({ data }: { data: ClassReportData }) {
                   style={{ width: `${Math.min(att.percentage, 100)}%` }}
                 />
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", marginTop: "2px", color: "#6b7280" }}>
+              <div className="flex justify-between text-[10px] mt-0.5 text-gray-500 dark:text-gray-400">
                 <span>0%</span>
                 <span className={att.percentage >= 75 ? "text-emerald-600 dark:text-emerald-400" : att.percentage >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"} style={{ fontWeight: 600 }}>{att.percentage}%</span>
                 <span>100%</span>
@@ -927,7 +927,7 @@ function IndividualReportCard({ report, reportType }: { report: ReportData; repo
                   style={{ width: `${Math.min(att.percentage, 100)}%` }}
                 />
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", marginTop: "2px", color: "#6b7280" }}>
+              <div className="flex justify-between text-[10px] mt-0.5 text-gray-500 dark:text-gray-400">
                 <span>0%</span>
                 <span className={att.percentage >= 75 ? "text-emerald-600 dark:text-emerald-400" : att.percentage >= 50 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"} style={{ fontWeight: 600 }}>{att.percentage}%</span>
                 <span>100%</span>
@@ -2399,9 +2399,9 @@ export default function Reports() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <Badge className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex items-center justify-center text-sm font-bold p-0">1</Badge>
-                  <Users className="h-4 w-4 text-emerald-500" />
+                  <Users className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                   <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("reports.selectClass")}</Label>
-                  {isStep1Complete && <Check className="h-4 w-4 text-emerald-500" />}
+                  {isStep1Complete && <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />}
                 </div>
                 <Select
                   value={selectedClassId}
@@ -2427,9 +2427,9 @@ export default function Reports() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <Badge className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex items-center justify-center text-sm font-bold p-0">2</Badge>
-                    <GraduationCap className="h-4 w-4 text-emerald-500" />
+                    <GraduationCap className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("reports.selectStudent")}</Label>
-                    {isStep2Complete && <Check className="h-4 w-4 text-emerald-500" />}
+                    {isStep2Complete && <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />}
                   </div>
                   {/* Search */}
                   <div className="relative">
@@ -2466,9 +2466,9 @@ export default function Reports() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <Badge className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex items-center justify-center text-sm font-bold p-0">3</Badge>
-                    <CalendarDays className="h-4 w-4 text-emerald-500" />
+                    <CalendarDays className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("reports.selectPeriod")}</Label>
-                    {isStep3Complete && <Check className="h-4 w-4 text-emerald-500" />}
+                    {isStep3Complete && <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {[
@@ -2515,7 +2515,7 @@ export default function Reports() {
                 <div className="space-y-3 pt-2 border-t border-dashed border-muted">
                   <div className="flex items-center gap-3">
                     <Badge className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 flex items-center justify-center text-sm font-bold p-0">4</Badge>
-                    <FileText className="h-4 w-4 text-emerald-500" />
+                    <FileText className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label className="text-sm font-bold" style={isUrdu ? urdu : undefined}>{t("reports.generateReport")}</Label>
                   </div>
                   <Button
@@ -2538,7 +2538,7 @@ export default function Reports() {
           <Card className="rounded-2xl border-0 shadow-sm no-print">
             <CardContent className="p-4 space-y-4">
               <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-emerald-500" />
+                <TrendingUp className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                 <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-400" style={isUrdu ? urdu : undefined}>
                   {t("reports.quickStats")}
                 </h3>
@@ -2553,7 +2553,7 @@ export default function Reports() {
                   <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">—</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-l from-emerald-400 to-emerald-600 animate-pulse" style={{ width: "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-l from-emerald-400 to-emerald-600 dark:from-emerald-500 dark:to-emerald-700 animate-pulse" style={{ width: "0%" }} />
                 </div>
               </div>
               {/* Work completion bar */}
@@ -2563,7 +2563,7 @@ export default function Reports() {
                   <span className="text-xs font-bold text-amber-600 dark:text-amber-400">—</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-l from-amber-400 to-amber-600 animate-pulse" style={{ width: "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-l from-amber-400 to-amber-600 dark:from-amber-500 dark:to-amber-700 animate-pulse" style={{ width: "0%" }} />
                 </div>
               </div>
               {/* Quality breakdown mini-bars */}
@@ -2573,19 +2573,19 @@ export default function Reports() {
                   <div className="space-y-1">
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">{t("reports.aala")}</span>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full rounded-full bg-emerald-500 animate-pulse" style={{ width: "0%" }} />
+                      <div className="h-full rounded-full bg-emerald-500 dark:bg-emerald-600 animate-pulse" style={{ width: "0%" }} />
                     </div>
                   </div>
                   <div className="space-y-1">
                     <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">{t("reports.behtar")}</span>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full rounded-full bg-amber-500 animate-pulse" style={{ width: "0%" }} />
+                      <div className="h-full rounded-full bg-amber-500 dark:bg-amber-600 animate-pulse" style={{ width: "0%" }} />
                     </div>
                   </div>
                   <div className="space-y-1">
                     <span className="text-[10px] font-bold text-red-600 dark:text-red-400">{t("reports.kamzor")}</span>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full rounded-full bg-red-500 animate-pulse" style={{ width: "0%" }} />
+                      <div className="h-full rounded-full bg-red-500 dark:bg-red-600 animate-pulse" style={{ width: "0%" }} />
                     </div>
                   </div>
                 </div>
@@ -2602,7 +2602,7 @@ export default function Reports() {
           <Card className="rounded-2xl border-0 shadow-sm no-print">
             <CardContent className="p-4 space-y-4">
               <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-emerald-500" />
+                <TrendingUp className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                 <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-400" style={isUrdu ? urdu : undefined}>
                   {t("reports.quickStats")}
                 </h3>
@@ -2617,7 +2617,7 @@ export default function Reports() {
                   <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">—</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-l from-emerald-400 to-emerald-600 animate-pulse" style={{ width: "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-l from-emerald-400 to-emerald-600 dark:from-emerald-500 dark:to-emerald-700 animate-pulse" style={{ width: "0%" }} />
                 </div>
               </div>
               {/* Work completion bar */}
@@ -2627,7 +2627,7 @@ export default function Reports() {
                   <span className="text-xs font-bold text-amber-600 dark:text-amber-400">—</span>
                 </div>
                 <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <div className="h-full rounded-full bg-gradient-to-l from-amber-400 to-amber-600 animate-pulse" style={{ width: "0%" }} />
+                  <div className="h-full rounded-full bg-gradient-to-l from-amber-400 to-amber-600 dark:from-amber-500 dark:to-amber-700 animate-pulse" style={{ width: "0%" }} />
                 </div>
               </div>
               {/* Student count bar */}
@@ -2657,7 +2657,7 @@ export default function Reports() {
           <Card className="rounded-2xl border-0 shadow-sm no-print bg-gradient-to-br from-card to-emerald-50/30 dark:to-emerald-900/5">
             <CardContent className="p-4">
               <div className="flex items-center gap-2 mb-3">
-                <BookOpen className="h-4 w-4 text-emerald-500" />
+                <BookOpen className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                 <h3 className="text-sm font-bold text-emerald-700 dark:text-emerald-400" style={isUrdu ? urdu : undefined}>
                   {t("reports.dataAvailable")}
                 </h3>
@@ -2695,7 +2695,7 @@ export default function Reports() {
                 {/* Class Filter */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <Users className="h-4 w-4 text-emerald-500" />
+                    <Users className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label style={isUrdu ? urdu : undefined}>{t("reports.selectClass")}</Label>
                   </div>
                   <Select
@@ -2735,7 +2735,7 @@ export default function Reports() {
                 {/* Period Type */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-emerald-500" />
+                    <CalendarDays className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label style={isUrdu ? urdu : undefined}>{t("reports.selectPeriod")}</Label>
                   </div>
                   <Select
@@ -2766,7 +2766,7 @@ export default function Reports() {
                 {/* From Date */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-emerald-500" />
+                    <Calendar className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label style={isUrdu ? urdu : undefined}>{t("reports.date")} {t("reports.fromDate")}</Label>
                   </div>
                   <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} dir="ltr" className="text-right" />
@@ -2775,7 +2775,7 @@ export default function Reports() {
                 {/* To Date */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-emerald-500" />
+                    <Calendar className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                     <Label style={isUrdu ? urdu : undefined}>{t("reports.date")} {t("reports.toDate")}</Label>
                   </div>
                   <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} dir="ltr" className="text-right" />

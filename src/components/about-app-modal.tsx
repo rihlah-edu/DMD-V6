@@ -40,7 +40,7 @@ function SectionBlock({
     <div className="mb-3 last:mb-0">
       {section.heading && (
         <h3
-          className="font-bold text-[13.5px] text-gray-900 dark:text-white mb-1.5 flex items-center gap-2"
+          className="font-bold text-[13.5px] text-gray-900 dark:text-gray-100 mb-1.5 flex items-center gap-2"
           style={isUrdu ? urdu : undefined}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
@@ -298,7 +298,7 @@ export default function AboutAppModal() {
               onClick={handleClose}
               className={`absolute top-3.5 ${isUrdu ? "left-3.5" : "right-3.5"} z-10 p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors`}
             >
-              <X className="w-4 h-4 text-gray-400" />
+              <X className="w-4 h-4 text-gray-400 dark:text-gray-500" />
             </button>
 
             {/* Header: icon + title */}
@@ -375,8 +375,8 @@ export default function AboutAppModal() {
                     onClick={() => setCurrentSlide(i)}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       i === currentSlide
-                        ? "w-6 bg-emerald-500"
-                        : "w-1.5 bg-gray-300 dark:bg-gray-700 hover:bg-gray-400"
+                        ? "w-6 bg-emerald-500 dark:bg-emerald-600"
+                        : "w-1.5 bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600"
                     }`}
                   />
                 ))}
@@ -387,7 +387,7 @@ export default function AboutAppModal() {
                 <button
                   onClick={handlePrev}
                   disabled={currentSlide === 0}
-                  className="flex items-center gap-1 text-[13px] text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-1 text-[13px] text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                   style={isUrdu ? urdu : undefined}
                 >
                   {isUrdu ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
@@ -397,7 +397,7 @@ export default function AboutAppModal() {
                 {isLast ? (
                   <button
                     onClick={handleClose}
-                    className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-medium rounded-lg transition-colors shadow-sm shadow-emerald-600/20"
+                    className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 dark:bg-emerald-700 hover:bg-emerald-700 dark:hover:bg-emerald-600 text-white text-[13px] font-medium rounded-lg transition-colors shadow-sm shadow-emerald-600/20"
                     style={isUrdu ? urdu : undefined}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
@@ -419,7 +419,7 @@ export default function AboutAppModal() {
             {/* Designer credit — 50% transparent */}
             <div className="border-t border-gray-100 dark:border-gray-800 px-6 py-2">
               <p
-                className="text-center text-[10px] opacity-50 text-gray-500 dark:text-gray-500 select-none"
+                className="text-center text-[10px] opacity-50 text-gray-500 dark:text-gray-400 select-none"
                 style={isUrdu ? { ...urdu, letterSpacing: "0.5px" } : { letterSpacing: "0.5px" }}
               >
                 {t("common.designerCredit")}

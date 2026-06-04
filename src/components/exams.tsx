@@ -846,7 +846,7 @@ export default function ExamManagement() {
                                   aria-label={t("common.edit")}
                                 >
                                   {copiedField === "u-" + ex.id ? (
-                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
                                   ) : (
                                     <Copy className="h-3.5 w-3.5" />
                                   )}
@@ -873,7 +873,7 @@ export default function ExamManagement() {
                                   aria-label={t("common.edit")}
                                 >
                                   {copiedField === "pw-" + ex.id ? (
-                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                                    <CheckCircle className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
                                   ) : (
                                     <Copy className="h-3.5 w-3.5" />
                                   )}
@@ -955,10 +955,10 @@ export default function ExamManagement() {
                                 : 0;
                             const pctColor =
                               pct >= 80
-                                ? "text-emerald-600"
+                                ? "text-emerald-600 dark:text-emerald-400"
                                 : pct >= 60
-                                  ? "text-amber-600"
-                                  : "text-red-600";
+                                  ? "text-amber-600 dark:text-amber-400"
+                                  : "text-red-600 dark:text-red-400";
                             return (
                               <TableRow key={r.id} className={idx % 2 === 1 ? "bg-muted/10" : ""}>
                                 <TableCell style={isUrdu ? urdu : undefined} className="font-medium">
@@ -1149,7 +1149,7 @@ export default function ExamManagement() {
                         aria-label={t("common.edit")}
                       >
                         {copiedField === "cred-username" ? (
-                          <CheckCircle className="h-4 w-4 text-emerald-500" />
+                          <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
@@ -1180,7 +1180,7 @@ export default function ExamManagement() {
                         aria-label={t("common.edit")}
                       >
                         {copiedField === "cred-password" ? (
-                          <CheckCircle className="h-4 w-4 text-emerald-500" />
+                          <CheckCircle className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
@@ -1503,7 +1503,7 @@ export default function ExamManagement() {
             {/* ── Exam Title ── */}
             <div className="space-y-2">
               <Label htmlFor="exam-title" style={isUrdu ? urdu : undefined}>
-                {t("exams.examTitle")} <span className="text-red-500">*</span>
+                {t("exams.examTitle")} <span className="text-red-500 dark:text-red-400">*</span>
               </Label>
               <Input
                 id="exam-title"
@@ -1551,7 +1551,7 @@ export default function ExamManagement() {
             {/* ── Classes ── */}
             <div className="space-y-2">
               <Label style={isUrdu ? urdu : undefined}>
-                {t("exams.selectClasses")} <span className="text-red-500">*</span>
+                {t("exams.selectClasses")} <span className="text-red-500 dark:text-red-400">*</span>
               </Label>
               <div className="space-y-2 max-h-40 overflow-y-auto rounded-xl border p-3">
                 {classes.length === 0 ? (
@@ -1625,7 +1625,7 @@ export default function ExamManagement() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 text-red-500 hover:text-red-700 shrink-0 rounded-xl"
+                      className="h-9 w-9 text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 shrink-0 rounded-xl"
                       onClick={() => removeCategory(idx)}
                       aria-label={t("common.delete")}
                     >

@@ -216,7 +216,7 @@ function QuickControls() {
         title={darkMode ? t("settings.lightMode") || "Light Mode" : t("settings.darkMode")}
       >
         {darkMode ? (
-          <Sun className="h-4 w-4 text-amber-500" />
+          <Sun className="h-4 w-4 text-amber-500 dark:text-amber-400" />
         ) : (
           <Moon className="h-4 w-4" />
         )}
@@ -227,7 +227,7 @@ function QuickControls() {
           onClick={() => setLanguage("ur")}
           className={`flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
             language === "ur"
-              ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"
+              ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 dark:shadow-emerald-400/20"
               : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
           }`}
           style={isUrdu ? { fontFamily: "'Noto Naskh Arabic', serif" } : {}}
@@ -238,7 +238,7 @@ function QuickControls() {
           onClick={() => setLanguage("en")}
           className={`flex items-center justify-center h-7 px-2 rounded-md text-[11px] font-bold transition-all duration-200 ${
             language === "en"
-              ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30"
+              ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30 dark:shadow-emerald-400/20"
               : "bg-muted/40 text-muted-foreground/80 hover:bg-muted/70 hover:text-muted-foreground"
           }`}
         >
@@ -391,7 +391,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
                           variant="ghost"
                           className={`w-full justify-start gap-3 h-10 px-3 ${isUrdu ? 'text-right' : 'text-left'} rounded-xl transition-all duration-200 group ${
                             isActive && !isLocked
-                              ? "sidebar-active-item bg-emerald-500 text-white shadow-md shadow-emerald-500/20 hover:bg-emerald-500/90 hover:text-white"
+                              ? "sidebar-active-item bg-emerald-500 text-white shadow-md shadow-emerald-500/20 dark:shadow-emerald-400/15 hover:bg-emerald-500/90 hover:text-white"
                               : isLocked
                               ? "text-muted-foreground/70 hover:bg-amber-50/50 hover:text-muted-foreground/80 dark:hover:bg-amber-900/10"
                               : "text-foreground/70 hover:bg-emerald-50/60 hover:text-foreground/90 dark:hover:bg-emerald-900/10"
@@ -406,7 +406,7 @@ function SidebarContent({ onNavClick }: { onNavClick?: () => void }) {
                             {t(item.label)}
                           </span>
                           {isLocked && (
-                            <Lock className="h-3 w-3 shrink-0 text-amber-400/70 group-hover:text-amber-500 transition-colors" />
+                            <Lock className="h-3 w-3 shrink-0 text-amber-400/70 dark:text-amber-400 group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors" />
                           )}
                         </Button>
                       );

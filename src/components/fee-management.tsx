@@ -476,7 +476,7 @@ export default function FeeManagement() {
   return (
     <div className="space-y-6" dir={dir}>
       {/* ── Gradient Header ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-800 dark:via-emerald-700 dark:to-teal-700 p-6 shadow-lg shadow-emerald-500/20">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-800 dark:via-emerald-700 dark:to-teal-700 p-6 shadow-lg shadow-emerald-500/20 dark:shadow-emerald-400/15">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/20 -translate-y-8 translate-x-8" />
           <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-white/15 translate-y-6 -translate-x-6" />
@@ -510,7 +510,7 @@ export default function FeeManagement() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {/* Total Expected */}
         <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
-          <div className="h-1 bg-gradient-to-l from-blue-400 to-blue-300" />
+          <div className="h-1 bg-gradient-to-l from-blue-400 to-blue-300 dark:from-blue-600 dark:to-blue-500" />
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/20">
@@ -526,7 +526,7 @@ export default function FeeManagement() {
 
         {/* Total Collected */}
         <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
-          <div className="h-1 bg-gradient-to-l from-emerald-400 to-emerald-300" />
+          <div className="h-1 bg-gradient-to-l from-emerald-400 to-emerald-300 dark:from-emerald-600 dark:to-emerald-500" />
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-900/20">
@@ -542,7 +542,7 @@ export default function FeeManagement() {
 
         {/* Total Outstanding */}
         <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
-          <div className="h-1 bg-gradient-to-l from-red-400 to-red-300" />
+          <div className="h-1 bg-gradient-to-l from-red-400 to-red-300 dark:from-red-600 dark:to-red-500" />
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-900/20">
@@ -558,7 +558,7 @@ export default function FeeManagement() {
 
         {/* Collection Rate */}
         <Card className="rounded-2xl border-0 shadow-sm overflow-hidden">
-          <div className="h-1 bg-gradient-to-l from-amber-400 to-amber-300" />
+          <div className="h-1 bg-gradient-to-l from-amber-400 to-amber-300 dark:from-amber-600 dark:to-amber-500" />
           <CardContent className="p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-900/20">
@@ -871,7 +871,7 @@ export default function FeeManagement() {
             <Button
               onClick={handleGenerateFees}
               disabled={generateLoading}
-              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm shadow-emerald-500/20 gap-1.5"
+              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 dark:from-emerald-500 dark:to-emerald-400 dark:hover:from-emerald-600 dark:hover:to-emerald-500 text-white rounded-xl shadow-sm shadow-emerald-500/20 dark:shadow-emerald-400/15 gap-1.5"
               style={isUrdu ? urdu : undefined}
             >
               {generateLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
@@ -962,7 +962,7 @@ export default function FeeManagement() {
             <Button
               onClick={handleCollectPayment}
               disabled={collectLoading || !collectAmount || Number(collectAmount) <= 0}
-              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm shadow-emerald-500/20 gap-1.5"
+              className="bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 dark:from-emerald-500 dark:to-emerald-400 dark:hover:from-emerald-600 dark:hover:to-emerald-500 text-white rounded-xl shadow-sm shadow-emerald-500/20 dark:shadow-emerald-400/15 gap-1.5"
               style={isUrdu ? urdu : undefined}
             >
               {collectLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
@@ -1082,7 +1082,7 @@ export default function FeeManagement() {
                       setShowDetailDialog(false);
                       setTimeout(() => openCollectDialog(detailRecord), 100);
                     }}
-                    className="w-full bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white rounded-xl shadow-sm shadow-emerald-500/20 gap-2"
+                    className="w-full bg-gradient-to-l from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 dark:from-emerald-500 dark:to-emerald-400 dark:hover:from-emerald-600 dark:hover:to-emerald-500 text-white rounded-xl shadow-sm shadow-emerald-500/20 dark:shadow-emerald-400/15 gap-2"
                     style={isUrdu ? urdu : undefined}
                   >
                     <CreditCard className="h-4 w-4" />

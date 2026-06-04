@@ -950,10 +950,9 @@ export default function LoginPage() {
           {/* ══════ MAIN CARD ══════ */}
           <Card
             key={animKey}
-            className="shadow-2xl border-0 overflow-hidden rounded-2xl card-animate"
+            className="shadow-2xl border-0 overflow-hidden rounded-2xl card-animate bg-white dark:bg-gray-800"
             style={{
               boxShadow: "0 25px 60px -12px oklch(0 0 0 / 0.45), 0 0 0 1px oklch(1 0 0 / 0.06), 0 0 40px oklch(0.42 0.13 160 / 0.05)",
-              background: "oklch(1 0 0)",
             }}
           >
             {/* Top animated gradient bar */}
@@ -1362,7 +1361,7 @@ export default function LoginPage() {
                               <span className="w-full" style={{ borderTop: "1px solid oklch(0.92 0.01 160)" }} />
                             </div>
                             <div className="relative flex justify-center text-xs uppercase">
-                              <span className="bg-white px-3 text-muted-foreground/80" dir={dir} style={isUrdu ? urdu : undefined}>
+                              <span className="bg-white dark:bg-gray-800 px-3 text-muted-foreground/80" dir={dir} style={isUrdu ? urdu : undefined}>
                                 {t("common.or")}
                               </span>
                             </div>
@@ -1468,8 +1467,8 @@ export default function LoginPage() {
                                     setRegMadrasaName(e.target.value);
                                     if (regErrors.madrasaName) setRegErrors((p) => ({ ...p, madrasaName: "" }));
                                   }}
-                                  className="text-right rounded-xl h-10 text-sm input-glow"
-                                  style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                  className="text-right rounded-xl h-10 text-sm input-glow bg-white dark:bg-gray-700"
+                                  style={isUrdu ? urdu : undefined}
                                   placeholder={t("login.institutionName")}
                                 />
                                 {regErrors.madrasaName && (
@@ -1494,9 +1493,9 @@ export default function LoginPage() {
                                       setRegMadrasaUsername(e.target.value);
                                       if (regErrors.madrasaUsername) setRegErrors((p) => ({ ...p, madrasaUsername: "" }));
                                     }}
-                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow"
+                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow bg-white dark:bg-gray-700"
                                     dir="ltr"
-                                    style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                    style={isUrdu ? urdu : undefined}
                                     placeholder={t("login.institutionUsernameRules")}
                                   />
                                 </div>
@@ -1525,10 +1524,9 @@ export default function LoginPage() {
                                     setRegMadrasaPassword(e.target.value.replace(/\D/g, "").slice(0, 4));
                                     if (regErrors.madrasaPassword) setRegErrors((p) => ({ ...p, madrasaPassword: "" }));
                                   }}
-                                  className="text-center rounded-xl h-10 pr-11 pl-9 tracking-[0.3em] text-lg input-glow"
+                                  className="text-center rounded-xl h-10 pr-11 pl-9 tracking-[0.3em] text-lg input-glow bg-white dark:bg-gray-700"
                                   dir="ltr"
                                   placeholder="••••"
-                                  style={{ background: "oklch(1 0 0)" }}
                                 />
                                 <button
                                   type="button"
@@ -1580,8 +1578,8 @@ export default function LoginPage() {
                                     setRegName(e.target.value);
                                     if (regErrors.name) setRegErrors((p) => ({ ...p, name: "" }));
                                   }}
-                                  className="text-right rounded-xl h-10 text-sm input-glow"
-                                  style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                  className="text-right rounded-xl h-10 text-sm input-glow bg-white dark:bg-gray-700"
+                                  style={isUrdu ? urdu : undefined}
                                   placeholder={t("login.yourName")}
                                 />
                                 {regErrors.name && (
@@ -1607,10 +1605,9 @@ export default function LoginPage() {
                                       setRegPhone(e.target.value);
                                       if (regErrors.phone) setRegErrors((p) => ({ ...p, phone: "" }));
                                     }}
-                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow"
+                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow bg-white dark:bg-gray-700"
                                     dir="ltr"
                                     placeholder={t("common.phone")}
-                                    style={{ background: "oklch(1 0 0)" }}
                                   />
                                 </div>
                                 {regErrors.phone && (
@@ -1638,9 +1635,9 @@ export default function LoginPage() {
                                       setRegUsername(e.target.value);
                                       if (regErrors.username) setRegErrors((p) => ({ ...p, username: "" }));
                                     }}
-                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow"
+                                    className="text-right rounded-xl h-10 pr-11 text-sm input-glow bg-white dark:bg-gray-700"
                                     dir="ltr"
-                                    style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                    style={isUrdu ? urdu : undefined}
                                     placeholder={t("login.username")}
                                   />
                                 </div>
@@ -1670,8 +1667,8 @@ export default function LoginPage() {
                                       setRegPassword(e.target.value);
                                       if (regErrors.password) setRegErrors((p) => ({ ...p, password: "" }));
                                     }}
-                                    className="text-right rounded-xl h-10 pr-11 pl-9 text-sm input-glow"
-                                    style={isUrdu ? { ...urdu, background: "oklch(1 0 0)" } : { background: "oklch(1 0 0)" }}
+                                    className="text-right rounded-xl h-10 pr-11 pl-9 text-sm input-glow bg-white dark:bg-gray-700"
+                                    style={isUrdu ? urdu : undefined}
                                     placeholder={t("login.passwordMinLength")}
                                   />
                                   <button

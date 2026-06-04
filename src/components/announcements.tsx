@@ -410,7 +410,7 @@ export default function Announcements() {
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated" style={{background: "linear-gradient(145deg, oklch(0.98 0.015 175) 0%, oklch(0.955 0.03 175) 100%)"}}>
+        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated bg-teal-50/50 dark:bg-teal-900/20">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-100 dark:bg-teal-900/30">
               <Bell className="h-5 w-5 text-teal-600 dark:text-teal-400" />
@@ -421,7 +421,7 @@ export default function Announcements() {
             </div>
           </CardContent>
         </Card>
-        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated" style={{background: "linear-gradient(145deg, oklch(0.98 0.005 240) 0%, oklch(0.97 0.005 240) 100%)"}}>
+        <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated bg-gray-50/50 dark:bg-gray-800/30">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800/50">
               <BellOff className="h-5 w-5 text-gray-500 dark:text-gray-400" />
@@ -485,7 +485,7 @@ export default function Announcements() {
         <Card className="rounded-2xl border-0 shadow-sm">
           <CardContent className="py-16 text-center" style={isUrdu ? urdu : undefined}>
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-900/20 mx-auto mb-4">
-              <Megaphone className="h-8 w-8 text-amber-300 dark:text-amber-600" />
+              <Megaphone className="h-8 w-8 text-amber-600 dark:text-amber-400" />
             </div>
             <p className="text-muted-foreground font-medium">{t("announcements.noAnnouncements")}</p>
             <p className="text-sm text-muted-foreground/70 mt-1">
@@ -518,7 +518,7 @@ export default function Announcements() {
                 {/* Colored top border */}
                 <div className={`h-1 ${
                   isAnnActive
-                    ? "bg-gradient-to-l from-emerald-500 via-emerald-400 to-emerald-300"
+                    ? "bg-gradient-to-l from-emerald-500 via-emerald-400 to-emerald-300 dark:from-emerald-700 dark:via-emerald-600 dark:to-emerald-500"
                     : "bg-gradient-to-l from-gray-300 via-gray-200 to-gray-100 dark:from-gray-600 dark:via-gray-700 dark:to-gray-800"
                 }`} />
                 {/* Accent bar */}
@@ -602,7 +602,7 @@ export default function Announcements() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded-xl"
+                            className="h-8 w-8 text-muted-foreground hover:text-amber-600 hover:bg-amber-50 dark:hover:text-amber-400 dark:hover:bg-amber-900/20 rounded-xl"
                             onClick={() => handleDeactivate(ann.id)}
                             aria-label={t("announcements.deactivateLabel")}
                           >

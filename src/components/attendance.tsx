@@ -583,7 +583,7 @@ export default function Attendance() {
                       className={`flex items-center justify-center h-10 w-10 rounded-xl border-2 transition-all duration-200 ${
                         rec.status === "PRESENT"
                           ? "bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-200 dark:shadow-emerald-900/40 scale-105"
-                          : "bg-card border-gray-200 text-gray-400 hover:border-emerald-300 hover:text-emerald-500 hover:bg-emerald-50 dark:border-gray-700 dark:text-gray-500 dark:hover:border-emerald-600 dark:hover:text-emerald-400"
+                          : "bg-card border-gray-200 text-gray-400 hover:border-emerald-300 hover:text-emerald-500 hover:bg-emerald-50 dark:border-gray-700 dark:text-gray-500 dark:hover:border-emerald-600 dark:hover:text-emerald-400 dark:hover:bg-emerald-900/20"
                       }`}
                     >
                       <Check className="h-4 w-4" />
@@ -596,7 +596,7 @@ export default function Attendance() {
                       className={`flex items-center justify-center h-10 w-10 rounded-xl border-2 transition-all duration-200 ${
                         rec.status === "ABSENT"
                           ? "bg-red-500 border-red-500 text-white shadow-md shadow-red-200 dark:shadow-red-900/40 scale-105"
-                          : "bg-card border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 hover:bg-red-50 dark:border-gray-700 dark:text-gray-500 dark:hover:border-red-600 dark:hover:text-red-400"
+                          : "bg-card border-gray-200 text-gray-400 hover:border-red-300 hover:text-red-500 hover:bg-red-50 dark:border-gray-700 dark:text-gray-500 dark:hover:border-red-600 dark:hover:text-red-400 dark:hover:bg-red-900/20"
                       }`}
                     >
                       <X className="h-4 w-4" />
@@ -609,7 +609,7 @@ export default function Attendance() {
                       className={`flex items-center justify-center h-10 min-w-[42px] px-2 rounded-xl border-2 transition-all duration-200 ${
                         rec.status === "LEAVE"
                           ? "bg-amber-500 border-amber-500 text-white shadow-md shadow-amber-200 dark:shadow-amber-900/40 scale-105"
-                          : "bg-card border-gray-200 text-gray-400 hover:border-amber-300 hover:text-amber-500 hover:bg-amber-50 dark:border-gray-700 dark:text-gray-500 dark:hover:border-amber-600 dark:hover:text-amber-400"
+                          : "bg-card border-gray-200 text-gray-400 hover:border-amber-300 hover:text-amber-500 hover:bg-amber-50 dark:border-gray-700 dark:text-gray-500 dark:hover:border-amber-600 dark:hover:text-amber-400 dark:hover:bg-amber-900/20"
                       }`}
                       style={isUrdu ? urdu : undefined}
                     >

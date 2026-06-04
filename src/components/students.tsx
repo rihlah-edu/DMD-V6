@@ -1169,7 +1169,7 @@ export default function StudentManagement() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 rounded-lg text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-900/20"
+                              className="h-8 w-8 rounded-lg text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20"
                               onClick={() => {
                                 setDeleteStudentId(s.id);
                                 setDeleteStudentName(s.name);
@@ -1184,7 +1184,7 @@ export default function StudentManagement() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                              className="h-8 w-8 rounded-lg text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
                               onClick={() => {
                                 setDeleteStudentId(s.id);
                                 setDeleteStudentName(s.name);
@@ -1335,7 +1335,7 @@ export default function StudentManagement() {
         <AlertDialogContent dir={dir} className="rounded-2xl max-w-lg">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2" style={isUrdu ? urdu : undefined}>
-              <Archive className="h-5 w-5 text-amber-600" />
+              <Archive className="h-5 w-5 text-amber-600 dark:text-amber-400" />
               {t("lifecycle.deactivateStudent")}
             </AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -1354,7 +1354,7 @@ export default function StudentManagement() {
                   </ul>
                 </div>
                 <div className="flex items-start gap-2 rounded-lg bg-red-50 dark:bg-red-900/10 p-2.5 border border-red-200/60 dark:border-red-800/40">
-                  <AlertTriangle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
                   <p className="text-xs font-medium text-red-700 dark:text-red-400">{t("lifecycle.deactivateWarning")}</p>
                 </div>
               </div>
@@ -1389,7 +1389,7 @@ export default function StudentManagement() {
             <AlertDialogDescription asChild>
               <div className="space-y-3 pt-1" style={isUrdu ? urdu : undefined}>
                 <div className="flex items-start gap-2 rounded-lg bg-red-50 dark:bg-red-900/10 p-2.5 border border-red-200/60 dark:border-red-800/40">
-                  <AlertTriangle className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
                   <p className="text-sm font-semibold text-red-700 dark:text-red-400">{t("lifecycle.permanentDeleteWarning")}</p>
                 </div>
                 <div className="rounded-xl bg-muted/30 p-3 border border-border/50">
@@ -1443,7 +1443,7 @@ export default function StudentManagement() {
               <div className="space-y-3 pt-1" style={isUrdu ? urdu : undefined}>
                 <p className="text-sm">{t("lifecycle.reactivateConfirm")}</p>
                 <div className="flex items-start gap-2 rounded-lg bg-amber-50 dark:bg-amber-900/10 p-2.5 border border-amber-200/60 dark:border-amber-800/40">
-                  <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                  <AlertTriangle className="h-4 w-4 text-amber-500 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                   <p className="text-xs font-medium text-amber-700 dark:text-amber-400">{t("lifecycle.reactivateNote")}</p>
                 </div>
               </div>
@@ -1623,7 +1623,7 @@ export default function StudentManagement() {
                 {!studentDetail.isActive && studentDetail.summary && (
                   <>
                     <section>
-                      <h3 className="text-xs font-bold text-amber-600/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
+                      <h3 className="text-xs font-bold text-amber-600/80 dark:text-amber-400/80 uppercase tracking-wider mb-3 flex items-center gap-2" style={isUrdu ? urdu : undefined}>
                         <FileText className="h-3.5 w-3.5" />
                         {t("lifecycle.archiveSummary")}
                       </h3>
@@ -1787,7 +1787,7 @@ export default function StudentManagement() {
                         <div key={ch.id} className={`flex items-start gap-3 py-2 relative ${isUrdu ? "" : "flex-row"}`}>
                           <div className={`h-4 w-4 rounded-full border-2 flex-shrink-0 mt-0.5 z-10 ${
                             !ch.toDate
-                              ? "bg-emerald-500 border-emerald-300 dark:border-emerald-700"
+                              ? "bg-emerald-500 dark:bg-emerald-600 border-emerald-300 dark:border-emerald-700"
                               : "bg-muted border-muted-foreground/20"
                           }`} />
                           <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 rounded-lg bg-muted/30 px-3 py-2">
@@ -1903,7 +1903,7 @@ export default function StudentManagement() {
           ) : detailError ? (
             <div className="p-8 flex flex-col items-center justify-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 dark:bg-red-900/20">
-                <GraduationCap className="h-6 w-6 text-red-400" />
+                <GraduationCap className="h-6 w-6 text-red-400 dark:text-red-500" />
               </div>
               <p className="text-sm text-muted-foreground" style={isUrdu ? urdu : undefined}>
                 {t("students.detailLoadError")}

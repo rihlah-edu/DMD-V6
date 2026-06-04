@@ -555,7 +555,7 @@ export default function BackupRestoreUI({
           {/* Backup preview */}
           {preview && (
             <Card className="rounded-xl border-0 shadow-sm overflow-hidden">
-              <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-teal-400 to-emerald-500" />
+              <div className="h-1.5 bg-gradient-to-l from-emerald-500 via-teal-400 to-emerald-500 dark:from-emerald-700 dark:via-teal-600 dark:to-emerald-700" />
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <FileJson className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />

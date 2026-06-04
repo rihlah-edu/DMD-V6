@@ -256,7 +256,7 @@ export default function StudentProgress({
 
   const getParahBg = (status: ParahStatus) => {
     if (status === "completed") return "bg-emerald-500 text-white";
-    if (status === "inProgress") return "bg-amber-400 text-amber-900";
+    if (status === "inProgress") return "bg-amber-500 text-amber-900 dark:bg-amber-600 dark:text-amber-100";
     return "bg-muted/60 text-muted-foreground/80";
   };
 
@@ -412,13 +412,13 @@ export default function StudentProgress({
             {/* Attendance Streak */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Flame className={`h-4 w-4 ${attendanceStreak >= 7 ? "text-orange-500" : attendanceStreak >= 3 ? "text-amber-500" : "text-muted-foreground/70"}`} />
+                <Flame className={`h-4 w-4 ${attendanceStreak >= 7 ? "text-orange-500 dark:text-orange-400" : attendanceStreak >= 3 ? "text-amber-500 dark:text-amber-400" : "text-muted-foreground/70"}`} />
                 <span className="text-xs font-semibold text-foreground/80" style={isUrdu ? urdu : undefined}>
                   {t("students.attendanceStreak")}
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <span className={`text-lg font-bold ${attendanceStreak >= 7 ? "text-orange-500" : attendanceStreak >= 3 ? "text-amber-500" : "text-muted-foreground/80"}`} dir="ltr">
+                <span className={`text-lg font-bold ${attendanceStreak >= 7 ? "text-orange-500 dark:text-orange-400" : attendanceStreak >= 3 ? "text-amber-500 dark:text-amber-400" : "text-muted-foreground/80"}`} dir="ltr">
                   {attendanceStreak}
                 </span>
                 <span className="text-[10px] text-muted-foreground/80" style={isUrdu ? urdu : undefined}>

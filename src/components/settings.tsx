@@ -131,7 +131,7 @@ function SectionCard({
 }) {
   const barClass =
     accent === "amber"
-      ? "bg-gradient-to-l from-amber-400 via-amber-300 to-amber-200"
+      ? "bg-gradient-to-l from-amber-400 via-amber-300 to-amber-200 dark:from-amber-600 dark:via-amber-500 dark:to-amber-400"
       : accent === "light"
       ? "bg-gradient-to-l from-primary/40 via-primary/25 to-primary/10"
       : "bg-gradient-to-l from-primary via-primary/70 to-primary/40";

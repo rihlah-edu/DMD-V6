@@ -1363,7 +1363,7 @@ export default function Results() {
             <CardHeader className="pb-3">
               <CardTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
-                  <Trophy className="h-4 w-4 text-amber-500" />
+                  <Trophy className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                 </div>
                 {t("results.title")}
               </CardTitle>

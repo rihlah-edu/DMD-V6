@@ -443,7 +443,7 @@ function EmptyState({ icon, message }: { icon: React.ReactNode; message: string 
 }
 
 // ─── Circular Mini Progress ──────────────────────────────────
-function MiniProgress({ value, size = 56, strokeWidth = 6, colorClass = "text-emerald-500" }: {
+function MiniProgress({ value, size = 56, strokeWidth = 6, colorClass = "text-emerald-500 dark:text-emerald-400" }: {
   value: number;
   size?: number;
   strokeWidth?: number;
@@ -1029,7 +1029,7 @@ export default function ParentPortal() {
           <div className="h-1.5 bg-gradient-to-l from-gray-300 via-gray-200 to-gray-300 dark:from-gray-600 dark:via-gray-500 dark:to-gray-600" />
           <CardContent className="py-14 text-center" style={isUrdu ? urdu : undefined}>
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-bl from-gray-100 to-gray-50 dark:from-gray-800 dark:to-gray-900 shadow-inner">
-              <Lock className="h-10 w-10 text-gray-400 dark:text-gray-600" />
+              <Lock className="h-10 w-10 text-gray-400 dark:text-gray-500" />
             </div>
             <div className="flex items-center justify-center gap-2 mb-2">
               <Crown className="h-5 w-5 text-amber-500 dark:text-amber-400" />
@@ -1240,7 +1240,7 @@ export default function ParentPortal() {
                       </p>
                     </div>
                     <div className="shrink-0">
-                      <MiniProgress value={monthlyStats.attendancePct} colorClass="text-emerald-500" />
+                      <MiniProgress value={monthlyStats.attendancePct} colorClass="text-emerald-500 dark:text-emerald-400" />
                     </div>
                   </div>
 
@@ -1253,7 +1253,7 @@ export default function ParentPortal() {
                       </p>
                     </div>
                     <div className="shrink-0">
-                      <MiniProgress value={Math.min(100, Math.round(Number(monthlyStats.avgDailyAyat) * 10))} colorClass="text-blue-500" />
+                      <MiniProgress value={Math.min(100, Math.round(Number(monthlyStats.avgDailyAyat) * 10))} colorClass="text-blue-500 dark:text-blue-400" />
                     </div>
                   </div>
 
@@ -1266,7 +1266,7 @@ export default function ParentPortal() {
                       </p>
                     </div>
                     <div className="shrink-0">
-                      <MiniProgress value={monthlyStats.completionRatio} colorClass="text-purple-500" />
+                      <MiniProgress value={monthlyStats.completionRatio} colorClass="text-purple-500 dark:text-purple-400" />
                     </div>
                   </div>
                 </div>
@@ -1588,7 +1588,7 @@ export default function ParentPortal() {
                   </div>
                 ) : (
                   <EmptyState
-                    icon={<Award className="h-7 w-7 text-amber-400/50" />}
+                    icon={<Award className="h-7 w-7 text-amber-400/50 dark:text-amber-400/40" />}
                     message={t("parentPortal.noExamResults")}
                   />
                 )}
@@ -1626,7 +1626,7 @@ export default function ParentPortal() {
                   </div>
                 ) : feeRecords.length === 0 ? (
                   <EmptyState
-                    icon={<Wallet className="h-7 w-7 text-emerald-400/50" />}
+                    icon={<Wallet className="h-7 w-7 text-emerald-400/50 dark:text-emerald-400/40" />}
                     message={t("parentPortal.noFeeRecords")}
                   />
                 ) : (
@@ -1661,18 +1661,18 @@ export default function ParentPortal() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-black/10">
+                          <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-gray-800/50">
                             <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.payableAmount")}</p>
                             <p className="font-bold text-sm" dir="ltr">Rs {currentMonthFee.payableAmount.toLocaleString()}/-</p>
                           </div>
-                          <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-black/10">
+                          <div className="text-center p-2 rounded-lg bg-white/50 dark:bg-gray-800/50">
                             <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.paidAmount")}</p>
                             <p className="font-bold text-sm text-emerald-600 dark:text-emerald-400" dir="ltr">Rs {currentMonthFee.paidAmount.toLocaleString()}/-</p>
                           </div>
                         </div>
 
                         {currentMonthFee.status !== "PAID" && (
-                          <div className="mt-3 text-center p-2.5 rounded-lg bg-white/70 dark:bg-black/20">
+                          <div className="mt-3 text-center p-2.5 rounded-lg bg-white/70 dark:bg-gray-800/70">
                             <p className="text-[10px] text-muted-foreground" style={isUrdu ? urdu : undefined}>{t("parentPortal.remainingAmount")}</p>
                             <p className="font-bold text-base text-red-600 dark:text-red-400" dir="ltr">Rs {(currentMonthFee.payableAmount - currentMonthFee.paidAmount).toLocaleString()}/-</p>
                           </div>
@@ -1728,11 +1728,11 @@ export default function ParentPortal() {
                               <div className="flex items-center gap-2">
                                 <span className="font-medium" style={isUrdu ? urdu : undefined}>{monthLabel} {record.year}</span>
                                 {record.status === "PAID" ? (
-                                  <CheckCircle className="h-3 w-3 text-emerald-500" />
+                                  <CheckCircle className="h-3 w-3 text-emerald-500 dark:text-emerald-400" />
                                 ) : record.status === "PARTIAL" ? (
-                                  <Clock className="h-3 w-3 text-amber-500" />
+                                  <Clock className="h-3 w-3 text-amber-500 dark:text-amber-400" />
                                 ) : (
-                                  <AlertCircle className="h-3 w-3 text-red-500" />
+                                  <AlertCircle className="h-3 w-3 text-red-500 dark:text-red-400" />
                                 )}
                               </div>
                               <div className="text-left" dir="ltr">
@@ -1818,16 +1818,16 @@ export default function ParentPortal() {
                               {ann.content}
                             </p>
                             <div className="flex items-center gap-2 mt-1.5">
-                              <span className="text-[10px] text-amber-600/60 dark:text-amber-500/60" style={isUrdu ? urdu : undefined}>
+                              <span className="text-[10px] text-amber-600/60 dark:text-amber-400/60" style={isUrdu ? urdu : undefined}>
                                 <Calendar className="h-2.5 w-2.5 inline-block ml-0.5" />
                                 {new Date(ann.createdAt).toLocaleDateString("ur-PK", { year: "numeric", month: "long", day: "numeric" })}
                               </span>
                               {ann.expiryDate ? (
-                                <span className="text-[10px] text-amber-600/60 dark:text-amber-500/60" style={isUrdu ? urdu : undefined}>
+                                <span className="text-[10px] text-amber-600/60 dark:text-amber-400/60" style={isUrdu ? urdu : undefined}>
                                   تا {new Date(ann.expiryDate).toLocaleDateString("ur-PK", { month: "long", day: "numeric" })}
                                 </span>
                               ) : (
-                                <span className="text-[10px] text-amber-600/60 dark:text-amber-500/60" dir="ltr">
+                                <span className="text-[10px] text-amber-600/60 dark:text-amber-400/60" dir="ltr">
                                   {getAnnouncementExpiryLabel(ann, t)}
                                 </span>
                               )}
@@ -1938,7 +1938,7 @@ export default function ParentPortal() {
                               )}
                               {isRead && (
                                 <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground" style={isUrdu ? urdu : undefined}>
-                                  <CheckCheck className="h-3.5 w-3.5 text-emerald-500" />
+                                  <CheckCheck className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
                                   <span>{t("parentPortal.alreadyRead")}</span>
                                   {entry.noteSeenAt && (
                                     <span className="text-[10px] text-muted-foreground/80" dir="ltr">

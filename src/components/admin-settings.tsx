@@ -589,7 +589,7 @@ export default function AdminSettings() {
           Admin Username Change
       ═══════════════════════════════════════════════════════ */}
       <Card className="rounded-2xl border-0 shadow-sm">
-        <div className="h-1 bg-gradient-to-l from-violet-400 via-violet-300 to-violet-200" />
+        <div className="h-1 bg-gradient-to-l from-violet-400 via-violet-300 to-violet-200 dark:from-violet-600 dark:via-violet-500 dark:to-violet-400" />
         <CardHeader className="pb-3 bg-violet-50/30 dark:bg-violet-900/10">
           <CardTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2 text-base">
             <UserCog className="h-5 w-5 text-violet-600 dark:text-violet-400" />
@@ -683,7 +683,7 @@ export default function AdminSettings() {
           Institution Search by Phone
       ═══════════════════════════════════════════════════════ */}
       <Card className="rounded-2xl border-0 shadow-sm">
-        <div className="h-1 bg-gradient-to-l from-emerald-400 via-emerald-300 to-emerald-200" />
+        <div className="h-1 bg-gradient-to-l from-emerald-400 via-emerald-300 to-emerald-200 dark:from-emerald-600 dark:via-emerald-500 dark:to-emerald-400" />
         <CardHeader className="pb-3 bg-emerald-50/50 dark:bg-emerald-900/10">
           <CardTitle style={isUrdu ? urdu : undefined} className="flex items-center gap-2 text-base">
             <Phone className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -840,7 +840,7 @@ export default function AdminSettings() {
       ═══════════════════════════════════════════════════════ */}
       {resetTarget && (
         <Card className="overflow-hidden border-2 border-emerald-200 dark:border-emerald-800 shadow-lg">
-          <div className="h-1 bg-gradient-to-l from-emerald-400 via-emerald-300 to-emerald-200" />
+          <div className="h-1 bg-gradient-to-l from-emerald-400 via-emerald-300 to-emerald-200 dark:from-emerald-600 dark:via-emerald-500 dark:to-emerald-400" />
           <CardContent className="pt-5 pb-5 space-y-4">
             <div className="flex items-center gap-2">
               <KeyRound className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
@@ -915,7 +915,7 @@ export default function AdminSettings() {
       ═══════════════════════════════════════════════════════ */}
       {nazimResetTarget && (
         <Card className="overflow-hidden border-2 border-blue-200 dark:border-blue-800 shadow-lg">
-          <div className="h-1 bg-gradient-to-l from-blue-400 via-blue-300 to-blue-200" />
+          <div className="h-1 bg-gradient-to-l from-blue-400 via-blue-300 to-blue-200 dark:from-blue-600 dark:via-blue-500 dark:to-blue-400" />
           <CardContent className="pt-5 pb-5 space-y-4">
             <div className="flex items-center gap-2">
               <Lock className="h-5 w-5 text-blue-600 dark:text-blue-400" />

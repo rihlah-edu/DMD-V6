@@ -546,7 +546,7 @@ export default function TeachersManagement() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-6 px-2 text-xs gap-1 rounded-lg text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                        className="h-6 px-2 text-xs gap-1 rounded-lg text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
                         onClick={() => openAssignDialog(teacher.id)}
                         style={isUrdu ? urdu : undefined}
                       >

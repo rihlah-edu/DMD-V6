@@ -115,9 +115,9 @@ function QualityToggle({
 }) {
   const { t, isUrdu } = useTranslation();
   const options = [
-    { key: "AALA", label: t("diary.aala"), activeClass: "bg-emerald-500 text-white shadow-md shadow-emerald-500/30 scale-105", inactiveClass: "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800" },
-    { key: "BEHTER", label: t("diary.behtar"), activeClass: "bg-amber-500 text-white shadow-md shadow-amber-500/30 scale-105", inactiveClass: "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800" },
-    { key: "KAMZOR", label: t("diary.kamzor"), activeClass: "bg-red-500 text-white shadow-md shadow-red-500/30 scale-105", inactiveClass: "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800" },
+    { key: "AALA", label: t("diary.aala"), activeClass: "bg-emerald-500 text-white shadow-md shadow-emerald-500/30 scale-105", inactiveClass: "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800 dark:hover:bg-emerald-800/30" },
+    { key: "BEHTER", label: t("diary.behtar"), activeClass: "bg-amber-500 text-white shadow-md shadow-amber-500/30 scale-105", inactiveClass: "bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800 dark:hover:bg-amber-800/30" },
+    { key: "KAMZOR", label: t("diary.kamzor"), activeClass: "bg-red-500 text-white shadow-md shadow-red-500/30 scale-105", inactiveClass: "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-800/30" },
   ];
   return (
     <div className="flex gap-2" style={isUrdu ? urdu : undefined}>
@@ -822,7 +822,7 @@ export default function DailyDiary() {
                       className={`flex-1 py-3 rounded-xl text-base font-bold transition-all duration-200 ${
                         selectedEntry.sabaqDelivered
                           ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 scale-[1.02]"
-                          : "bg-emerald-50 text-emerald-700 border-2 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800"
+                          : "bg-emerald-50 text-emerald-700 border-2 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800 dark:hover:bg-emerald-800/30"
                       }`}
                     >
                       <div className="flex items-center justify-center gap-2">
@@ -839,7 +839,7 @@ export default function DailyDiary() {
                       className={`flex-1 py-3 rounded-xl text-base font-bold transition-all duration-200 ${
                         !selectedEntry.sabaqDelivered
                           ? "bg-gray-500 text-white shadow-lg shadow-gray-500/30 scale-[1.02]"
-                          : "bg-gray-50 text-gray-500 border-2 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
+                          : "bg-gray-50 text-gray-500 border-2 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700"
                       }`}
                     >
                       <div className="flex items-center justify-center gap-2">
@@ -932,7 +932,7 @@ export default function DailyDiary() {
                           className={`flex-1 py-3 rounded-xl text-base font-bold transition-all duration-200 ${
                             selectedEntry.sabqiDelivered
                               ? "bg-blue-500 text-white shadow-lg shadow-blue-500/30 scale-[1.02]"
-                              : "bg-blue-50 text-blue-700 border-2 border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800"
+                              : "bg-blue-50 text-blue-700 border-2 border-blue-200 hover:bg-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-800/30"
                           }`}
                         >
                           <div className="flex items-center justify-center gap-2">
@@ -946,7 +946,7 @@ export default function DailyDiary() {
                           className={`flex-1 py-3 rounded-xl text-base font-bold transition-all duration-200 ${
                             !selectedEntry.sabqiDelivered
                               ? "bg-gray-500 text-white shadow-lg shadow-gray-500/30 scale-[1.02]"
-                              : "bg-gray-50 text-gray-500 border-2 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
+                              : "bg-gray-50 text-gray-500 border-2 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700"
                           }`}
                         >
                           <div className="flex items-center justify-center gap-2">
@@ -986,7 +986,7 @@ export default function DailyDiary() {
                           className={`flex-1 py-3 rounded-xl text-base font-bold transition-all duration-200 ${
                             selectedEntry.manzilDelivered
                               ? "bg-purple-500 text-white shadow-lg shadow-purple-500/30 scale-[1.02]"
-                              : "bg-purple-50 text-purple-700 border-2 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800"
+                              : "bg-purple-50 text-purple-700 border-2 border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800 dark:hover:bg-purple-800/30"
                           }`}
                         >
                           <div className="flex items-center justify-center gap-2">
@@ -1000,7 +1000,7 @@ export default function DailyDiary() {
                           className={`flex-1 py-3 rounded-xl text-base font-bold transition-all duration-200 ${
                             !selectedEntry.manzilDelivered
                               ? "bg-gray-500 text-white shadow-lg shadow-gray-500/30 scale-[1.02]"
-                              : "bg-gray-50 text-gray-500 border-2 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
+                              : "bg-gray-50 text-gray-500 border-2 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700 dark:hover:bg-gray-700"
                           }`}
                         >
                           <div className="flex items-center justify-center gap-2">
@@ -1014,7 +1014,7 @@ export default function DailyDiary() {
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold text-purple-600 dark:text-purple-400" style={isUrdu ? urdu : undefined}>{t("diary.parah")}</span>
                             <button type="button" onClick={() => addManzil(selectedEntry.studentId)}
-                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800 transition-all"
+                              className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 dark:bg-purple-900/20 dark:text-purple-400 dark:border-purple-800 dark:hover:bg-purple-800/30 transition-all"
                               style={isUrdu ? urdu : undefined}>
                               <Plus className="h-3 w-3" />{t("diary.addManzil")}
                             </button>
@@ -1089,7 +1089,7 @@ export default function DailyDiary() {
           {/* ── Save Button ── */}
           <div className="sticky bottom-4 z-10 flex justify-center">
             <Button
-              className="gap-2.5 bg-gradient-to-l from-emerald-600 via-emerald-500 to-emerald-400 hover:from-emerald-700 hover:via-emerald-600 hover:to-emerald-500 text-white rounded-2xl shadow-lg shadow-emerald-500/30 h-13 px-8 text-base font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-emerald-500/40 hover:scale-[1.02]"
+              className="gap-2.5 bg-gradient-to-l from-emerald-600 via-emerald-500 to-emerald-400 hover:from-emerald-700 hover:via-emerald-600 hover:to-emerald-500 dark:from-emerald-500 dark:via-emerald-400 dark:to-emerald-300 dark:hover:from-emerald-600 dark:hover:via-emerald-500 dark:hover:to-emerald-400 text-white rounded-2xl shadow-lg shadow-emerald-500/30 dark:shadow-emerald-400/20 h-13 px-8 text-base font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-emerald-500/40 hover:scale-[1.02]"
               style={isUrdu ? urdu : undefined}
               onClick={() => setShowSaveConfirm(true)}
               disabled={saving}

@@ -502,9 +502,9 @@ export default function AdminPanel() {
                 <CardContent className="p-0">
                   {/* Top accent bar */}
                   <div className={`h-1 ${
-                    isPending ? "bg-gradient-to-l from-amber-400 via-amber-300 to-amber-200" :
-                    isBlocked ? "bg-gradient-to-l from-red-400 via-red-300 to-red-200" :
-                    isPremiumActive ? "bg-gradient-to-l from-amber-500 via-amber-400 to-amber-300" :
+                    isPending ? "bg-gradient-to-l from-amber-400 via-amber-300 to-amber-200 dark:from-amber-600 dark:via-amber-500 dark:to-amber-400" :
+                    isBlocked ? "bg-gradient-to-l from-red-400 via-red-300 to-red-200 dark:from-red-600 dark:via-red-500 dark:to-red-400" :
+                    isPremiumActive ? "bg-gradient-to-l from-amber-500 via-amber-400 to-amber-300 dark:from-amber-700 dark:via-amber-600 dark:to-amber-500" :
                     "bg-gradient-to-l from-gray-300 via-gray-200 to-gray-300 dark:from-gray-600 dark:via-gray-500 dark:to-gray-600"
                   }`} />
 

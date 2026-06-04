@@ -290,19 +290,19 @@ function AttendanceProgressBar({
       <div className="flex h-2.5 w-full rounded-full bg-muted/50 overflow-hidden">
         {presentPct > 0 && (
           <div
-            className="h-full bg-gradient-to-l from-emerald-500 to-emerald-400 transition-all duration-700 ease-out"
+            className="h-full bg-gradient-to-l from-emerald-500 to-emerald-400 dark:from-emerald-600 dark:to-emerald-500 transition-all duration-700 ease-out"
             style={{ width: `${presentPct}%` }}
           />
         )}
         {leavePct > 0 && (
           <div
-            className="h-full bg-gradient-to-l from-amber-400 to-amber-300 transition-all duration-700 ease-out"
+            className="h-full bg-gradient-to-l from-amber-400 to-amber-300 dark:from-amber-600 dark:to-amber-500 transition-all duration-700 ease-out"
             style={{ width: `${leavePct}%` }}
           />
         )}
         {absentPct > 0 && (
           <div
-            className="h-full bg-gradient-to-l from-red-400 to-red-300 transition-all duration-700 ease-out"
+            className="h-full bg-gradient-to-l from-red-400 to-red-300 dark:from-red-600 dark:to-red-500 transition-all duration-700 ease-out"
             style={{ width: `${absentPct}%` }}
           />
         )}
@@ -833,7 +833,7 @@ function NazimDashboard({
               >
                 <Button
                   size="sm"
-                  className="gap-1.5 bg-white/90 hover:bg-white text-amber-700 h-10 rounded-xl font-semibold shadow-lg shadow-amber-900/20 transition-all hover:shadow-xl hover:-translate-y-0.5"
+                  className="gap-1.5 bg-white/90 hover:bg-white dark:bg-gray-800/90 dark:hover:bg-gray-700 text-amber-700 dark:text-amber-400 h-10 rounded-xl font-semibold shadow-lg shadow-amber-900/20 transition-all hover:shadow-xl hover:-translate-y-0.5"
                   style={isUrdu ? urdu : undefined}
                 >
                   <MessageCircle className="h-4 w-4" />
@@ -1748,7 +1748,7 @@ function UstadDashboard({
                       </div>
                       <div className="h-2.5 w-full rounded-full bg-muted/50 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-emerald-400 transition-all duration-700 ease-out"
+                          className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-emerald-400 dark:from-emerald-600 dark:to-emerald-500 transition-all duration-700 ease-out"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>

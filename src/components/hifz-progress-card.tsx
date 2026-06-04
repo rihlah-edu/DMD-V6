@@ -228,7 +228,7 @@ export function HifzProgressDetail({
   // Progress bar color helper
   const getParaBg = (status: ParaInfo["status"]) => {
     if (status === "completed") return "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30";
-    if (status === "inProgress") return "bg-amber-400 text-amber-900 shadow-sm shadow-amber-400/20";
+    if (status === "inProgress") return "bg-amber-500 text-amber-900 dark:bg-amber-600 dark:text-amber-100 shadow-sm shadow-amber-400/20 dark:shadow-amber-500/15";
     return "bg-muted/50 text-muted-foreground/70";
   };
 
@@ -263,7 +263,7 @@ export function HifzProgressDetail({
               <h2 className="text-lg font-bold" style={isUrdu ? urdu : undefined}>
                 {t("progress.hifzProgress")}
               </h2>
-              <p className="text-xs text-emerald-100" style={isUrdu ? urdu : undefined}>
+              <p className="text-xs text-emerald-100 dark:text-emerald-200" style={isUrdu ? urdu : undefined}>
                 {data.studentName}
               </p>
             </div>
@@ -272,7 +272,7 @@ export function HifzProgressDetail({
           {/* Overall Progress Bar */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-emerald-100" style={isUrdu ? urdu : undefined}>
+              <span className="text-sm font-medium text-emerald-100 dark:text-emerald-200" style={isUrdu ? urdu : undefined}>
                 {t("progress.overallQuranProgress")}
               </span>
               <span className="text-sm font-bold" dir="ltr">
