@@ -398,7 +398,7 @@ export default function Announcements() {
       </div>
 
       {/* ── Quick Stats Row ── */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="rounded-2xl border-0 shadow-sm stat-card-decorated stat-card-emerald">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">

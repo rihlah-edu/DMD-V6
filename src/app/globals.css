@@ -172,8 +172,8 @@
    URDU TEXT STYLES — Dynamic font via CSS variables
    ═══════════════════════════════════════════════════════════════ */
 :root {
-  --urdu-font-family: 'Noto Naskh Arabic', serif;
-  --english-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --urdu-font-family: var(--font-noto-naskh-arabic), 'Noto Naskh Arabic', serif;
+  --english-font-family: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --urdu-font-size: 1.1875rem;
   --urdu-line-height: 1.9;
   --english-font-size: 1rem;

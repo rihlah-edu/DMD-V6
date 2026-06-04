@@ -207,7 +207,7 @@ export default function StudentProgress({
       <section className="space-y-4">
         <Skeleton className="h-3 w-24 rounded" />
         <Skeleton className="h-10 w-full rounded-xl" />
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <Skeleton className="h-24 rounded-xl" />
           <Skeleton className="h-24 rounded-xl" />
         </div>

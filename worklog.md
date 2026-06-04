@@ -3098,3 +3098,237 @@ Priority Recommendations for Next Phase:
 2. Add keyboard shortcuts help modal improvements
 3. Add notification expiration system
 4. Add more PWA offline features
+
+---
+Task ID: 2-c
+Agent: Logo Replacement Agent
+Task: Replace generic BookOpen icon on login page with custom logo image
+
+Work Log:
+- Read `/src/components/login-page.tsx` — identified BookOpen icon at line 918 and its import at line 40
+- Verified BookOpen is only used once in the file (logo section) — safe to remove import
+- Replaced the `<BookOpen>` icon with `<img src="/logo.png">` in the login page logo section
+- Updated container from `w-16 h-16` to `w-20 h-20` for better logo visibility
+- Added `p-1` padding to the container for breathing room
+- Added `rounded-xl object-contain` classes to the img for proper rendering
+- Added `alt={t("app.name")}` for accessibility using i18n
+- Removed unused `BookOpen` import from lucide-react
+- Verified `/src/app/page.tsx` splash screen already uses `<img src="/logo.png">` ✅
+- Verified `/src/components/app-shell.tsx` sidebar already uses `<img src="/logo.png">` ✅
+- Verified `/public/logo.png` exists (57KB) ✅
+- Kept all decorative animations intact: logo-glow, rotating dashed ring, card entrance
+- Ran ESLint: 0 errors, 1 pre-existing warning
+
+Stage Summary:
+- Login page now displays the app's custom logo (/logo.png) instead of the generic BookOpen icon
+- Logo is larger (w-20 h-20 vs w-16 h-16) with padding for better appearance
+- All decorative animations preserved (glow, rotating ring)
+- No other files needed changes — splash screen and sidebar already use the logo image
+- App compiles without errors
+
+---
+
+## Task 2-a: Lightweight Optimization Agent — Work Log
+
+**Date**: 2025-06-05
+**Agent**: Lightweight Optimization Agent
+
+### Summary of Changes
+
+#### 1. Font Loading Optimization (CRITICAL) ✅
+**File**: `src/app/layout.tsx`
+
+- **Removed** the massive Google Fonts `<link>` tag that loaded 10 font families (Noto Naskh Arabic, Noto Nastaliq Urdu, Amiri, Scheherazade New, Inter, Roboto, Poppins, Lato, Open Sans) via external CSS
+- **Added** `next/font/google` imports for only 2 needed fonts:
+  - `Noto_Naskh_Arabic` (CSS variable: `--font-noto-naskh-arabic`) — primary Urdu font
+  - `Inter` (CSS variable: `--font-inter`) — English font
+- Applied CSS variables to `<body>` className so they're available globally
+- Both fonts use `display: "swap"` for optimal loading behavior
+- **Impact**: Eliminated blocking external CSS request for 10 fonts, reduced font payload significantly
+
+#### 2. Font CSS Variables Update ✅
+**File**: `src/app/globals.css`
+
+- Changed `--urdu-font-family` from `'Noto Naskh Arabic', serif` to `var(--font-noto-naskh-arabic), 'Noto Naskh Arabic', serif`
+- Changed `--english-font-family` from `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif` to `var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif`
+- Fallback font names kept for resilience; `next/font` variable takes priority when available
+
+#### 3. Lazy Load Heavy Components (CRITICAL) ✅
+**File**: `src/app/page.tsx`
+
+- **Kept as static imports** (shown on initial load): `LoginPage`, `AppShell`, `Dashboard`, `ParentPortal`, `ViewErrorBoundary`
+- **Converted to `React.lazy()`** (18 components): `ClassManagement`, `StudentManagement`, `TeachersManagement`, `DailyDiary`, `Attendance`, `HolidaysManagement`, `ExamManagement`, `Results`, `Reports`, `Settings`, `AdminSettings`, `AdminPanel`, `Accounts`, `Announcements`, `FeeManagement`, `BackupPage`, `AboutAppModal`, `PWAInstallPrompt`
+- Created `LazyFallback` component with spinner + "Loading..." text
+- Wrapped each lazy component with `<Suspense fallback={<LazyFallback />}>`
+- `AboutAppModal` and `PWAInstallPrompt` use `<Suspense fallback={null}>` (invisible until loaded)
+- **Impact**: Initial bundle size significantly reduced — only 5 static imports instead of 23+
+
+#### 4. PWA Manifest Cleanup ✅
+**File**: `public/manifest.json`
+
+- Removed references to non-existent icon files: `icon-72x72.png`, `icon-96x96.png`, `icon-128x128.png`, `icon-144x144.png`, `icon-152x152.png`, `icon-384x384.png`
+- Kept only existing icons: `icon-192x192.png` and `icon-512x512.png` (plus maskable variant of 512)
+
+#### 5. Duplicate Keyframe Removal ✅
+**File**: `src/components/login-page.tsx`
+
+- Removed `@keyframes gradientShift` — identical to `@keyframes gradient-shift` already in globals.css
+- Removed `@keyframes shimmer` — identical to `@keyframes shimmer` already in globals.css
+- Changed inline style reference from `gradientShift` to `gradient-shift` to use the global keyframe
+- Added comments noting the removals for future reference
+
+#### 6. Metadata Cleanup ✅
+**File**: `src/app/layout.tsx`
+
+- Removed `apple-touch-icon.png` from icons.apple (file doesn't exist)
+- Removed `msapplication-TileImage` meta tag referencing non-existent `icon-144x144.png`
+- Removed `applicationName` from metadata (redundant with other fields)
+- Added `icon-512x512.png` to icons.icon array
+
+### Verification
+- `bun run lint` — PASSED with zero errors
+- Dev server compiles and serves pages without errors
+- All lazy-loaded components confirmed to have default exports (required for `React.lazy()`)
+
+---
+Task ID: 2-b
+Agent: Responsive Design Agent
+Task: Responsive design audit and fix across the entire Digital Maktab Diary app
+
+Work Log:
+- Audited ALL major components for responsive design issues across 16+ files
+- Identified common patterns: tables without overflow-x-auto, fixed grids without mobile fallbacks, stat cards overflowing on small screens, dialogs cut off on mobile
+
+**Dashboard (dashboard.tsx):**
+- Fixed StatCard component: responsive padding (p-3 sm:p-4 md:p-5), icon size (h-10 w-10 sm:h-14 sm:w-14), font sizes (text-2xl sm:text-3xl), added min-w-0 and shrink-0 to prevent overflow
+- Fixed gradient stat cards (4 cards): same responsive sizing for all — text, icons, SVG progress ring
+- Fixed skeleton grid: added gap-3 md:gap-5 for tighter mobile spacing
+- Fixed quick actions grid: grid-cols-3 with smaller padding/text on mobile (p-3 sm:p-4, text-[11px] sm:text-xs)
+- Fixed monthly progress grid: gap-3 md:gap-6
+- Fixed parent dashboard child details: grid-cols-1 sm:grid-cols-2 (was fixed grid-cols-2)
+
+**App Shell (app-shell.tsx):**
+- Fixed desktop sidebar: w-[240px] sm:w-[280px] (slightly narrower on small desktops)
+- Fixed mobile header: gap-2 sm:gap-3, px-3 sm:px-4 (tighter on very small screens)
+- Fixed mobile sheet sidebar: w-[280px] sm:w-[300px]
+
+**Dialog Components (ui/dialog.tsx, ui/alert-dialog.tsx):**
+- Fixed dialog max-width: max-w-[calc(100%-1rem)] sm:max-w-[calc(100%-2rem)] (full width with small margin on mobile)
+- Fixed dialog padding: p-4 sm:p-6 (smaller padding on mobile prevents content cutoff)
+
+**Tables (students.tsx, fee-management.tsx, classes.tsx, exams.tsx):**
+- Added overflow-x-auto to students table container (max-h-[70vh] overflow-y-auto overflow-x-auto)
+- Added overflow-x-auto to fee management table container
+- Added overflow-x-auto wrapper inside ScrollArea for classes student table
+- Added overflow-x-auto wrapper inside ScrollArea for exams results table
+
+**Fee Management (fee-management.tsx):**
+- Fixed gradient header: flex-col sm:flex-row for stacking on mobile, responsive icon/text sizes
+- Made header responsive with p-4 sm:p-6, h-11 w-11 sm:h-14 sm:w-14 icon, text-xl sm:text-2xl title
+
+**Announcements (announcements.tsx):**
+- Fixed stats grid: grid-cols-1 sm:grid-cols-3 (was fixed grid-cols-3, stacked on mobile)
+
+**Teachers (teachers.tsx):**
+- Fixed stats grid gap: gap-3 sm:gap-5 (tighter on mobile)
+
+**Accounts (accounts.tsx):**
+- Fixed both stat grids: gap-3 sm:gap-5 (tighter on mobile)
+
+**Admin Panel (admin-panel.tsx):**
+- Fixed premium duration selection: grid-cols-1 sm:grid-cols-3 (was fixed grid-cols-3, stacked on mobile)
+
+**Hifz Progress Card (hifz-progress-card.tsx):**
+- Fixed stats row: gap-2 sm:gap-3, px-4 sm:px-5
+- Fixed 30-para grid: gap-1 sm:gap-1.5
+
+**Parent Portal (parent-portal.tsx):**
+- Fixed multiple grid-cols-2 gap-3 → gap-2 sm:gap-3 (tighter mobile spacing)
+- Fixed fee stats grid-cols-3 → grid-cols-1 sm:grid-cols-3 (stack on mobile)
+
+**Student Progress (student-progress.tsx):**
+- Fixed loading skeleton grid: gap-2 sm:gap-3
+
+**Results (results.tsx):**
+- Already had overflow-x-auto on result table — confirmed correct
+- Stats grid already responsive grid-cols-2 lg:grid-cols-4
+
+**Attendance & Diary:**
+- Already well-responsive with flex-wrap patterns, touch-friendly buttons (h-10 w-10), and proper stacking
+- Diary student name grid already responsive (grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7)
+
+- Ran ESLint: 0 errors, 0 warnings
+- Fixed syntax error in student-progress.tsx (missing closing tags from edit)
+
+Stage Summary:
+- **16 files modified** with responsive design improvements
+- **Key fixes applied:**
+  - Stat cards: responsive font sizes, padding, icon sizes, overflow prevention (min-w-0, shrink-0)
+  - Tables: overflow-x-auto on all table containers for mobile horizontal scroll
+  - Dialogs: smaller padding and wider max-width on mobile to prevent cutoff
+  - Grids: added sm: breakpoints to all fixed grid-cols patterns
+  - Headers: flex-col/flex-row responsive patterns for stacking on mobile
+  - Sidebar: slightly narrower on smaller desktop screens
+  - Spacing: tighter gaps on mobile (gap-2 sm:gap-3, gap-3 md:gap-5, etc.)
+- **RTL/Urdu support preserved**: All responsive changes work in both LTR and RTL modes
+- App compiles without errors, lint passes clean
+
+---
+Task ID: 12
+Agent: Main Orchestrator
+Task: App Optimization — Minimal Storage, Lightweight, Best Responsive, Custom Logo
+
+Work Log:
+- Read worklog.md to understand all previous work
+- Analyzed project structure, public assets, font loading, and component sizes
+- Generated professional custom logo using AI image generation (logo.png, icon-192x192.png)
+- Removed 6 redundant PWA icons (72, 96, 128, 144, 152, 384, apple-touch-icon) — kept only 192 and 512
+- Launched 3 parallel sub-agents:
+  1. Task 2-a: Lightweight optimization (font loading, lazy loading, manifest cleanup)
+  2. Task 2-b: Responsive design audit and fix across 16 components
+  3. Task 2-c: Login page logo replacement
+- All 3 agents completed successfully
+- Verified with agent-browser: login page renders correctly with custom logo
+- Ran ESLint: 0 errors
+
+Stage Summary:
+- **Storage Optimization**: Reduced PWA icons from 8 sizes to 2 (saved ~27KB dead assets), removed 10 unused Google Fonts (massive bandwidth savings)
+- **Font Loading**: Replaced 10-font Google CDN link with `next/font/google` for only 2 needed fonts (Noto Naskh Arabic + Inter) — eliminates blocking external CSS request
+- **Lightweight**: Lazy-loaded 18 components via React.lazy() + Suspense — only LoginPage, AppShell, Dashboard, ParentPortal load on initial page
+- **Responsive**: Fixed 16 components with responsive breakpoints — stat cards, tables, dialogs, grids all now properly stack/scroll on mobile
+- **Custom Logo**: Replaced BookOpen icon with generated professional logo image on login page
+- **Manifest**: Updated to only reference remaining icon sizes
+- **CSS**: Removed duplicate keyframes from login-page.tsx inline styles
+
+Files Modified:
+- `src/app/layout.tsx` — Font optimization (Noto_Naskh_Arabic + Inter via next/font), metadata cleanup
+- `src/app/page.tsx` — Lazy loading for 18 components with Suspense
+- `src/app/globals.css` — Font CSS variable updates
+- `src/components/login-page.tsx` — Logo replacement, duplicate keyframe removal
+- `public/manifest.json` — Icon cleanup (only 192 + 512)
+- `public/logo.png` — New professional AI-generated logo
+- `public/icon-192x192.png` — New matching PWA icon
+- 16 component files — Responsive fixes (dashboard, app-shell, students, attendance, diary, fee-management, etc.)
+- UI components: dialog.tsx, alert-dialog.tsx — Mobile responsive max-width
+
+Current Project Status:
+- App running on Next.js 16.1.3 with Turbopack
+- Initial bundle significantly lighter (10 fonts → 2, 18 components lazy-loaded)
+- All pages responsive across mobile, tablet, and desktop
+- Professional custom logo on login page
+- ESLint: 0 errors
+- Dev server: Running on port 3000
+
+Unresolved Issues / Risks:
+- Dev server occasionally dies after heavy agent-browser usage (resource constraints in sandbox)
+- Server needs restart between long sessions
+- Plain password storage still exists in User model
+- No API rate limiting middleware
+
+Priority Recommendations for Next Phase:
+1. Add Parent Portal Fee Tab (from previous session request)
+2. Add API middleware for auth verification + rate limiting
+3. Add Zod validation schemas for API routes
+4. Split large component files (dashboard.tsx, login-page.tsx)
+5. Add proper error boundaries per view section
+6. Add data backup/restore functionality

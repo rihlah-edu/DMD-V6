@@ -400,7 +400,7 @@ export default function TeachersManagement() {
       </div>
 
       {/* ── Teacher Statistics Cards ── */}
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
         <Card className="rounded-2xl border-0 shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">

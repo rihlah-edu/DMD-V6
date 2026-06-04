@@ -1082,7 +1082,7 @@ export default function StudentManagement() {
             </Card>
           ) : (
             <>
-            <div className="max-h-[70vh] overflow-y-auto">
+            <div className="max-h-[70vh] overflow-y-auto overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">

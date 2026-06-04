@@ -289,7 +289,7 @@ export function HifzProgressDetail({
         </div>
 
         {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-3 px-5 py-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 px-4 sm:px-5 py-4">
           <div className="text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
               <div className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
@@ -369,11 +369,11 @@ export function HifzProgressDetail({
         )}
 
         {/* 30 Para Grid */}
-        <div className="px-5 py-4">
+        <div className="px-4 sm:px-5 py-4">
           <h3 className="text-xs font-bold text-muted-foreground/80 uppercase tracking-wider mb-3" style={isUrdu ? urdu : undefined}>
             {t("progress.allParas")}
           </h3>
-          <div className="grid grid-cols-6 gap-1.5">
+          <div className="grid grid-cols-6 sm:grid-cols-6 gap-1 sm:gap-1.5">
             {paraProgress.map((para) => (
               <div
                 key={para.id}

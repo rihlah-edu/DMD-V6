@@ -746,7 +746,7 @@ export default function AdminPanel() {
             {/* Duration selection */}
             <div className="space-y-3">
               <p className="text-sm font-semibold text-right" style={isUrdu ? urdu : undefined}>{t("adminPanel.selectDuration")}</p>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {/* 7 Days - Trial */}
                 <button
                   type="button"

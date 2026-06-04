@@ -557,6 +557,7 @@ export default function ClassManagement() {
                   </div>
                 ) : (
                   <ScrollArea className="max-h-96">
+                    <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-muted/30 hover:bg-muted/30">
@@ -592,6 +593,7 @@ export default function ClassManagement() {
                         ))}
                       </TableBody>
                     </Table>
+                    </div>
                   </ScrollArea>
                 )}
               </CardContent>

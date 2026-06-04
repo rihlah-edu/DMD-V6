@@ -37,7 +37,6 @@ import {
   EyeOff,
   Lock,
   Crown,
-  BookOpen,
   Sparkles,
 } from "lucide-react";
 
@@ -473,11 +472,7 @@ export default function LoginPage() {
       {/* ══════ CSS Animations & Islamic Pattern ══════ */}
       <style>{`
         /* === Animated Gradient Background === */
-        @keyframes gradientShift {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
+        /* gradientShift removed — uses global @keyframes gradient-shift from globals.css */
 
         /* === Card Entrance === */
         @keyframes cardEntrance {
@@ -492,10 +487,7 @@ export default function LoginPage() {
         }
 
         /* === Shimmer === */
-        @keyframes shimmer {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
+        /* shimmer removed — uses global @keyframes shimmer from globals.css */
 
         /* === Logo Glow Pulse === */
         @keyframes logoGlow {
@@ -808,7 +800,7 @@ export default function LoginPage() {
           background:
             "linear-gradient(135deg, oklch(0.13 0.04 160) 0%, oklch(0.16 0.05 165) 20%, oklch(0.20 0.07 160) 40%, oklch(0.22 0.08 155) 60%, oklch(0.18 0.06 165) 80%, oklch(0.14 0.04 160) 100%)",
           backgroundSize: "400% 400%",
-          animation: "gradientShift 15s ease infinite",
+          animation: "gradient-shift 15s ease infinite",
         }}
       >
         {/* Deep background radial layer */}
@@ -908,14 +900,18 @@ export default function LoginPage() {
             <div className="flex justify-center mb-4">
               <div className="logo-glow relative">
                 <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center"
+                  className="w-20 h-20 rounded-2xl flex items-center justify-center p-1"
                   style={{
                     background: "linear-gradient(135deg, oklch(0.42 0.13 160 / 0.15), oklch(0.55 0.15 155 / 0.10))",
                     border: "1.5px solid oklch(0.75 0.12 160 / 0.25)",
                     backdropFilter: "blur(8px)",
                   }}
                 >
-                  <BookOpen className="w-8 h-8" style={{ color: "oklch(0.80 0.15 160)" }} />
+                  <img
+                    src="/logo.png"
+                    alt={t("app.name")}
+                    className="w-full h-full rounded-xl object-contain"
+                  />
                 </div>
                 {/* Rotating ring around logo */}
                 <div

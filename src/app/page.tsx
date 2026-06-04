@@ -4,30 +4,44 @@ import { useSession } from "next-auth/react";
 import LoginPage from "@/components/login-page";
 import AppShell from "@/components/app-shell";
 import Dashboard from "@/components/dashboard";
-import ClassManagement from "@/components/classes";
-import StudentManagement from "@/components/students";
-import TeachersManagement from "@/components/teachers";
-import DailyDiary from "@/components/diary";
-import Attendance from "@/components/attendance";
-import HolidaysManagement from "@/components/holidays";
-import ExamManagement from "@/components/exams";
-import Results from "@/components/results";
-import Reports from "@/components/reports";
-import Settings from "@/components/settings";
-import AdminSettings from "@/components/admin-settings";
-import AdminPanel from "@/components/admin-panel";
 import ParentPortal from "@/components/parent-portal";
-import Accounts from "@/components/accounts";
-import Announcements from "@/components/announcements";
-import FeeManagement from "@/components/fee-management";
-import BackupPage from "@/components/backup-page";
-import AboutAppModal from "@/components/about-app-modal";
-import PWAInstallPrompt from "@/components/pwa-install-prompt";
 import ViewErrorBoundary from "@/components/view-error-boundary";
 import { useAppStore } from "@/lib/store";
 import { useTranslation } from "@/lib/i18n";
 import { setCacheUserContext } from "@/lib/data-cache";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, Suspense, lazy } from "react";
+
+// ── Lazy-loaded view components (not shown on initial load) ──
+const ClassManagement = lazy(() => import("@/components/classes"));
+const StudentManagement = lazy(() => import("@/components/students"));
+const TeachersManagement = lazy(() => import("@/components/teachers"));
+const DailyDiary = lazy(() => import("@/components/diary"));
+const Attendance = lazy(() => import("@/components/attendance"));
+const HolidaysManagement = lazy(() => import("@/components/holidays"));
+const ExamManagement = lazy(() => import("@/components/exams"));
+const Results = lazy(() => import("@/components/results"));
+const Reports = lazy(() => import("@/components/reports"));
+const Settings = lazy(() => import("@/components/settings"));
+const AdminSettings = lazy(() => import("@/components/admin-settings"));
+const AdminPanel = lazy(() => import("@/components/admin-panel"));
+const Accounts = lazy(() => import("@/components/accounts"));
+const Announcements = lazy(() => import("@/components/announcements"));
+const FeeManagement = lazy(() => import("@/components/fee-management"));
+const BackupPage = lazy(() => import("@/components/backup-page"));
+const AboutAppModal = lazy(() => import("@/components/about-app-modal"));
+const PWAInstallPrompt = lazy(() => import("@/components/pwa-install-prompt"));
+
+// ── Simple loading fallback for lazy-loaded components ──
+function LazyFallback() {
+  return (
+    <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="flex flex-col items-center gap-3">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <span className="text-sm text-muted-foreground">Loading...</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const { data: session, status } = useSession();
@@ -158,93 +172,123 @@ export default function Home() {
       case "classes":
         return (
           <ViewErrorBoundary viewKey="classes">
-            <ClassManagement />
+            <Suspense fallback={<LazyFallback />}>
+              <ClassManagement />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "students":
         return (
           <ViewErrorBoundary viewKey="students">
-            <StudentManagement />
+            <Suspense fallback={<LazyFallback />}>
+              <StudentManagement />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "teachers":
         return (
           <ViewErrorBoundary viewKey="teachers">
-            <TeachersManagement />
+            <Suspense fallback={<LazyFallback />}>
+              <TeachersManagement />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "diary":
         return (
           <ViewErrorBoundary viewKey="diary">
-            <DailyDiary />
+            <Suspense fallback={<LazyFallback />}>
+              <DailyDiary />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "attendance":
         return (
           <ViewErrorBoundary viewKey="attendance">
-            <Attendance />
+            <Suspense fallback={<LazyFallback />}>
+              <Attendance />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "holidays":
         return (
           <ViewErrorBoundary viewKey="holidays">
-            <HolidaysManagement />
+            <Suspense fallback={<LazyFallback />}>
+              <HolidaysManagement />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "exams":
         return (
           <ViewErrorBoundary viewKey="exams">
-            <ExamManagement />
+            <Suspense fallback={<LazyFallback />}>
+              <ExamManagement />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "results":
         return (
           <ViewErrorBoundary viewKey="results">
-            <Results />
+            <Suspense fallback={<LazyFallback />}>
+              <Results />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "reports":
         return (
           <ViewErrorBoundary viewKey="reports">
-            <Reports />
+            <Suspense fallback={<LazyFallback />}>
+              <Reports />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "settings": {
         const userRole = (session.user as any)?.role || "";
         return (
           <ViewErrorBoundary viewKey="settings">
-            {userRole === "ADMIN" ? <AdminSettings /> : <Settings />}
+            <Suspense fallback={<LazyFallback />}>
+              {userRole === "ADMIN" ? <AdminSettings /> : <Settings />}
+            </Suspense>
           </ViewErrorBoundary>
         );
       }
       case "admin":
         return (
           <ViewErrorBoundary viewKey="admin">
-            <AdminPanel />
+            <Suspense fallback={<LazyFallback />}>
+              <AdminPanel />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "accounts":
         return (
           <ViewErrorBoundary viewKey="accounts">
-            <Accounts />
+            <Suspense fallback={<LazyFallback />}>
+              <Accounts />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "announcements":
         return (
           <ViewErrorBoundary viewKey="announcements">
-            <Announcements />
+            <Suspense fallback={<LazyFallback />}>
+              <Announcements />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "fees":
         return (
           <ViewErrorBoundary viewKey="fees">
-            <FeeManagement />
+            <Suspense fallback={<LazyFallback />}>
+              <FeeManagement />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "backup":
         return (
           <ViewErrorBoundary viewKey="backup">
-            <BackupPage />
+            <Suspense fallback={<LazyFallback />}>
+              <BackupPage />
+            </Suspense>
           </ViewErrorBoundary>
         );
       case "parent":
@@ -291,8 +335,10 @@ export default function Home() {
   return (
     <>
       <AppShell>{renderContent()}</AppShell>
-      <AboutAppModal />
-      <PWAInstallPrompt />
+      <Suspense fallback={null}>
+        <AboutAppModal />
+        <PWAInstallPrompt />
+      </Suspense>
     </>
   );
 }

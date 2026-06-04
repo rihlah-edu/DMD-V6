@@ -593,7 +593,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         {/* ── Desktop Sidebar ── */}
         {!isMobile && (
           <aside
-            className={`w-[280px] shrink-0 ${isUrdu ? "border-l" : "border-r"} border-border/50 shadow-sm glass-strong h-screen sticky top-0 overflow-hidden`}
+            className={`w-[240px] sm:w-[280px] shrink-0 ${isUrdu ? "border-l" : "border-r"} border-border/50 shadow-sm glass-strong h-screen sticky top-0 overflow-hidden`}
           >
             <SidebarContent />
           </aside>
@@ -603,7 +603,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <div className="flex flex-1 flex-col min-w-0">
           {/* ── Mobile Header ── */}
           {isMobile && (
-            <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border/50 glass px-4">
+            <header className="sticky top-0 z-40 flex h-14 items-center gap-2 sm:gap-3 border-b border-border/50 glass px-3 sm:px-4">
               <Button
                 variant="ghost"
                 size="icon"
@@ -671,7 +671,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       {/* ── Mobile Sheet Sidebar ── */}
       {isMobile && (
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-          <SheetContent side={isUrdu ? "right" : "left"} className="w-[280px] p-0 bg-sidebar overflow-hidden">
+          <SheetContent side={isUrdu ? "right" : "left"} className="w-[280px] sm:w-[300px] p-0 bg-sidebar overflow-hidden">
             <SheetHeader className="sr-only">
               <SheetTitle>{t("sidebar.menu")}</SheetTitle>
             </SheetHeader>

@@ -476,18 +476,18 @@ export default function FeeManagement() {
   return (
     <div className="space-y-6" dir={dir}>
       {/* ── Gradient Header ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-800 dark:via-emerald-700 dark:to-teal-700 p-6 shadow-lg shadow-emerald-500/20 dark:shadow-emerald-400/15">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-bl from-emerald-600 via-emerald-500 to-teal-500 dark:from-emerald-800 dark:via-emerald-700 dark:to-teal-700 p-4 sm:p-6 shadow-lg shadow-emerald-500/20 dark:shadow-emerald-400/15">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/20 -translate-y-8 translate-x-8" />
           <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-white/15 translate-y-6 -translate-x-6" />
         </div>
-        <div className="relative flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm border border-white/10">
-              <Wallet className="h-7 w-7 text-white" />
+        <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm border border-white/10 shrink-0">
+              <Wallet className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white" style={isUrdu ? urdu : undefined}>
+              <h1 className="text-xl sm:text-2xl font-bold text-white" style={isUrdu ? urdu : undefined}>
                 {isUrdu ? "فیس کا انتظام" : "Fee Management"}
               </h1>
               <p className="text-sm text-white/70 mt-0.5" style={isUrdu ? urdu : undefined}>
@@ -681,7 +681,7 @@ export default function FeeManagement() {
               </p>
             </div>
           ) : (
-            <div className="max-h-[60vh] overflow-y-auto">
+            <div className="max-h-[60vh] overflow-y-auto overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">

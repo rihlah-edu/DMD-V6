@@ -235,13 +235,13 @@ function StatCard({
 
   return (
     <Card className={`group overflow-hidden border-0 shadow-sm hover:shadow-lg transition-all duration-300 rounded-2xl hover:-translate-y-0.5 hover:border-emerald-200/50 dark:hover:border-emerald-800/50 ${gradientMap[color] || gradientMap.emerald}`}>
-      <CardContent className="p-4 md:p-5">
+      <CardContent className="p-3 sm:p-4 md:p-5">
         <div className="flex items-center justify-between">
-          <div className="space-y-1.5">
-            <p className="text-sm text-muted-foreground/80 font-medium" style={isUrdu ? urdu : undefined}>
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs sm:text-sm text-muted-foreground/80 font-medium" style={isUrdu ? urdu : undefined}>
               {title}
             </p>
-            <p className="text-3xl md:text-4xl font-bold tracking-tight tabular-nums" style={isUrdu ? urdu : undefined}>
+            <p className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight tabular-nums" style={isUrdu ? urdu : undefined}>
               {typeof value === "number" ? animatedValue : value}
             </p>
             {subtitle && (
@@ -251,7 +251,7 @@ function StatCard({
             )}
           </div>
           <div
-            className={`flex h-14 w-14 items-center justify-center rounded-2xl shadow-md text-white transition-transform duration-300 group-hover:scale-110 ${iconBgMap[color] || iconBgMap.emerald}`}
+            className={`flex h-10 w-10 sm:h-14 sm:w-14 items-center justify-center rounded-2xl shadow-md text-white transition-transform duration-300 group-hover:scale-110 shrink-0 ${iconBgMap[color] || iconBgMap.emerald}`}
           >
             {icon}
           </div>
@@ -339,10 +339,10 @@ function DashboardSkeleton() {
           <Skeleton className="h-4 w-32" />
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i} className="rounded-2xl border-0 shadow-sm">
-            <CardContent className="p-5 md:p-6">
+            <CardContent className="p-4 md:p-6">
               <div className="flex items-center justify-between">
                 <div className="space-y-2.5">
                   <Skeleton className="h-4 w-20 rounded-md" />
@@ -459,7 +459,7 @@ function AdminDashboard() {
       </div>
 
       {/* ── Stat Cards ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
         <StatCard
           title={t("dashboard.totalMadrasas")}
           value={stats.totalMadrasas}
@@ -891,53 +891,53 @@ function NazimDashboard({
       </Card>
 
       {/* ── Stat Cards - Gradient Cards ── */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
         {/* Card 1: Total Classes - Emerald */}
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 dark:from-emerald-600 dark:to-emerald-700 p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 dark:from-emerald-600 dark:to-emerald-700 p-3 sm:p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
           <div className="flex items-center justify-between">
-            <div className="space-y-1.5 flex-1">
-              <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <p className="text-2xl sm:text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {classCount}
               </p>
-              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-[11px] sm:text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.classCount")}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner">
-              <BookOpen className="h-6 w-6 text-white" />
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner shrink-0">
+              <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
             </div>
           </div>
         </div>
 
         {/* Card 2: Total Students - Teal */}
-        <div className="rounded-2xl bg-gradient-to-br from-teal-500 to-teal-600 dark:from-teal-600 dark:to-teal-700 p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
+        <div className="rounded-2xl bg-gradient-to-br from-teal-500 to-teal-600 dark:from-teal-600 dark:to-teal-700 p-3 sm:p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
           <div className="flex items-center justify-between">
-            <div className="space-y-1.5 flex-1">
-              <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <p className="text-2xl sm:text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {studentCount}
               </p>
-              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-[11px] sm:text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.studentCount")}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner">
-              <GraduationCap className="h-6 w-6 text-white" />
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner shrink-0">
+              <GraduationCap className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
             </div>
           </div>
         </div>
 
         {/* Card 3: Today's Attendance - Cyan/Teal */}
-        <div className="rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-500 dark:from-cyan-600 dark:to-teal-600 p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
+        <div className="rounded-2xl bg-gradient-to-br from-cyan-500 to-teal-500 dark:from-cyan-600 dark:to-teal-600 p-3 sm:p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
           <div className="flex items-center justify-between">
-            <div className="space-y-1.5 flex-1">
-              <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <p className="text-2xl sm:text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {Math.round(attendancePercent)}%
               </p>
-              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-[11px] sm:text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.todayAttendance")}
               </p>
             </div>
-            <div className="relative flex h-14 w-14 items-center justify-center">
+            <div className="relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center shrink-0">
               <svg width="56" height="56" className="-rotate-90">
                 <circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" strokeWidth="5" className="text-white/20" />
                 <circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray={`${2 * Math.PI * 22}`} strokeDashoffset={`${2 * Math.PI * 22 * (1 - attendancePercent / 100)}`} strokeLinecap="round" className="text-white transition-all duration-1000 ease-out" />
@@ -950,17 +950,17 @@ function NazimDashboard({
         </div>
 
         {/* Card 4: Pending Exams - Emerald/Teal */}
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 dark:from-emerald-500 dark:to-teal-600 p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
+        <div className="rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 dark:from-emerald-500 dark:to-teal-600 p-3 sm:p-4 md:p-5 shadow-md hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5 text-white micro-lift">
           <div className="flex items-center justify-between">
-            <div className="space-y-1.5 flex-1">
-              <p className="text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <p className="text-2xl sm:text-3xl font-bold leading-none" style={isUrdu ? urdu : undefined}>
                 {pendingExams}
               </p>
-              <p className="text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
+              <p className="text-[11px] sm:text-xs font-medium text-white/90 mt-1.5" style={isUrdu ? urdu : undefined}>
                 {t("dashboard.pendingExams")}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner">
+            <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm shadow-inner shrink-0">
               <FileCheck className="h-6 w-6 text-white" />
             </div>
           </div>
@@ -979,40 +979,40 @@ function NazimDashboard({
             </h3>
           </div>
           {/* Card-based action items */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 sm:grid-cols-3 gap-3">
             <button
-              className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-4 transition-all duration-300 hover:shadow-lg hover:border-emerald-200/50 dark:hover:border-emerald-800/50"
+              className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-3 sm:p-4 transition-all duration-300 hover:shadow-lg hover:border-emerald-200/50 dark:hover:border-emerald-800/50"
               style={isUrdu ? urdu : undefined}
               onClick={() => setActiveView("classes")}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-500 shadow-md shadow-emerald-200/50 dark:shadow-emerald-900/30 text-white transition-transform duration-300 group-hover:scale-110">
+              <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-500 shadow-md shadow-emerald-200/50 dark:shadow-emerald-900/30 text-white transition-transform duration-300 group-hover:scale-110">
                 <BookOpen className="h-5 w-5" />
               </div>
-              <span className="text-xs font-semibold text-foreground/80 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+              <span className="text-[11px] sm:text-xs font-semibold text-foreground/80 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
                 {t("dashboard.newClass")}
               </span>
             </button>
             <button
-              className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-4 transition-all duration-300 hover:shadow-lg hover:border-blue-200/50 dark:hover:border-blue-800/50"
+              className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-3 sm:p-4 transition-all duration-300 hover:shadow-lg hover:border-blue-200/50 dark:hover:border-blue-800/50"
               style={isUrdu ? urdu : undefined}
               onClick={() => setActiveView("students")}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-cyan-400 shadow-md shadow-blue-200/50 dark:shadow-blue-900/30 text-white transition-transform duration-300 group-hover:scale-110">
+              <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-cyan-400 shadow-md shadow-blue-200/50 dark:shadow-blue-900/30 text-white transition-transform duration-300 group-hover:scale-110">
                 <GraduationCap className="h-5 w-5" />
               </div>
-              <span className="text-xs font-semibold text-foreground/80 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
+              <span className="text-[11px] sm:text-xs font-semibold text-foreground/80 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors">
                 {t("dashboard.newStudent")}
               </span>
             </button>
             <button
-              className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-4 transition-all duration-300 hover:shadow-lg hover:border-amber-200/50 dark:hover:border-amber-800/50"
+              className="micro-lift micro-bounce focus-ring-emerald group flex flex-col items-center gap-2.5 rounded-2xl border border-border/40 bg-card p-3 sm:p-4 transition-all duration-300 hover:shadow-lg hover:border-amber-200/50 dark:hover:border-amber-800/50"
               style={isUrdu ? urdu : undefined}
               onClick={() => setActiveView("exams")}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-400 shadow-md shadow-amber-200/50 dark:shadow-amber-900/30 text-white transition-transform duration-300 group-hover:scale-110">
+              <div className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-400 shadow-md shadow-amber-200/50 dark:shadow-amber-900/30 text-white transition-transform duration-300 group-hover:scale-110">
                 <FileCheck className="h-5 w-5" />
               </div>
-              <span className="text-xs font-semibold text-foreground/80 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
+              <span className="text-[11px] sm:text-xs font-semibold text-foreground/80 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
                 {t("dashboard.createExam")}
               </span>
             </button>
@@ -1418,7 +1418,7 @@ function MonthlyProgress({ madrasaId, isUrdu: isUrduProp }: { madrasaId: string;
         </CardHeader>
         <CardContent className="px-6 py-5 pt-0">
           {!loaded ? (
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-3 md:gap-4">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="space-y-3 p-3 rounded-xl">
                   <Skeleton className="h-8 w-8 rounded-lg" />
@@ -1428,7 +1428,7 @@ function MonthlyProgress({ madrasaId, isUrdu: isUrduProp }: { madrasaId: string;
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-4 md:gap-6">
+            <div className="grid grid-cols-3 gap-3 md:gap-6">
               {metrics.map((m) => (
                 <div
                   key={m.key}
@@ -2239,7 +2239,7 @@ function ParentDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent className="px-6 pb-6 space-y-4">
-            <div className="grid grid-cols-2 gap-4 text-sm" style={isUrdu ? urdu : undefined}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm" style={isUrdu ? urdu : undefined}>
               <div className="rounded-xl bg-muted/30 p-3.5 space-y-1.5">
                 <span className="text-muted-foreground text-xs font-medium">{t("common.class")}</span>
                 <p className="font-semibold">{selectedChildData.currentClass?.name || "—"}</p>
