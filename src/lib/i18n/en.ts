@@ -850,6 +850,12 @@ export const en = {
 
   settings: {
     title: "Settings",
+    tabs: {
+      profile: "Profile",
+      institution: "Institution",
+      appearance: "Appearance",
+      advanced: "Advanced",
+    },
     profile: "Profile",
     name: "Name",
     namePlaceholder: "Your name",

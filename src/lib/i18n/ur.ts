@@ -850,6 +850,12 @@ export const ur = {
 
   settings: {
     title: "سیٹنگز",
+    tabs: {
+      profile: "پروفائل",
+      institution: "ادارہ",
+      appearance: "ظاہری شکل",
+      advanced: "اعلیٰ",
+    },
     profile: "پروفائل",
     name: "نام",
     namePlaceholder: "اپنا نام",

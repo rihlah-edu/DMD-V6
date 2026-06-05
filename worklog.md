@@ -83,3 +83,61 @@ Stage Summary:
 - Grid layouts collapse properly on mobile
 - Padding and typography scale responsively
 - RTL layout preserved in all fixes
+
+---
+Task ID: 6
+Agent: Settings Tab Reorganizer
+Task: Reorganize settings into tabs
+
+Work Log:
+- Read existing settings.tsx (1309 lines), i18n files (ur.ts, en.ts), tabs.tsx component, and app-shell.tsx for dark mode/language toggle patterns
+- Added `settings.tabs.profile`, `settings.tabs.institution`, `settings.tabs.appearance`, `settings.tabs.advanced` keys to both ur.ts and en.ts
+- Rewrote settings.tsx JSX return from a long scrolling page into 4 organized tabs using shadcn/ui Tabs component
+- Tab 1 (📋 Profile): Profile card + Password card
+- Tab 2 (🏫 Institution): Madrasa Info (name, address, city, phone, fee) + Weekly Holiday + Auto Backup
+- Tab 3 (🎨 Appearance): Font Settings (Urdu/English font + size) + Dark Mode toggle + Language toggle
+- Tab 4 (🔧 Advanced): Test Data (dummy data/clear) + About App + Help & Contact + Designer Credit
+- Added new lucide-react icons: Sun, Paintbrush, Wrench for tab triggers and appearance section
+- Imported Tabs, TabsList, TabsTrigger, TabsContent from shadcn/ui
+- Imported language/setLanguage from useAppStore for in-settings language toggle
+- Tab bar is sticky (top-0 z-10) with backdrop blur so users can switch tabs without scrolling
+- Active tab uses emerald-500 highlight with shadow
+- Mobile responsive: tab triggers show only icons on small screens (text hidden with `hidden sm:inline`)
+- Removed all section dividers (gradient lines with icons) that previously separated cards
+- Kept ALL existing state variables, handlers, effects, and business logic intact
+- AlertDialogs for dummy data and clear data remain outside Tabs at component root level
+- Language toggle in Appearance tab replicates the same pattern as QuickControls in app-shell.tsx
+- ESLint: 0 errors, dev server compiles successfully
+
+Stage Summary:
+- Settings page reorganized from 9+ sections in a long scroll into 4 clean tabs
+- Sticky tab navigation with emerald active state and responsive icon-only mobile view
+- Language toggle added directly in Settings Appearance tab (matching QuickControls behavior)
+- All existing functionality preserved — no handler, state, or API changes
+- RTL layout maintained across all tabs
+
+---
+Task ID: 6
+Agent: Main Agent + Sub-agent
+Task: Reorganize settings into tabs to reduce scrolling
+
+Work Log:
+- Analyzed current settings.tsx which had 9+ sections requiring excessive scrolling
+- Designed 4-tab structure: Profile, Institution, Appearance, Advanced
+- Added i18n keys for tab labels (ur.ts and en.ts)
+- Restructured JSX to use Tabs/TabsList/TabsTrigger/TabsContent components
+- Made tab bar sticky with backdrop blur
+- Added mobile responsive: icons only on small screens, icons+text on larger
+- Active tab uses emerald-500 highlight
+- Added Language toggle directly in Appearance tab
+- Removed section dividers between cards (no longer needed)
+- All existing functionality preserved (all handlers, state, effects, API calls)
+- ESLint: 0 errors
+
+Stage Summary:
+- Settings page now organized into 4 tabs instead of one long scrollable page
+- Tab 1 (پروفائل): Profile + Password
+- Tab 2 (ادارہ): Madrasa Info + Fee + Weekly Holiday + Auto Backup
+- Tab 3 (ظاہری شکل): Font Settings + Dark Mode + Language
+- Tab 4 (اعلیٰ): Dummy Data + Clear Data + About + Help
+- Sticky tab bar allows quick switching without scrolling
